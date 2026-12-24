@@ -1,0 +1,15 @@
+.root {
+    -fx-font-family: "Segoe UI", "Inter", sans-serif;
+    -fx-font-size: 14px;
+}
+.start-root { -fx-background-color: #0f172a; }
+.start-title { -fx-font-size: 44px; -fx-font-weight: bold; -fx-text-fill: white; }
+.start-subtitle { -fx-font-size: 16px; -fx-text-fill: #94a3b8; }
+.start-card {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 12;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 18, 0.1, 0, 6);
+}
+.start-info { -fx-text-fill: #0f172a; -fx-font-size: 15px; }
+.start-phase { -fx-text-fill: #38bdf8; -fx-font-size: 13px; }

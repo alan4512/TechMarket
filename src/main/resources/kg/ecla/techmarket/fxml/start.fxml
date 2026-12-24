@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ecla.techmarket.controller.StartController"
+      styleClass="start-root" alignment="CENTER" spacing="14">
+    <Label text="TechMarket" styleClass="start-title"/>
+    <Label text="Electronics store management system" styleClass="start-subtitle"/>
+    <VBox alignment="CENTER" spacing="8" styleClass="start-card" maxWidth="360">
+        <Label fx:id="javaLabel" styleClass="start-info"/>
+        <Label fx:id="javafxLabel" styleClass="start-info"/>
+        <Label fx:id="sqliteLabel" styleClass="start-info"/>
+    </VBox>
+    <Label text="Phase 1 — project initialized" styleClass="start-phase"/>
+</VBox>

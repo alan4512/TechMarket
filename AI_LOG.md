@@ -23,7 +23,12 @@ The brief splits the work into 8 phases. The student's prompts did not follow th
 | 2026-12-25 00:06 | Prompt 3: Products module (Russian) |
 | 2026-12-25 00:32 | Commits `d9ba4bf`, `a420df5`, `d955c5d` (Stage 3) |
 | 2026-12-25 00:45 | Commit `5a538a8`: PreparedStatement fix found while writing this log |
-| 2026-12-25 | The commit that adds this file |
+| 2026-12-25 00:47 | Commit `01ab713`: this file |
+| 2026-12-25 00:51 | Prompt 4: Categories module (Russian) |
+| 2026-12-25 01:02 | Commit `2a8f099` (Stage 4: shared table and search helpers) |
+| 2026-12-25 01:06 | Commit `7abdf82` (Stage 4: category data layer) |
+| 2026-12-25 01:16 | Commit `36bc3b5` (Stage 4: Categories page) |
+| 2026-12-25 | The commit that adds Stage 4 to this file |
 
 ---
 
@@ -205,15 +210,98 @@ The student rejected both recommendations, and the assistant implemented the stu
 
 **Not verified:** use with a real mouse and keyboard (the end-to-end run used synthetic JavaFX events), other display scaling settings, and other computers.
 
+**Correction (added in Stage 4):** double-click, Enter and the Delete key on the Products table, listed above, were not covered by any test or end-to-end check in Stage 3. They are tested since Stage 4 (`RowActionsTest`).
+
+**Student's response:** sent Prompt 4 without commenting on Stage 3.
+
+---
+
+## Stage 4 — Categories module (part of brief Phase 5)
+
+**Prompt 4** (Claude Opus 5.5; in Russian; 2026-12-25 00:51). Its requirements:
+- Before starting: study the architecture and the Products module, check `git status` and the recent commits, don't rewrite working code without need, keep Controller → Service → DAO → Database, and run every SQL statement, fixed ones included, through PreparedStatement with try-with-resources.
+- A Categories module:
+  - a TableView of all categories; add, edit, and delete with a confirmation;
+  - case-insensitive search by name, Cyrillic included;
+  - the number of products in each category;
+  - validation of the name and description, and no duplicate names;
+  - no deleting a category that still has products, with a clear message to the user;
+  - the list refreshes after every change, and the Categories sidebar item opens the real page.
+- Extend the existing `CategoryDao` and `CategoryService`; no duplicate classes or functions; the category filter on the Products page must keep working; no non-working buttons or stubs.
+- Automated tests for the DAO, the service and the UI; check the foreign-key constraints.
+- Update AI_LOG.md in English. Quote: "Do not create fake Git commits and do not change commit dates."
+- Afterwards: run the full test suite, fix all errors, build with `scripts/build.ps1`, check the UI, list the changed files, give step-by-step manual test instructions, and say what was verified automatically and what was not.
+
+**What the assistant did**
+- **Before writing code:** `git status` was clean on `main`, with 11 commits. The assistant re-read the Products module and the existing category code (`CategoryDao`, `CategoryService` and the "New category" dialog).
+- **Shared code instead of copies** (commit `2a8f099`):
+  - The Edit/Delete buttons, double-click and the Enter/Delete keys of the Products table moved into `util/RowActions`. Both tables use it.
+  - The escaped LIKE pattern for name search moved from `ProductDao` into `dao/LikePatterns`. Both DAOs use it.
+  - In the tests, the helpers that find a row's button and send a key press moved into `FxTestSupport`, because three test classes need them.
+- **Data layer** (commit `7abdf82`):
+  - `CategorySummary` (new model): a category and its number of products, one row of the Categories table.
+  - `CategoryDao`:
+    - `search`: a LEFT JOIN with products and `COUNT`, so empty categories show 0; case-insensitive in any alphabet through `unicode_lower`; LIKE wildcards in the input are escaped;
+    - `findById`, `countProducts`, `update` and `delete`;
+    - all with PreparedStatement and try-with-resources.
+  - `CategoryService`:
+    - `update` has the same validation as `create`; both go through one private `save` method;
+    - `search`, `checkCanDelete` and `delete`;
+    - a category that still has products is refused with a message that names it and its number of products, for example: "\"Laptops\" cannot be deleted because it contains 2 products. Move them to another category or delete them first.";
+    - the foreign key (`ON DELETE RESTRICT`) stays as a safety net. If it blocks a delete that the service's own check let through, the user gets the same message.
+- **UI** (commit `36bc3b5`):
+  - The Categories page:
+    - a sortable table: Category, Description, Products, and Edit/Delete buttons;
+    - live search, "Clear search", the number of categories, and empty-table messages;
+    - a description is shown on one line with the full text in a tooltip; an empty description is a muted dash, and a count of 0 is muted.
+  - Delete first asks the service whether the category can be deleted. A category with products gets the explanation straight away, without an "Are you sure?" first. An empty category gets the usual confirmation, with Cancel as the default button.
+  - The category dialog has an edit mode ("Edit category", with the fields filled in). The product form still uses the dialog to create categories.
+  - `MainController`: the Categories menu item opens the real page.
+- **Decisions:**
+  - `create(name, description)` kept its signature, because the product form and several existing tests call it.
+  - No schema change was needed: the foreign key and an index on `products.category_id` already existed.
+  - Every navigation loads a page again, so the Products category filter shows renamed, added and deleted categories without extra code. A test checks this.
+- **Tests:** 34 new tests, 113 in total:
+  - `CategoryDaoTest` +6: product counts, Cyrillic and wildcard search, renames against the UNIQUE constraint, delete, and the foreign key in both directions (deleting a used category; moving a product to a missing one);
+  - `CategoryServiceTest` +9: update rules, the messages for 1 and 2 products, missing categories, and the foreign-key safety net (tested with a DAO that misses the product on its first count);
+  - `CategoryFormDialogTest` +2 (edit mode); `CategoriesScreenTest` 14 (the real page with fake dialogs, including the Products filter after category changes); `RowActionsTest` 3;
+  - one test moved from `ProductDaoTest` to the new `LikePatternsTest`; `ScreensSmokeTest` now also opens Categories.
+
+**Problems found and fixed**
+- **An earlier claim that had not been tested.** The Stage 3 report and this log said that double-click or Enter edits a product and the Delete key deletes it, but no test covered that. `RowActionsTest` now does, and it passes. The behaviour worked, but the earlier statement was made without checking it.
+- **A test that did not test what it claimed.** A first version of one UI test was meant to check that the muted style does not stay on a table cell after the cell shows another row. To check the test itself, the assistant temporarily removed the line in the code that clears the style. The test still passed, because after a search the table builds new cells instead of reusing them. The test now sorts the table instead, which does reuse cells. With the line removed, the new test fails for both the description and the count cell; with the real code it passes.
+- Apart from these, the new tests passed on their first run, and no application code had to be fixed.
+- **Note on the session:** at 01:02 the conversation reached the model's context limit, and Claude Code replaced the earlier part with a summary. The assistant continued from the summary and re-read the files before changing them.
+
+**Verification (final code, commit `36bc3b5`)**
+- `mvn test`: 113 tests in 16 test classes, 0 failures. Each Stage 4 commit was tested in exactly the state in which it was committed (82, 97 and 113 tests).
+- `scripts/build.ps1` (javac): build OK.
+- The end-to-end program from Stage 3 got a Categories part. It ran the real application windows on a temporary database with synthetic JavaFX events. Result: **56 checks passed, 0 failed** (the 29 Stage 3 checks and 27 new ones), no errors on stderr. It started on the first attempt this time. The new checks:
+  - the Categories page lists the categories with their product counts (2 and 0, because the iPhone was deleted earlier in the run);
+  - the add dialog: empty-name error, duplicate name in another case, the dialog stays open, a Cyrillic name with a two-line description is saved, sorted, selected and confirmed;
+  - search with "НАУШ" finds "Наушники", the no-match message, and "Clear search";
+  - the edit dialog has the right title and prefilled name; the rename is saved and confirmed;
+  - deleting a category with 2 products shows an error that names the category and the count; no confirmation opens and nothing is deleted;
+  - the Delete key on an empty category opens a confirmation with Cancel as the default; the category is then deleted and the deletion is confirmed;
+  - back on Products, the filter lists exactly the current categories, the products show the renamed category, and filtering by the renamed and by the new empty category works.
+- Screenshots were reviewed: the Categories list, the edit dialog, the in-use error, the delete confirmation, and the Products page after the changes.
+
+**Not verified:**
+- Use with a real mouse and keyboard; the Delete key in the end-to-end run was a synthetic key event.
+- The description tooltip on screen (the tests check its text only).
+- Two copies of the app using one database at the same time. The foreign key would still block the delete; the message for that case is tested with a simulated DAO, not with two running apps.
+- Other display scaling settings and other computers.
+
 **Student's response:** pending.
 
 ---
 
 ## Open items (as of 2026-12-25)
 
-- The Categories, Customers, Orders, Reports and Settings menu items still open a placeholder page. Backup/restore, README.md and the jpackage installer are not done yet.
+- The Customers, Orders, Reports and Settings menu items still open a placeholder page. Backup/restore, README.md and the jpackage installer are not done yet.
+- Six older test classes still run their fixed test SQL (inserting or reading test data) through a plain `Statement`; none of it takes user input. The application code uses PreparedStatement everywhere. Whether the test code should follow the same rule is the student's decision.
 - AES-GCM encryption is implemented and unit-tested. It will first be used when the Customers module (phone and address) is built.
 - The `products` table has a `sku` column (UNIQUE) that the Products module does not use. Whether to keep or remove it is the student's decision.
 - Unanswered suggestions: rename the project folder to an ASCII name; add the Maven Wrapper; confirm the git name and email used for commits.
 - No GitHub remote is configured yet; all commits are local.
-- History so far: 11 commits on 2 calendar days (2026-12-24 and 2026-12-25). The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.
+- History so far: 15 commits on 2 calendar days (2026-12-24 and 2026-12-25), counting the commit that adds Stage 4 to this file. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.

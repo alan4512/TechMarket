@@ -7,12 +7,14 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.db.SqlErrors;
 import kg.ecla.techmarket.model.Category;
+import kg.ecla.techmarket.model.CategorySummary;
 
-/** SQL access for the categories table. */
+/** SQL access for the categories table, including how many products each category holds. */
 public class CategoryDao {
 
     private final Database database;
@@ -29,12 +31,61 @@ public class CategoryDao {
              PreparedStatement ps = c.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                categories.add(new Category(rs.getLong("id"), rs.getString("name"), rs.getString("description")));
+                categories.add(map(rs));
             }
         } catch (SQLException e) {
             throw SqlErrors.translate("Cannot load categories", e);
         }
         return categories;
+    }
+
+    /**
+     * Categories whose name contains {@code nameQuery} (case-insensitive in any alphabet; blank means all),
+     * each with its number of products, sorted by name. The LEFT JOIN keeps empty categories with a count of 0.
+     */
+    public List<CategorySummary> search(String nameQuery) {
+        String sql = "SELECT c.id, c.name, c.description, COUNT(p.id) AS product_count "
+                + "FROM categories c LEFT JOIN products p ON p.category_id = c.id "
+                + "WHERE unicode_lower(c.name) LIKE ? ESCAPE '\\' "
+                + "GROUP BY c.id, c.name, c.description "
+                + "ORDER BY unicode_lower(c.name), c.id";
+        List<CategorySummary> summaries = new ArrayList<>();
+        try (Connection c = database.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, LikePatterns.contains(nameQuery));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    summaries.add(new CategorySummary(map(rs), rs.getInt("product_count")));
+                }
+            }
+        } catch (SQLException e) {
+            throw SqlErrors.translate("Cannot search categories", e);
+        }
+        return summaries;
+    }
+
+    public Optional<Category> findById(long id) {
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT id, name, description FROM categories WHERE id = ?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw SqlErrors.translate("Cannot load category", e);
+        }
+    }
+
+    /** Number of products that belong to the category. */
+    public int countProducts(long categoryId) {
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM products WHERE category_id = ?")) {
+            ps.setLong(1, categoryId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw SqlErrors.translate("Cannot count the products of the category", e);
+        }
     }
 
     /** True if a category other than {@code excludeId} already has this name (case-insensitive). */
@@ -65,5 +116,36 @@ public class CategoryDao {
         } catch (SQLException e) {
             throw SqlErrors.translate("Cannot create category", e);
         }
+    }
+
+    /** Updates the name and description. @return false if the category no longer exists */
+    public boolean update(Category category) {
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement("UPDATE categories SET name = ?, description = ? WHERE id = ?")) {
+            ps.setString(1, category.name());
+            ps.setString(2, category.description());
+            ps.setLong(3, category.id());
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw SqlErrors.translate("Cannot update category", e);
+        }
+    }
+
+    /**
+     * @return false if the category did not exist. A category that still has products is protected by the
+     *         foreign key (ON DELETE RESTRICT) and raises a FOREIGN_KEY {@code ConstraintViolationException}.
+     */
+    public boolean delete(long id) {
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM categories WHERE id = ?")) {
+            ps.setLong(1, id);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw SqlErrors.translate("Cannot delete category", e);
+        }
+    }
+
+    private static Category map(ResultSet rs) throws SQLException {
+        return new Category(rs.getLong("id"), rs.getString("name"), rs.getString("description"));
     }
 }

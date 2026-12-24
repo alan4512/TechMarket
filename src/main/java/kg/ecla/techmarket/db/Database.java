@@ -5,8 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
 /**
@@ -105,8 +105,8 @@ public final class Database {
      */
     public Connection getConnection() throws SQLException {
         Connection connection = DriverManager.getConnection(url);
-        try (Statement st = connection.createStatement()) {
-            st.execute("PRAGMA foreign_keys = ON");
+        try (PreparedStatement ps = connection.prepareStatement("PRAGMA foreign_keys = ON")) {
+            ps.execute();
             SqlFunctions.register(connection);
         } catch (SQLException e) {
             connection.close();
@@ -122,9 +122,12 @@ public final class Database {
         } catch (IOException e) {
             throw new DataAccessException("Cannot create data folder " + file.getParent(), e);
         }
-        try (Connection c = getConnection(); Statement st = c.createStatement()) {
+        // The DDL is fixed text, but it still goes through PreparedStatement like every other SQL statement.
+        try (Connection c = getConnection()) {
             for (String ddl : SCHEMA) {
-                st.execute(ddl);
+                try (PreparedStatement ps = c.prepareStatement(ddl)) {
+                    ps.execute();
+                }
             }
         } catch (SQLException e) {
             throw new DataAccessException("Cannot initialise database schema", e);

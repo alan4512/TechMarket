@@ -24,8 +24,8 @@ public class UserDao {
 
     public boolean anyUserExists() {
         try (Connection c = database.getConnection();
-             Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT EXISTS(SELECT 1 FROM users)")) {
+             PreparedStatement ps = c.prepareStatement("SELECT EXISTS(SELECT 1 FROM users)");
+             ResultSet rs = ps.executeQuery()) {
             return rs.next() && rs.getInt(1) == 1;
         } catch (SQLException e) {
             throw new DataAccessException("Cannot check users", e);

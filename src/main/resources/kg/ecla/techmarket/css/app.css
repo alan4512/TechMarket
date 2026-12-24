@@ -1,7 +1,9 @@
 /* TechMarket light theme.
    Palette: bg #F7F8FA, surface #FFFFFF, text #172033, muted #718096, accent #2563EB,
-   border #E5E7EB, success #16A34A, danger #DC2626. */
-.root {
+   border #E5E7EB, success #16A34A, danger #DC2626.
+   Dialogs have their own scene whose root is outside the dialog pane, so the colour
+   variables are declared on .dialog-pane as well. */
+.root, .dialog-pane {
     -tm-bg: #F7F8FA;
     -tm-surface: #FFFFFF;
     -tm-text: #172033;
@@ -143,7 +145,8 @@
 .table-row-cell:hover { -fx-background-color: #F9FAFB; }
 .table-row-cell:empty, .table-row-cell:empty:hover { -fx-background-color: transparent; -fx-border-color: transparent; }
 .table-row-cell:selected { -fx-background-color: -tm-accent-soft; }
-.table-cell { -fx-text-fill: -tm-text; -fx-alignment: center-left; -fx-padding: 0 8 0 8; }
+/* No vertical cell borders, also not in selected rows (the default theme adds them there). */
+.table-cell { -fx-text-fill: -tm-text; -fx-alignment: center-left; -fx-padding: 0 8 0 8; -fx-border-color: transparent; }
 .table-row-cell:selected .table-cell { -fx-text-fill: -tm-text; }
 .table-view:focused { -fx-background-color: transparent; }
 
@@ -161,3 +164,86 @@
 .scroll-bar .thumb { -fx-background-color: #D1D5DB; -fx-background-radius: 6; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; }
 .scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-padding: 0; -fx-shape: ""; }
+
+/* ---------- secondary buttons ---------- */
+.secondary-button {
+    -fx-background-color: -tm-surface; -fx-text-fill: -tm-text; -fx-font-weight: bold;
+    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-padding: 10 14 10 14; -fx-cursor: hand;
+}
+.secondary-button:hover { -fx-background-color: #F3F4F6; }
+
+/* ---------- search & combo boxes ---------- */
+.search-field { -fx-padding: 10 12 10 38; }
+.search-icon { -fx-fill: -tm-muted; }
+.combo-box {
+    -fx-background-color: -tm-surface;
+    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-padding: 3 4 3 4;
+}
+.combo-box:hover { -fx-border-color: #CBD5E1; }
+.combo-box:focused { -fx-border-color: -tm-accent; }
+.combo-box .list-cell { -fx-background-color: transparent; -fx-text-fill: -tm-text; -fx-padding: 6 8 6 8; }
+.combo-box .arrow { -fx-background-color: -tm-muted; }
+.combo-box-popup .list-view {
+    -fx-background-color: -tm-surface; -fx-background-radius: 10;
+    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(16,24,40,0.12), 16, 0, 0, 4);
+}
+.combo-box-popup .list-view .list-cell { -fx-padding: 8 10 8 10; -fx-background-radius: 6; }
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:filled:selected { -fx-background-color: -tm-accent-soft; -fx-text-fill: -tm-accent; }
+
+/* ---------- table extras: status badges and row actions ---------- */
+.badge { -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 3 10 3 10; -fx-background-radius: 999; }
+.badge-success { -fx-text-fill: #15803D; -fx-background-color: #DCFCE7; }
+.badge-warn { -fx-text-fill: #B45309; -fx-background-color: #FEF3C7; }
+.badge-danger { -fx-text-fill: #B91C1C; -fx-background-color: #FEE2E2; }
+.table-action {
+    -fx-background-color: transparent; -fx-text-fill: -tm-accent; -fx-font-weight: bold; -fx-font-size: 12px;
+    -fx-border-color: -tm-border; -fx-border-radius: 8; -fx-background-radius: 8;
+    -fx-padding: 4 10 4 10; -fx-cursor: hand;
+}
+.table-action:hover { -fx-background-color: -tm-accent-soft; -fx-border-color: #BFD3FE; }
+.table-action-danger { -fx-text-fill: -tm-danger; }
+.table-action-danger:hover { -fx-background-color: #FEF2F2; -fx-border-color: #FECACA; }
+
+/* ---------- forms ---------- */
+.form-title { -fx-font-size: 20px; -fx-font-weight: bold; }
+.field-hint { -fx-text-fill: -tm-muted; -fx-font-size: 12px; }
+.form-error { -fx-text-fill: -tm-danger; -fx-font-size: 12px; }
+.text-area {
+    -fx-background-color: -tm-surface;
+    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-prompt-text-fill: #A0AEC0;
+}
+.text-area .content { -fx-background-color: -tm-surface; -fx-background-radius: 10; -fx-padding: 6 8 6 8; }
+.text-area:focused { -fx-border-color: -tm-accent; }
+/* Declared after :focused so that an invalid field stays red while it has focus. */
+.text-field.invalid, .text-area.invalid, .combo-box.invalid { -fx-border-color: -tm-danger; }
+
+/* ---------- dialogs ---------- */
+.dialog-pane { -fx-background-color: -tm-surface; -fx-padding: 0; }
+.dialog-pane > .header-panel {
+    -fx-background-color: -tm-surface; -fx-padding: 22 24 4 24;
+    -fx-border-color: transparent;
+}
+.dialog-pane > .header-panel > .label { -fx-font-size: 18px; -fx-font-weight: bold; }
+.dialog-pane > .content { -fx-padding: 12 24 8 24; }
+.dialog-pane > .content.label { -fx-text-fill: -tm-muted; -fx-wrap-text: true; }
+.form-dialog > .content { -fx-padding: 24 24 8 24; }
+.dialog-pane > .button-bar > .container { -fx-padding: 14 24 22 24; }
+.dialog-pane .button-bar .button {
+    -fx-background-color: -tm-surface; -fx-text-fill: -tm-text; -fx-font-weight: bold;
+    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-padding: 9 18 9 18; -fx-cursor: hand;
+}
+.dialog-pane .button-bar .button:hover { -fx-background-color: #F3F4F6; }
+.dialog-pane .button-bar .button:default { -fx-background-color: -tm-accent; -fx-text-fill: white; -fx-border-color: -tm-accent; }
+.dialog-pane .button-bar .button:default:hover { -fx-background-color: -tm-accent-hover; }
+.dialog-pane .button-bar .button.danger-button { -fx-background-color: -tm-danger; -fx-text-fill: white; -fx-border-color: -tm-danger; }
+.dialog-pane .button-bar .button.danger-button:hover { -fx-background-color: #B91C1C; }
+.dialog-pane .button-bar .button.neutral-button {
+    -fx-background-color: -tm-surface; -fx-text-fill: -tm-text; -fx-border-color: -tm-border;
+}
+.dialog-pane .button-bar .button.neutral-button:hover { -fx-background-color: #F3F4F6; }

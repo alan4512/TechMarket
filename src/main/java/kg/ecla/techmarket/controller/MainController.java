@@ -23,7 +23,12 @@ import kg.ecla.techmarket.util.Navigator;
 /** Application shell: top bar, sidebar navigation and the swappable content area. */
 public class MainController {
 
-    /** Maps sidebar button ids to page titles; Dashboard is the only page with its own FXML so far. */
+    /** Sidebar button ids of the pages that are implemented, mapped to their FXML files. */
+    private static final Map<String, String> PAGE_FXML = Map.of(
+            "navDashboard", "dashboard.fxml",
+            "navProducts", "products.fxml");
+
+    /** Maps sidebar button ids to page titles (used by the placeholder of modules not built yet). */
     private static final Map<String, String> PAGES = Map.of(
             "navDashboard", "Dashboard",
             "navProducts", "Products",
@@ -66,17 +71,13 @@ public class MainController {
     }
 
     private void show(String pageId) {
-        String title = PAGES.get(pageId);
-        Parent page = "navDashboard".equals(pageId) ? loadDashboard() : loadPlaceholder(title);
+        String fxml = PAGE_FXML.get(pageId);
+        Parent page = fxml != null ? Navigator.load(Navigator.loader(fxml)) : loadPlaceholder(PAGES.get(pageId));
         contentHost.getChildren().setAll(page);
         FadeTransition fade = new FadeTransition(Duration.millis(180), page);
         fade.setFromValue(0);
         fade.setToValue(1);
         fade.play();
-    }
-
-    private Parent loadDashboard() {
-        return Navigator.load(Navigator.loader("dashboard.fxml"));
     }
 
     private Parent loadPlaceholder(String title) {

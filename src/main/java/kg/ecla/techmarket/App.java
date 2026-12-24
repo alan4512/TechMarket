@@ -1,7 +1,5 @@
 package kg.ecla.techmarket;
 
-import java.util.Objects;
-
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -16,8 +14,6 @@ import kg.ecla.techmarket.util.Navigator;
 /** JavaFX application entry point. */
 public class App extends Application {
 
-    private static final String CSS = "/kg/ecla/techmarket/css/app.css";
-
     @Override
     public void start(Stage stage) {
         try {
@@ -27,8 +23,7 @@ public class App extends Application {
             return;
         }
         Scene scene = new Scene(new StackPane(), 1240, 780);
-        scene.getStylesheets().add(Objects.requireNonNull(App.class.getResource(CSS), "app.css not found")
-                .toExternalForm());
+        scene.getStylesheets().add(Navigator.stylesheet());
         Navigator.init(scene);
         Navigator.showStart();
 

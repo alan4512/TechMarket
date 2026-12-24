@@ -1,5 +1,6 @@
 package kg.ecla.techmarket.util;
 
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -13,6 +14,10 @@ public final class Format {
     }
 
     public static String money(double amount) {
+        return String.format(Locale.US, "$%,.2f", amount);
+    }
+
+    public static String money(BigDecimal amount) {
         return String.format(Locale.US, "$%,.2f", amount);
     }
 

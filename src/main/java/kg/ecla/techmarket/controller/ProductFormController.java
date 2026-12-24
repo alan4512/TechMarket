@@ -1,0 +1,108 @@
+package kg.ecla.techmarket.controller;
+
+import java.util.Optional;
+import java.util.function.Supplier;
+
+import javafx.application.Platform;
+import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+
+import kg.ecla.techmarket.model.Category;
+import kg.ecla.techmarket.model.Product;
+import kg.ecla.techmarket.model.ProductInput;
+import kg.ecla.techmarket.service.CategoryService;
+import kg.ecla.techmarket.service.ProductService;
+import kg.ecla.techmarket.service.ValidationException;
+import kg.ecla.techmarket.util.Converters;
+import kg.ecla.techmarket.util.FieldErrors;
+
+/** The add / edit product form shown inside {@link ProductFormDialog}. */
+public class ProductFormController {
+
+    @FXML private Label titleLabel;
+    @FXML private Label formError;
+    @FXML private TextField nameField;
+    @FXML private Label nameError;
+    @FXML private ComboBox<Category> categoryBox;
+    @FXML private Label categoryError;
+    @FXML private TextField priceField;
+    @FXML private Label priceError;
+    @FXML private TextField quantityField;
+    @FXML private Label quantityError;
+    @FXML private TextField minStockField;
+    @FXML private Label minStockError;
+
+    private FieldErrors errors;
+    private CategoryService categoryService;
+    private Supplier<Optional<Category>> categoryCreator = Optional::empty;
+
+    @FXML
+    private void initialize() {
+        categoryBox.setConverter(Converters.displayText(Category::name));
+        errors = new FieldErrors(formError)
+                .add(ProductService.NAME, nameField, nameError)
+                .add(ProductService.CATEGORY, categoryBox, categoryError)
+                .add(ProductService.PRICE, priceField, priceError)
+                .add(ProductService.QUANTITY, quantityField, quantityError)
+                .add(ProductService.MIN_STOCK, minStockField, minStockError);
+    }
+
+    /**
+     * @param existing        the product to edit, or null to add a new one
+     * @param categoryCreator opens the "New category" dialog; returns the created category, if any
+     */
+    void init(CategoryService categories, Product existing, Supplier<Optional<Category>> categoryCreator) {
+        this.categoryService = categories;
+        this.categoryCreator = categoryCreator;
+        reloadCategories();
+        if (existing == null) {
+            titleLabel.setText("Add product");
+            minStockField.setText(String.valueOf(ProductService.DEFAULT_MIN_STOCK));
+        } else {
+            titleLabel.setText("Edit product");
+            nameField.setText(existing.name());
+            selectCategory(existing.categoryId());
+            priceField.setText(existing.price().toPlainString());
+            quantityField.setText(String.valueOf(existing.quantity()));
+            minStockField.setText(String.valueOf(existing.lowStockThreshold()));
+        }
+        errors.clearAll();
+        Platform.runLater(nameField::requestFocus);
+    }
+
+    void setCategoryCreator(Supplier<Optional<Category>> categoryCreator) {
+        this.categoryCreator = categoryCreator;
+    }
+
+    ProductInput input() {
+        Category category = categoryBox.getValue();
+        return new ProductInput(nameField.getText(), category == null ? null : category.id(),
+                priceField.getText(), quantityField.getText(), minStockField.getText());
+    }
+
+    void showErrors(ValidationException e) {
+        errors.show(e);
+    }
+
+    @FXML
+    private void onNewCategory() {
+        categoryCreator.get().ifPresent(created -> {
+            reloadCategories();
+            selectCategory(created.id());
+        });
+    }
+
+    private void reloadCategories() {
+        Category selected = categoryBox.getValue();
+        categoryBox.getItems().setAll(categoryService.findAll());
+        if (selected != null) {
+            selectCategory(selected.id());
+        }
+    }
+
+    private void selectCategory(long id) {
+        categoryBox.getItems().stream().filter(c -> c.id() == id).findFirst().ifPresent(categoryBox::setValue);
+    }
+}

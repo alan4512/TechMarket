@@ -15,9 +15,15 @@ import kg.ecla.techmarket.service.AppContext;
 public final class Navigator {
 
     private static final String FXML_BASE = "/kg/ecla/techmarket/fxml/";
+    private static final String STYLESHEET = "/kg/ecla/techmarket/css/app.css";
     private static Scene scene;
 
     private Navigator() {
+    }
+
+    /** URL of the application stylesheet. Dialogs have their own scene, so they add it explicitly. */
+    public static String stylesheet() {
+        return Objects.requireNonNull(Navigator.class.getResource(STYLESHEET), "app.css not found").toExternalForm();
     }
 
     public static void init(Scene appScene) {

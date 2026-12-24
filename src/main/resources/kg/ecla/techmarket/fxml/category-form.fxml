@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ecla.techmarket.controller.CategoryFormController"
+      styleClass="form" spacing="6" prefWidth="440">
+
+    <Label text="New category" styleClass="form-title"/>
+    <Label fx:id="formError" styleClass="error-label" wrapText="true"/>
+
+    <Label text="Name *" styleClass="field-label"><VBox.margin><Insets top="10"/></VBox.margin></Label>
+    <TextField fx:id="nameField" promptText="e.g. Laptops"/>
+    <Label fx:id="nameError" styleClass="form-error" wrapText="true"/>
+
+    <Label text="Description" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <TextArea fx:id="descriptionField" promptText="Optional, up to 200 characters" prefRowCount="3" wrapText="true"/>
+    <Label fx:id="descriptionError" styleClass="form-error" wrapText="true"/>
+</VBox>

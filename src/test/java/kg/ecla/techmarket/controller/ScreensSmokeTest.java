@@ -1,22 +1,19 @@
 package kg.ecla.techmarket.controller;
 
+import static kg.ecla.techmarket.controller.FxTestSupport.onFx;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.Statement;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 
-import javafx.application.Platform;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TableView;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.StackPane;
 
 import org.junit.jupiter.api.AfterAll;
@@ -37,13 +34,7 @@ class ScreensSmokeTest {
 
     @BeforeAll
     static void startFx() throws Exception {
-        CountDownLatch started = new CountDownLatch(1);
-        try {
-            Platform.startup(started::countDown);
-        } catch (IllegalStateException alreadyRunning) {
-            started.countDown();
-        }
-        assertTrue(started.await(10, TimeUnit.SECONDS));
+        FxTestSupport.startFx();
         Database db = new Database(tempDir.resolve("smoke.db"));
         AppContext.initialize(db);
         try (Connection c = db.getConnection(); Statement st = c.createStatement()) {
@@ -61,7 +52,7 @@ class ScreensSmokeTest {
     }
 
     @Test
-    void authAndDashboardScreensLoad() throws Exception {
+    void authDashboardAndProductsScreensLoad() throws Exception {
         Parent first = onFx(() -> { Navigator.showStart(); return scene.getRoot(); });
         assertNotNull(first.lookup("#confirmField"), "first run must open registration");
 
@@ -84,6 +75,15 @@ class ScreensSmokeTest {
         }
         assertEquals("1", products);
         assertEquals("1", lowStock);
+
+        // The sidebar opens the real Products module, not the placeholder page.
+        Parent productsPage = onFx(() -> {
+            ((ToggleButton) main.lookup("#navProducts")).fire();
+            return (Parent) ((StackPane) main.lookup("#contentHost")).getChildren().get(0);
+        });
+        TableView<?> table = (TableView<?>) productsPage.lookup("#productTable");
+        assertNotNull(table, "Products page must contain the product table");
+        assertEquals(1, (int) onFx(() -> table.getItems().size()));
     }
 
     /** The dashboard is a ScrollPane; its content is only in the scene graph after skinning, so read it directly. */
@@ -91,17 +91,5 @@ class ScreensSmokeTest {
         StackPane host = (StackPane) main.lookup("#contentHost");
         ScrollPane page = (ScrollPane) host.getChildren().get(0);
         return (Label) page.getContent().lookup(id);
-    }
-
-    private static <T> T onFx(Supplier<T> action) throws Exception {
-        CompletableFuture<T> result = new CompletableFuture<>();
-        Platform.runLater(() -> {
-            try {
-                result.complete(action.get());
-            } catch (Throwable t) {
-                result.completeExceptionally(t);
-            }
-        });
-        return result.get(10, TimeUnit.SECONDS);
     }
 }

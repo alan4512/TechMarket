@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import kg.ecla.techmarket.db.DataAccessException;
 import kg.ecla.techmarket.db.Database;
+import kg.ecla.techmarket.db.SqlErrors;
 import kg.ecla.techmarket.model.User;
 
 /** SQL access for the users table. */
@@ -65,7 +66,7 @@ public class UserDao {
                 return keys.next() ? keys.getLong(1) : -1;
             }
         } catch (SQLException e) {
-            if (e.getMessage() != null && e.getMessage().contains("UNIQUE")) {
+            if (SqlErrors.isUniqueViolation(e)) {
                 throw new DuplicateUsernameException();
             }
             throw new DataAccessException("Cannot create user", e);

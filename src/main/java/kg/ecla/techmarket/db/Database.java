@@ -99,11 +99,15 @@ public final class Database {
         return file;
     }
 
-    /** Opens a connection with foreign-key enforcement switched on (SQLite has it off by default). */
+    /**
+     * Opens a connection with foreign-key enforcement switched on (SQLite has it off by default)
+     * and the custom {@code unicode_lower()} SQL function registered.
+     */
     public Connection getConnection() throws SQLException {
         Connection connection = DriverManager.getConnection(url);
         try (Statement st = connection.createStatement()) {
             st.execute("PRAGMA foreign_keys = ON");
+            SqlFunctions.register(connection);
         } catch (SQLException e) {
             connection.close();
             throw e;

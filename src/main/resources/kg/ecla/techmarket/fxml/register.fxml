@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="kg.ecla.techmarket.controller.RegisterController" styleClass="auth-root">
+    <VBox styleClass="auth-card" maxWidth="420" maxHeight="-Infinity" spacing="6">
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label text="T" styleClass="logo-mark"/>
+            <Label text="TechMarket" styleClass="logo-text"/>
+        </HBox>
+        <Label fx:id="headingLabel" styleClass="auth-title" wrapText="true"/>
+        <Label text="Your password is hashed with PBKDF2 and never stored in plain text."
+               styleClass="muted" wrapText="true"/>
+
+        <Label text="Username" styleClass="field-label"><VBox.margin><Insets top="14"/></VBox.margin></Label>
+        <TextField fx:id="usernameField" promptText="3-30 letters, digits, . _ -"/>
+        <Label text="Password" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+        <PasswordField fx:id="passwordField" promptText="At least 8 characters"/>
+        <Label text="Confirm password" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+        <PasswordField fx:id="confirmField" promptText="Repeat the password" onAction="#onRegister"/>
+
+        <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"/>
+        <Button fx:id="registerButton" text="Create account" onAction="#onRegister" defaultButton="true"
+                styleClass="primary-button" maxWidth="Infinity">
+            <VBox.margin><Insets top="12"/></VBox.margin>
+        </Button>
+        <HBox alignment="CENTER" spacing="2">
+            <Hyperlink fx:id="backLink" text="Back to sign in" onAction="#onBack"/>
+        </HBox>
+    </VBox>
+</StackPane>

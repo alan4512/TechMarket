@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ecla.techmarket.controller.ModulePlaceholderController"
+      styleClass="page" alignment="CENTER" spacing="8">
+    <Label fx:id="titleLabel" styleClass="page-title"/>
+    <Label fx:id="messageLabel" styleClass="muted"/>
+</VBox>

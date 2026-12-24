@@ -4,10 +4,21 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 
 import javafx.application.Platform;
+import javafx.event.Event;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 
-/** Starts JavaFX once per test JVM and runs code on the JavaFX thread. No window is ever shown. */
+/**
+ * Starts JavaFX once per test JVM and runs code on the JavaFX thread. No window is ever shown.
+ * Also finds row buttons and sends key presses, for the table tests.
+ */
 final class FxTestSupport {
 
     @FunctionalInterface
@@ -64,5 +75,28 @@ final class FxTestSupport {
             action.run();
             return null;
         });
+    }
+
+    /**
+     * The button with this style class (for example {@code edit-action}) in the table row whose item matches.
+     * Cells only exist after the table had CSS and layout, so call this on the JavaFX thread after that.
+     */
+    static Button rowButton(TableView<?> table, String styleClass, Predicate<Object> rowItem) {
+        for (Node node : table.lookupAll("." + styleClass)) {
+            Node parent = node;
+            while (parent != null && !(parent instanceof TableCell)) {
+                parent = parent.getParent();
+            }
+            if (parent instanceof TableCell<?, ?> cell && cell.getTableRow() != null
+                    && rowItem.test(cell.getTableRow().getItem())) {
+                return (Button) node;
+            }
+        }
+        throw new AssertionError("No ." + styleClass + " button in a matching row");
+    }
+
+    /** Sends a key press to the node, as the keyboard would when it has the focus. Call on the JavaFX thread. */
+    static void pressKey(Node target, KeyCode code) {
+        Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
     }
 }

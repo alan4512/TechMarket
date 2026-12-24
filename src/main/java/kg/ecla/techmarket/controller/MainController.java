@@ -26,7 +26,8 @@ public class MainController {
     /** Sidebar button ids of the pages that are implemented, mapped to their FXML files. */
     private static final Map<String, String> PAGE_FXML = Map.of(
             "navDashboard", "dashboard.fxml",
-            "navProducts", "products.fxml");
+            "navProducts", "products.fxml",
+            "navCategories", "categories.fxml");
 
     /** Maps sidebar button ids to page titles (used by the placeholder of modules not built yet). */
     private static final Map<String, String> PAGES = Map.of(

@@ -16,14 +16,12 @@ import java.util.Optional;
 import java.util.concurrent.Callable;
 
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -240,17 +238,8 @@ class ProductsScreenTest {
 
     /** Finds the Edit/Delete button rendered in the row of the given product. */
     private Button rowButton(String styleClass, String productName) {
-        for (Node node : table().lookupAll("." + styleClass)) {
-            Node parent = node;
-            while (parent != null && !(parent instanceof TableCell)) {
-                parent = parent.getParent();
-            }
-            if (parent instanceof TableCell<?, ?> cell && cell.getTableRow() != null
-                    && cell.getTableRow().getItem() instanceof Product p && p.name().equals(productName)) {
-                return (Button) node;
-            }
-        }
-        throw new AssertionError("No ." + styleClass + " button in the row of " + productName);
+        return FxTestSupport.rowButton(table(), styleClass,
+                item -> item instanceof Product p && p.name().equals(productName));
     }
 
     /** Records what the page asked for and answers with prepared results. */

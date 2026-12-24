@@ -26,7 +26,7 @@ public final class ProductFormDialog {
         form = loader.getController();
         // The category dialog opens on top of this dialog, so its owner is this dialog's window.
         form.init(categories, existing,
-                () -> new CategoryFormDialog(content.getScene().getWindow(), categories).showAndWait());
+                () -> new CategoryFormDialog(content.getScene().getWindow(), categories, null).showAndWait());
         Long id = existing == null ? null : existing.id();
         dialog = FormDialog.create(owner, existing == null ? "Add product" : "Edit product", content,
                 () -> products.save(id, form.input()), form::showErrors);

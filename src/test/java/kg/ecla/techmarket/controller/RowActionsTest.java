@@ -13,12 +13,10 @@ import javafx.event.Event;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 
@@ -86,7 +84,7 @@ class RowActionsTest {
     }
 
     private void press(KeyCode code) {
-        Event.fireEvent(table, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
+        FxTestSupport.pressKey(table, code);
     }
 
     private static void click(Node target, int clickCount) {
@@ -104,16 +102,6 @@ class RowActionsTest {
     }
 
     private Button button(String styleClass, String item) {
-        for (Node node : table.lookupAll("." + styleClass)) {
-            Node parent = node;
-            while (parent != null && !(parent instanceof TableCell)) {
-                parent = parent.getParent();
-            }
-            if (parent instanceof TableCell<?, ?> cell && cell.getTableRow() != null
-                    && item.equals(cell.getTableRow().getItem())) {
-                return (Button) node;
-            }
-        }
-        throw new AssertionError("No ." + styleClass + " button in the row of " + item);
+        return FxTestSupport.rowButton(table, styleClass, item::equals);
     }
 }

@@ -207,6 +207,8 @@
 .table-action:hover { -fx-background-color: -tm-accent-soft; -fx-border-color: #BFD3FE; }
 .table-action-danger { -fx-text-fill: -tm-danger; }
 .table-action-danger:hover { -fx-background-color: #FEF2F2; -fx-border-color: #FECACA; }
+/* Secondary cell text (an empty description, a count of 0), muted in selected rows too. */
+.table-cell.cell-muted, .table-row-cell:selected .table-cell.cell-muted { -fx-text-fill: -tm-muted; }
 
 /* ---------- forms ---------- */
 .form-title { -fx-font-size: 20px; -fx-font-weight: bold; }

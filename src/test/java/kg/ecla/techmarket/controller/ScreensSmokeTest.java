@@ -22,6 +22,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import kg.ecla.techmarket.db.Database;
+import kg.ecla.techmarket.model.Category;
+import kg.ecla.techmarket.model.CategorySummary;
 import kg.ecla.techmarket.security.Session;
 import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.util.Navigator;
@@ -52,7 +54,7 @@ class ScreensSmokeTest {
     }
 
     @Test
-    void authDashboardAndProductsScreensLoad() throws Exception {
+    void authDashboardProductsAndCategoriesScreensLoad() throws Exception {
         Parent first = onFx(() -> { Navigator.showStart(); return scene.getRoot(); });
         assertNotNull(first.lookup("#confirmField"), "first run must open registration");
 
@@ -84,6 +86,16 @@ class ScreensSmokeTest {
         TableView<?> table = (TableView<?>) productsPage.lookup("#productTable");
         assertNotNull(table, "Products page must contain the product table");
         assertEquals(1, (int) onFx(() -> table.getItems().size()));
+
+        // The same for Categories, which also shows how many products each category holds.
+        Parent categoriesPage = onFx(() -> {
+            ((ToggleButton) main.lookup("#navCategories")).fire();
+            return (Parent) ((StackPane) main.lookup("#contentHost")).getChildren().get(0);
+        });
+        TableView<?> categoryTable = (TableView<?>) categoriesPage.lookup("#categoryTable");
+        assertNotNull(categoryTable, "Categories page must contain the category table");
+        assertEquals(new CategorySummary(new Category(1, "Audio", null), 1),
+                onFx(() -> categoryTable.getItems().get(0)));
     }
 
     /** The dashboard is a ScrollPane; its content is only in the scene graph after skinning, so read it directly. */

@@ -10,7 +10,6 @@ import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 import kg.ecla.techmarket.db.Database;
@@ -41,7 +40,7 @@ public class ProductDao {
                 + "ORDER BY unicode_lower(p.name), p.id";
         List<Product> products = new ArrayList<>();
         try (Connection c = database.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, containsPattern(nameQuery));
+            ps.setString(1, LikePatterns.contains(nameQuery));
             setNullableLong(ps, 2, categoryId);
             setNullableLong(ps, 3, categoryId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -123,13 +122,6 @@ public class ProductDao {
         } catch (SQLException e) {
             throw SqlErrors.translate("Cannot delete product", e);
         }
-    }
-
-    /** Builds a LIKE pattern; '%', '_' and '\' typed by the user are matched literally, not as wildcards. */
-    static String containsPattern(String query) {
-        String text = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        String escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        return "%" + escaped + "%";
     }
 
     private static void bindEditableColumns(PreparedStatement ps, Product product) throws SQLException {

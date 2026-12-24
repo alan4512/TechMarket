@@ -141,11 +141,4 @@ class ProductDaoTest {
         assertEquals(ConstraintViolationException.Type.FOREIGN_KEY, e.type());
         assertTrue(dao.findById(id).isPresent());
     }
-
-    @Test
-    void containsPatternEscapesWildcards() {
-        assertEquals("%%", ProductDao.containsPattern(null));
-        assertEquals("%abc%", ProductDao.containsPattern(" ABC "));
-        assertEquals("%50\\%\\_x\\\\%", ProductDao.containsPattern("50%_x\\"));
-    }
 }

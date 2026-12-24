@@ -12,21 +12,14 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.input.MouseButton;
-import javafx.scene.layout.HBox;
 import javafx.stage.Window;
 
 import kg.ecla.techmarket.db.DataAccessException;
@@ -41,6 +34,7 @@ import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Converters;
 import kg.ecla.techmarket.util.Flash;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.RowActions;
 
 /**
  * Products page: table with search and category filter, add / edit / delete.
@@ -88,8 +82,7 @@ public class ProductsController {
         SortedList<Product> sorted = new SortedList<>(products);
         sorted.comparatorProperty().bind(productTable.comparatorProperty());
         productTable.setItems(sorted);
-        productTable.setRowFactory(table -> doubleClickToEditRow());
-        productTable.setOnKeyPressed(this::onTableKey);
+        RowActions.install(productTable, actionsColumn, this::edit, this::delete);
         Flash.hideWhenEmpty(statusLabel);
         categoryFilter.setConverter(Converters.displayText(Category::name));
         refreshCategoryFilter();
@@ -204,28 +197,6 @@ public class ProductsController {
         });
     }
 
-    private void onTableKey(KeyEvent event) {
-        Product selected = productTable.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            return;
-        }
-        if (event.getCode() == KeyCode.DELETE) {
-            delete(selected);
-        } else if (event.getCode() == KeyCode.ENTER) {
-            edit(selected);
-        }
-    }
-
-    private TableRow<Product> doubleClickToEditRow() {
-        TableRow<Product> row = new TableRow<>();
-        row.setOnMouseClicked(event -> {
-            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2 && !row.isEmpty()) {
-                edit(row.getItem());
-            }
-        });
-        return row;
-    }
-
     private void configureColumns() {
         nameColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().name()));
         categoryColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().categoryName()));
@@ -243,8 +214,6 @@ public class ProductsController {
         statusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         statusColumn.setCellFactory(column -> new StatusCell());
         statusColumn.setComparator(Comparator.comparing(Product::stockStatus));
-        actionsColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
-        actionsColumn.setCellFactory(column -> new ActionsCell());
     }
 
     private Window owner() {
@@ -271,28 +240,6 @@ public class ProductsController {
                 case OUT_OF_STOCK -> "badge-danger";
             });
             setGraphic(badge);
-        }
-    }
-
-    /** "Edit" and "Delete" buttons in every row. */
-    private final class ActionsCell extends TableCell<Product, Product> {
-        private final HBox buttons;
-
-        ActionsCell() {
-            Button editButton = new Button("Edit");
-            editButton.getStyleClass().addAll("table-action", "edit-action");
-            editButton.setOnAction(e -> edit(getItem()));
-            Button deleteButton = new Button("Delete");
-            deleteButton.getStyleClass().addAll("table-action", "table-action-danger", "delete-action");
-            deleteButton.setOnAction(e -> delete(getItem()));
-            buttons = new HBox(8, editButton, deleteButton);
-            buttons.setAlignment(Pos.CENTER_LEFT);
-        }
-
-        @Override
-        protected void updateItem(Product product, boolean empty) {
-            super.updateItem(product, empty);
-            setGraphic(empty || product == null ? null : buttons);
         }
     }
 

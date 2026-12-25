@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import kg.ecla.techmarket.db.DataAccessException;
 import kg.ecla.techmarket.db.Database;
+import kg.ecla.techmarket.db.Transactions;
 import kg.ecla.techmarket.model.User;
 
 /** SQL access for the users table. TechMarket has a single administrator account. */
@@ -66,18 +67,12 @@ public class UserDao {
      */
     public long insertFirstUser(User user) {
         try (Connection c = database.getConnection()) {
-            execute(c, "BEGIN IMMEDIATE");
-            try {
-                if (anyUserExists(c)) {
+            return Transactions.immediate(c, tx -> {
+                if (anyUserExists(tx)) {
                     throw new RegistrationClosedException();
                 }
-                long id = insert(c, user);
-                execute(c, "COMMIT");
-                return id;
-            } catch (RuntimeException | SQLException e) {
-                rollback(c, e);
-                throw e;
-            }
+                return insert(tx, user);
+            });
         } catch (SQLException e) {
             throw new DataAccessException("Cannot create user", e);
         }
@@ -104,22 +99,6 @@ public class UserDao {
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 return keys.next() ? keys.getLong(1) : -1;
             }
-        }
-    }
-
-    /** BEGIN, COMMIT and ROLLBACK are fixed text, but they go through PreparedStatement like all other SQL. */
-    private static void execute(Connection c, String sql) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.execute();
-        }
-    }
-
-    /** Undoes the open transaction; a failure here is attached to the original error instead of hiding it. */
-    private static void rollback(Connection c, Exception cause) {
-        try {
-            execute(c, "ROLLBACK");
-        } catch (SQLException e) {
-            cause.addSuppressed(e);
         }
     }
 

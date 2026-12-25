@@ -3,6 +3,7 @@ package kg.ecla.techmarket.service;
 import kg.ecla.techmarket.dao.CategoryDao;
 import kg.ecla.techmarket.dao.CustomerDao;
 import kg.ecla.techmarket.dao.DashboardDao;
+import kg.ecla.techmarket.dao.OrderDao;
 import kg.ecla.techmarket.dao.ProductDao;
 import kg.ecla.techmarket.dao.UserDao;
 import kg.ecla.techmarket.db.Database;
@@ -18,6 +19,7 @@ public final class AppContext {
     private static CategoryService categoryService;
     private static ProductService productService;
     private static CustomerService customerService;
+    private static OrderService orderService;
 
     private AppContext() {
     }
@@ -30,7 +32,10 @@ public final class AppContext {
         categoryService = new CategoryService(new CategoryDao(db));
         productService = new ProductService(new ProductDao(db));
         // The customer DAO asks the session for the key on every call; the key itself stays in Session only.
-        customerService = new CustomerService(new CustomerDao(db, Session::encryptionKey));
+        CustomerDao customerDao = new CustomerDao(db, Session::encryptionKey);
+        customerService = new CustomerService(customerDao);
+        // Orders read their customer's phone and address through the same DAO, so with the same session key.
+        orderService = new OrderService(new OrderDao(db), customerDao);
     }
 
     public static Database database() {
@@ -55,5 +60,9 @@ public final class AppContext {
 
     public static CustomerService customers() {
         return customerService;
+    }
+
+    public static OrderService orders() {
+        return orderService;
     }
 }

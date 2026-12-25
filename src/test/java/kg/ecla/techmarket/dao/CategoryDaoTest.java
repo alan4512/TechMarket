@@ -153,11 +153,11 @@ class CategoryDaoTest {
         // A product cannot be moved to a category that does not exist either.
         Product product = products.findById(macbook).orElseThrow();
         ConstraintViolationException orphan = assertThrows(ConstraintViolationException.class,
-                () -> products.update(withCategory(product, 999)));
+                () -> products.update(withCategory(product, 999), product.quantity()));
         assertEquals(ConstraintViolationException.Type.FOREIGN_KEY, orphan.type());
 
         // Once the category is empty it can be deleted.
-        assertTrue(products.update(withCategory(product, phones)));
+        assertTrue(products.update(withCategory(product, phones), product.quantity()));
         assertTrue(dao.delete(laptops));
         assertEquals("Phones", products.findById(macbook).orElseThrow().categoryName());
     }

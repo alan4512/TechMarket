@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.Statement;
+import java.util.List;
 
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -26,6 +27,9 @@ import kg.ecla.techmarket.model.Category;
 import kg.ecla.techmarket.model.CategorySummary;
 import kg.ecla.techmarket.model.Customer;
 import kg.ecla.techmarket.model.CustomerInput;
+import kg.ecla.techmarket.model.Order;
+import kg.ecla.techmarket.model.OrderItem;
+import kg.ecla.techmarket.model.Product;
 import kg.ecla.techmarket.security.Session;
 import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.util.Navigator;
@@ -56,7 +60,7 @@ class ScreensSmokeTest {
     }
 
     @Test
-    void authDashboardProductsCategoriesAndCustomersScreensLoad() throws Exception {
+    void authDashboardProductsCategoriesCustomersAndOrdersScreensLoad() throws Exception {
         Parent first = onFx(() -> { Navigator.showStart(); return scene.getRoot(); });
         assertNotNull(first.lookup("#confirmField"), "first run must open registration");
 
@@ -100,7 +104,7 @@ class ScreensSmokeTest {
                 onFx(() -> categoryTable.getItems().get(0)));
 
         // Customers: a customer saved with the key derived at the login above is listed with its plain phone.
-        AppContext.customers().save(null, new CustomerInput("Aigul Bekova", "+996 555 123 456", null, null));
+        Customer aigul = AppContext.customers().save(null, new CustomerInput("Aigul Bekova", "+996 555 123 456", null, null));
         Parent customersPage = onFx(() -> {
             ((ToggleButton) main.lookup("#navCustomers")).fire();
             return (Parent) ((StackPane) main.lookup("#contentHost")).getChildren().get(0);
@@ -109,18 +113,33 @@ class ScreensSmokeTest {
         assertNotNull(customerTable, "Customers page must contain the customer table");
         assertEquals("+996 555 123 456", onFx(() -> ((Customer) customerTable.getItems().get(0)).phone()));
 
-        // Back on the dashboard, the new customer is counted.
+        // Orders: the sidebar opens the real Orders module, which lists an order saved through the service.
+        Product headphones = AppContext.products().search("", null).get(0);
+        Order order = AppContext.orders().create(aigul.id(),
+                List.of(new OrderItem(headphones.id(), headphones.name(), 1, headphones.price())));
+        Parent ordersPage = onFx(() -> {
+            ((ToggleButton) main.lookup("#navOrders")).fire();
+            return (Parent) ((StackPane) main.lookup("#contentHost")).getChildren().get(0);
+        });
+        TableView<?> orderTable = (TableView<?>) ordersPage.lookup("#orderTable");
+        assertNotNull(orderTable, "Orders page must contain the order table");
+        assertEquals(order, onFx(() -> orderTable.getItems().get(0)));
+
+        // Back on the dashboard, the new customer and the order are counted.
         onFx(() -> {
             ((ToggleButton) main.lookup("#navDashboard")).fire();
             return null;
         });
         deadline = System.currentTimeMillis() + 10_000;
         String customers = "";
-        while (System.currentTimeMillis() < deadline && !"1".equals(customers)) {
+        String orders = "";
+        while (System.currentTimeMillis() < deadline && !("1".equals(customers) && "1".equals(orders))) {
             Thread.sleep(100);
             customers = onFx(() -> dashboardLabel(main, "#customersValue").getText());
+            orders = onFx(() -> dashboardLabel(main, "#ordersValue").getText());
         }
         assertEquals("1", customers);
+        assertEquals("1", orders);
     }
 
     /** The dashboard is a ScrollPane; its content is only in the scene graph after skinning, so read it directly. */

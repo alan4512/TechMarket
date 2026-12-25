@@ -27,25 +27,33 @@ public final class RowActions {
                                    Consumer<T> onEdit, Consumer<T> onDelete) {
         actionsColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         actionsColumn.setCellFactory(column -> new ActionsCell<>(onEdit, onDelete));
-        table.setRowFactory(t -> doubleClickToEdit(onEdit));
+        installKeys(table, onEdit, onDelete);
+    }
+
+    /**
+     * Double-click or Enter opens the row ({@code onOpen}); the Delete key calls {@code onDelete}, unless it is
+     * null. {@link #install} uses it; the Orders page uses it alone, with its own row buttons.
+     */
+    public static <T> void installKeys(TableView<T> table, Consumer<T> onOpen, Consumer<T> onDelete) {
+        table.setRowFactory(t -> doubleClickToOpen(onOpen));
         table.setOnKeyPressed(event -> {
             T selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) {
                 return;
             }
-            if (event.getCode() == KeyCode.DELETE) {
+            if (event.getCode() == KeyCode.DELETE && onDelete != null) {
                 onDelete.accept(selected);
             } else if (event.getCode() == KeyCode.ENTER) {
-                onEdit.accept(selected);
+                onOpen.accept(selected);
             }
         });
     }
 
-    private static <T> TableRow<T> doubleClickToEdit(Consumer<T> onEdit) {
+    private static <T> TableRow<T> doubleClickToOpen(Consumer<T> onOpen) {
         TableRow<T> row = new TableRow<>();
         row.setOnMouseClicked(event -> {
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2 && !row.isEmpty()) {
-                onEdit.accept(row.getItem());
+                onOpen.accept(row.getItem());
             }
         });
         return row;

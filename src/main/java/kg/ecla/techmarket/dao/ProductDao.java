@@ -1,19 +1,17 @@
 package kg.ecla.techmarket.dao;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.db.SqlErrors;
+import kg.ecla.techmarket.db.Transactions;
 import kg.ecla.techmarket.model.Product;
 
 /** SQL access for the products table. Every query joins categories to get the category name. */
@@ -41,8 +39,8 @@ public class ProductDao {
         List<Product> products = new ArrayList<>();
         try (Connection c = database.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, LikePatterns.contains(nameQuery));
-            setNullableLong(ps, 2, categoryId);
-            setNullableLong(ps, 3, categoryId);
+            SqlValues.setNullableLong(ps, 2, categoryId);
+            SqlValues.setNullableLong(ps, 3, categoryId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     products.add(map(rs));
@@ -55,12 +53,8 @@ public class ProductDao {
     }
 
     public Optional<Product> findById(long id) {
-        try (Connection c = database.getConnection();
-             PreparedStatement ps = c.prepareStatement(SELECT_WITH_CATEGORY + "WHERE p.id = ?")) {
-            ps.setLong(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
-            }
+        try (Connection c = database.getConnection()) {
+            return find(c, id);
         } catch (SQLException e) {
             throw SqlErrors.translate("Cannot load product", e);
         }
@@ -97,14 +91,36 @@ public class ProductDao {
         }
     }
 
-    /** Updates everything except id and created_at. @return false if the product no longer exists */
-    public boolean update(Product product) {
+    /**
+     * Updates everything except id and created_at, but only while the stock is still {@code loadedQuantity}, the
+     * quantity the edit form loaded. An order, a cancelled order or another copy of the app may have changed the
+     * stock since then, and the absolute quantity of the form must not overwrite that change.
+     * <p>
+     * The update and the read that explains a refusal run in one transaction, so the product in the exception is
+     * exactly the one that refused the update.
+     *
+     * @return false if the product no longer exists
+     * @throws StockChangedException if the stock is no longer {@code loadedQuantity}; then nothing changed
+     */
+    public boolean update(Product product, int loadedQuantity) {
         String sql = "UPDATE products SET name = ?, category_id = ?, price = ?, quantity = ?, "
-                + "low_stock_threshold = ? WHERE id = ?";
-        try (Connection c = database.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
-            bindEditableColumns(ps, product);
-            ps.setLong(6, product.id());
-            return ps.executeUpdate() == 1;
+                + "low_stock_threshold = ? WHERE id = ? AND quantity = ?";
+        try (Connection c = database.getConnection()) {
+            return Transactions.immediate(c, tx -> {
+                try (PreparedStatement ps = tx.prepareStatement(sql)) {
+                    bindEditableColumns(ps, product);
+                    ps.setLong(6, product.id());
+                    ps.setInt(7, loadedQuantity);
+                    if (ps.executeUpdate() == 1) {
+                        return true;
+                    }
+                }
+                Product current = find(tx, product.id()).orElse(null);
+                if (current == null) {
+                    return false;
+                }
+                throw new StockChangedException(loadedQuantity, current);
+            });
         } catch (SQLException e) {
             throw SqlErrors.translate("Cannot update product", e);
         }
@@ -133,22 +149,39 @@ public class ProductDao {
         ps.setInt(5, product.lowStockThreshold());
     }
 
-    private static void setNullableLong(PreparedStatement ps, int index, Long value) throws SQLException {
-        if (value == null) {
-            ps.setNull(index, Types.INTEGER);
-        } else {
-            ps.setLong(index, value);
+    private static Optional<Product> find(Connection c, long id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(SELECT_WITH_CATEGORY + "WHERE p.id = ?")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(map(rs)) : Optional.empty();
+            }
         }
     }
 
     private static Product map(ResultSet rs) throws SQLException {
         return new Product(rs.getLong("id"), rs.getString("name"), rs.getLong("category_id"),
-                rs.getString("category_name"), toMoney(rs.getDouble("price")), rs.getInt("quantity"),
+                rs.getString("category_name"), SqlValues.toMoney(rs.getDouble("price")), rs.getInt("quantity"),
                 rs.getInt("low_stock_threshold"), rs.getString("created_at"));
     }
 
-    /** BigDecimal.valueOf uses the shortest decimal form of the double, so 1199.99 reads back as 1199.99. */
-    private static BigDecimal toMoney(double value) {
-        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP);
+    /** The stock is no longer the quantity the edit form loaded, for example because an order took some of it. */
+    public static class StockChangedException extends RuntimeException {
+        private final int loadedQuantity;
+        private final Product current;
+
+        public StockChangedException(int loadedQuantity, Product current) {
+            super("The stock has changed");
+            this.loadedQuantity = loadedQuantity;
+            this.current = current;
+        }
+
+        public int loadedQuantity() {
+            return loadedQuantity;
+        }
+
+        /** The product as it is now in the database. */
+        public Product current() {
+            return current;
+        }
     }
 }

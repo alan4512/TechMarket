@@ -4,11 +4,13 @@ import static kg.ecla.techmarket.controller.FxTestSupport.onFx;
 import static kg.ecla.techmarket.controller.FxTestSupport.runFx;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,8 +33,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import kg.ecla.techmarket.dao.OrderDao;
+import kg.ecla.techmarket.dao.ProductDao;
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.model.Category;
+import kg.ecla.techmarket.model.OrderItem;
 import kg.ecla.techmarket.model.Product;
 import kg.ecla.techmarket.model.ProductInput;
 import kg.ecla.techmarket.model.StockStatus;
@@ -92,6 +97,29 @@ class ProductsScreenTest {
 
     private String placeholder() throws Exception {
         return onFx(() -> ((Label) table().getPlaceholder()).getText());
+    }
+
+    /** Another copy of the app, with its own connections to the same file. */
+    private Database anotherCopy() {
+        return new Database(tempDir.resolve("products.db"));
+    }
+
+    /** Another copy of the app sells {@code quantity} of the product. */
+    private void sellInAnotherCopy(Product product, int quantity) throws Exception {
+        Database other = anotherCopy();
+        long customer;
+        try (Connection c = other.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "INSERT INTO customers (name, created_at) VALUES (?, ?)", Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, "Aida");
+            ps.setString(2, "2026-12-25");
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                assertTrue(keys.next());
+                customer = keys.getLong(1);
+            }
+        }
+        new OrderDao(other).create(customer,
+                List.of(new OrderItem(product.id(), product.name(), quantity, product.price())), "2026-12-25");
     }
 
     @Test
@@ -179,10 +207,10 @@ class ProductsScreenTest {
             page.layout();
         });
         Product thinkPad = row("ThinkPad X1");
-        dialogs.nextResult = () -> products.save(thinkPad.id(),
+        dialogs.nextResult = () -> products.save(dialogs.lastEdited,
                 new ProductInput("ThinkPad X1", thinkPad.categoryId(), "1499", "2", "5"));
         runFx(() -> rowButton("edit-action", "ThinkPad X1").fire());
-        assertSame(thinkPad, dialogs.lastEdited, "Edit opens the form for that row's product");
+        assertEquals(thinkPad, dialogs.lastEdited, "Edit opens the form for that row's product, read again");
         assertEquals(StockStatus.LOW_STOCK, row("ThinkPad X1").stockStatus());
         assertEquals("Product \"ThinkPad X1\" updated", text("#statusLabel"));
 
@@ -191,6 +219,26 @@ class ProductsScreenTest {
         runFx(() -> rowButton("delete-action", "iPhone 16").fire());
         assertEquals("iPhone 16", dialogs.lastConfirmed.name());
         assertEquals(List.of("MacBook Air 13", "ThinkPad X1"), rowNames());
+    }
+
+    @Test
+    void editOpensTheFormWithTheStockAsItIsNowNotAsTheTableLoadedIt() throws Exception {
+        Product inTable = row("ThinkPad X1");
+        sellInAnotherCopy(inTable, 2); // after the table was loaded
+        dialogs.nextResult = () -> null; // the form is closed without saving
+        runFx(() -> controller.edit(inTable));
+        assertEquals(20, inTable.quantity());
+        assertEquals(18, dialogs.lastEdited.quantity(), "the form starts with the current stock");
+    }
+
+    @Test
+    void editingAProductDeletedInAnotherCopyIsReportedInsteadOfOpeningTheForm() throws Exception {
+        Product iPhone = row("iPhone 16");
+        new ProductService(new ProductDao(anotherCopy())).delete(iPhone.id());
+        runFx(() -> controller.edit(iPhone));
+        assertNull(dialogs.lastEdited, "no form was opened");
+        assertEquals(List.of("This product no longer exists. It may have been deleted."), dialogs.errors);
+        assertEquals(List.of("MacBook Air 13", "ThinkPad X1"), rowNames(), "the table was read again");
     }
 
     @Test

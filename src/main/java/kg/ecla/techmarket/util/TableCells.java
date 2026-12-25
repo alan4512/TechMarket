@@ -1,5 +1,6 @@
 package kg.ecla.techmarket.util;
 
+import java.math.BigDecimal;
 import java.util.function.Function;
 
 import javafx.scene.control.Cell;
@@ -7,7 +8,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 
-/** Table cell looks shared by the pages: muted secondary text and optional free text on one line. */
+/** Table cell looks shared by the pages: muted secondary text, optional free text on one line, formatted values. */
 public final class TableCells {
 
     /** Style class for secondary cell text, such as an empty value or a count of 0. */
@@ -25,6 +26,25 @@ public final class TableCells {
         if (muted) {
             cell.getStyleClass().add(MUTED);
         }
+    }
+
+    /**
+     * Shows a typed value as formatted text, for example a BigDecimal as "$1,199.99". The column keeps the typed
+     * value, so sorting it compares numbers, not texts.
+     */
+    public static <S, T> TableCell<S, T> formatted(Function<T, String> format) {
+        return new TableCell<>() {
+            @Override
+            protected void updateItem(T value, boolean empty) {
+                super.updateItem(value, empty);
+                setText(empty || value == null ? null : format.apply(value));
+            }
+        };
+    }
+
+    /** An amount of money, for example "$1,199.99". */
+    public static <S> TableCell<S, BigDecimal> money() {
+        return formatted(Format::money);
     }
 
     /** Optional text on one line (line breaks collapsed) with the full text in a tooltip; a muted dash if empty. */

@@ -10,6 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,9 +29,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import kg.ecla.techmarket.dao.CategoryDao;
+import kg.ecla.techmarket.dao.OrderDao;
 import kg.ecla.techmarket.dao.ProductDao;
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.model.Category;
+import kg.ecla.techmarket.model.OrderItem;
 import kg.ecla.techmarket.model.Product;
 import kg.ecla.techmarket.model.ProductInput;
 import kg.ecla.techmarket.model.StockStatus;
@@ -74,6 +80,28 @@ class ProductFormDialogTest {
 
     private static void clickSave(ProductFormDialog dialog) throws Exception {
         runFx(() -> ((Button) dialog.dialog().getDialogPane().lookupButton(FormDialog.SAVE)).fire());
+    }
+
+    private static String field(ProductFormDialog dialog, String id) throws Exception {
+        return onFx(() -> ((TextField) node(dialog, id)).getText());
+    }
+
+    /** Another copy of the app, with its own connections, sells {@code quantity} of the product. */
+    private void sellInAnotherCopy(Product product, int quantity) throws Exception {
+        Database other = new Database(tempDir.resolve("form.db"));
+        long customer;
+        try (Connection c = other.getConnection(); PreparedStatement ps = c.prepareStatement(
+                "INSERT INTO customers (name, created_at) VALUES (?, ?)", Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, "Aida");
+            ps.setString(2, "2026-12-25");
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                assertTrue(keys.next());
+                customer = keys.getLong(1);
+            }
+        }
+        new OrderDao(other).create(customer,
+                List.of(new OrderItem(product.id(), product.name(), quantity, product.price())), "2026-12-25");
     }
 
     private static void fill(ProductFormDialog d, String name, String category, String price, String qty, String min)
@@ -154,6 +182,54 @@ class ProductFormDialogTest {
         assertEquals(existing.id(), saved.id());
         assertEquals(StockStatus.OUT_OF_STOCK, saved.stockStatus());
         assertEquals(1, products.search("", null).size());
+    }
+
+    @Test
+    void anOrderMadeWhileTheFormIsOpenIsShownAndNotOverwritten() throws Exception {
+        Product existing = products.save(null, new ProductInput("ThinkPad X1", laptops.id(), "1499", "20", "5"));
+        ProductFormDialog d = open(existing);
+        runFx(() -> ((TextField) node(d, "#priceField")).setText("1399"));
+        sellInAnotherCopy(existing, 2);
+
+        clickSave(d);
+        assertNull(onFx(() -> d.dialog().getResult()), "the form stays open");
+        assertEquals("The stock changed from 20 to 18 while this form was open, for example because of an order. "
+                + "Nothing was saved. The quantity now shows the current stock; click Save again to save your "
+                + "changes with it.", text(d, "#formError"));
+        assertEquals("18", field(d, "#quantityField"), "the current stock");
+        assertEquals("Changed from 20 to 18 meanwhile", text(d, "#quantityError"));
+        assertEquals("1399", field(d, "#priceField"), "the other changes stay as entered");
+        Product now = products.find(existing.id());
+        assertEquals(18, now.quantity(), "the order's 2 were not put back");
+        assertEquals(new BigDecimal("1499.00"), now.price(), "nothing was saved");
+
+        clickSave(d);
+        Product saved = onFx(() -> d.dialog().getResult());
+        assertNotNull(saved, "saved, compared with the stock the form shows now");
+        assertEquals(18, saved.quantity());
+        assertEquals(new BigDecimal("1399.00"), saved.price());
+    }
+
+    @Test
+    void aQuantityTypedWhileTheStockChangedIsReplacedByTheCurrentStockAndNamed() throws Exception {
+        Product existing = products.save(null, new ProductInput("ThinkPad X1", laptops.id(), "1499", "20", "5"));
+        ProductFormDialog d = open(existing);
+        runFx(() -> ((TextField) node(d, "#quantityField")).setText("25"));
+        sellInAnotherCopy(existing, 2);
+
+        clickSave(d);
+        assertEquals("The stock changed from 20 to 18 while this form was open, for example because of an order. "
+                + "Nothing was saved. The quantity now shows the current stock instead of the 25 you entered; "
+                + "check it and click Save again.", text(d, "#formError"));
+        assertEquals("18", field(d, "#quantityField"));
+        assertTrue(onFx(() -> node(d, "#quantityField").getStyleClass().contains("invalid")));
+        assertEquals(18, products.find(existing.id()).quantity(), "25 was not written over the order");
+
+        runFx(() -> ((TextField) node(d, "#quantityField")).setText("23"));
+        assertEquals("", text(d, "#quantityError"), "typing clears the field's message");
+        clickSave(d);
+        assertEquals(23, onFx(() -> d.dialog().getResult()).quantity());
+        assertEquals(23, products.find(existing.id()).quantity());
     }
 
     @Test

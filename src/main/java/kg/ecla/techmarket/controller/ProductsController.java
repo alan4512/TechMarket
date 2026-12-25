@@ -112,8 +112,23 @@ public class ProductsController {
         reload();
     }
 
+    /**
+     * Opens the form with the product as it is now in the database, not as the table loaded it: the stock may have
+     * changed since then (an order, for example), and the form's save is compared with the stock it shows.
+     */
     void edit(Product product) {
-        dialogs.editProduct(product).ifPresent(saved -> afterSave(saved, "updated"));
+        Product current;
+        try {
+            current = productService.find(product.id());
+        } catch (ValidationException e) {
+            reload();
+            dialogs.showError(e.getMessage());
+            return;
+        } catch (DataAccessException e) {
+            dialogs.showError("Could not load the product: " + e.getMessage());
+            return;
+        }
+        dialogs.editProduct(current).ifPresent(saved -> afterSave(saved, "updated"));
     }
 
     void delete(Product product) {

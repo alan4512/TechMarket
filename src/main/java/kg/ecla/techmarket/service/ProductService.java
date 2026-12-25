@@ -21,6 +21,8 @@ public class ProductService {
     public static final String PRICE = "price";
     public static final String QUANTITY = "quantity";
     public static final String MIN_STOCK = "minStock";
+    /** The explanation of {@link StockChangedException}: it has no field of its own, so the form shows it on top. */
+    public static final String STOCK_CHANGED = "stockChanged";
 
     public static final int DEFAULT_MIN_STOCK = 5;
     static final int MAX_NAME_LENGTH = 100;
@@ -42,12 +44,25 @@ public class ProductService {
     }
 
     /**
-     * Validates the form input and inserts a new product ({@code id == null}) or updates an existing one.
+     * The product as it is now in the database, for example for the edit form.
      *
-     * @return the saved product as stored in the database (with its category name)
-     * @throws ValidationException with one message per invalid field, or a general message
+     * @throws ValidationException if it no longer exists
      */
-    public Product save(Long id, ProductInput input) throws ValidationException {
+    public Product find(long id) throws ValidationException {
+        return dao.findById(id).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+    }
+
+    /**
+     * Validates the form input and inserts a new product, or updates the product the edit form was opened for.
+     *
+     * @param loaded the product as the edit form loaded it, or null to add a new product. Its quantity is the
+     *               stock the user saw: the update is saved only if the stock is still the same
+     * @return the saved product as stored in the database (with its category name)
+     * @throws StockChangedException if the stock changed after the form loaded the product; nothing was saved
+     * @throws ValidationException   with one message per invalid field, or a general message
+     */
+    public Product save(Product loaded, ProductInput input) throws ValidationException {
+        Long id = loaded == null ? null : loaded.id();
         Map<String, String> errors = new LinkedHashMap<>();
         String name = validateName(input.name(), id, errors);
         if (input.categoryId() == null) {
@@ -62,7 +77,7 @@ public class ProductService {
         Product product = new Product(id == null ? 0 : id, name, input.categoryId(), null, price,
                 quantity, minStock, LocalDate.now().toString());
         try {
-            long savedId = id == null ? dao.insert(product) : updateExisting(product);
+            long savedId = id == null ? dao.insert(product) : updateExisting(product, loaded.quantity());
             return dao.findById(savedId).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
         } catch (ConstraintViolationException e) {
             if (e.type() == ConstraintViolationException.Type.FOREIGN_KEY) {
@@ -84,11 +99,29 @@ public class ProductService {
         }
     }
 
-    private long updateExisting(Product product) throws ValidationException {
-        if (!dao.update(product)) {
-            throw new ValidationException(NO_LONGER_EXISTS);
+    private long updateExisting(Product product, int loadedQuantity) throws ValidationException {
+        try {
+            if (!dao.update(product, loadedQuantity)) {
+                throw new ValidationException(NO_LONGER_EXISTS);
+            }
+        } catch (ProductDao.StockChangedException e) {
+            throw stockChanged(e, product.quantity());
         }
         return product.id();
+    }
+
+    /** @param entered the quantity the user saved, which was not written */
+    private static StockChangedException stockChanged(ProductDao.StockChangedException e, int entered) {
+        int was = e.loadedQuantity();
+        int now = e.current().quantity();
+        String explanation = "The stock changed from " + was + " to " + now + " while this form was open, "
+                + "for example because of an order. Nothing was saved. "
+                + (entered == was
+                        ? "The quantity now shows the current stock; click Save again to save your changes with it."
+                        : "The quantity now shows the current stock instead of the " + entered
+                                + " you entered; check it and click Save again.");
+        return new StockChangedException(Map.of(STOCK_CHANGED, explanation,
+                QUANTITY, "Changed from " + was + " to " + now + " meanwhile"), e.current());
     }
 
     private String validateName(String raw, Long id, Map<String, String> errors) {
@@ -151,5 +184,23 @@ public class ProductService {
         }
         errors.put(field, problem);
         return null;
+    }
+
+    /**
+     * The stock changed after the edit form loaded the product, for example because of an order; nothing was
+     * saved. The messages explain it, and {@link #current()} lets the form show the current stock.
+     */
+    public static final class StockChangedException extends ValidationException {
+        private final Product current;
+
+        StockChangedException(Map<String, String> fieldErrors, Product current) {
+            super(fieldErrors);
+            this.current = current;
+        }
+
+        /** The product as it is now in the database; its quantity is the stock to compare the next save with. */
+        public Product current() {
+            return current;
+        }
     }
 }

@@ -253,3 +253,11 @@
     -fx-background-color: -tm-surface; -fx-text-fill: -tm-text; -fx-border-color: -tm-border;
 }
 .dialog-pane .button-bar .button.neutral-button:hover { -fx-background-color: #F3F4F6; }
+
+/* ---------- orders: lines table in the dialogs and the summary with the total ---------- */
+.table-view.order-items { -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-padding: 1; }
+.order-summary {
+    -fx-background-color: #F9FAFB; -fx-background-radius: 10;
+    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-padding: 12 16 12 16;
+}
+.order-total { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -tm-accent; }

@@ -37,6 +37,12 @@ public final class FormDialog {
     /** @return a dialog whose result is the saved object, or empty if the user cancelled */
     public static <T> Dialog<T> create(Window owner, String title, Parent form,
                                        SaveAction<T> saveAction, Consumer<ValidationException> showErrors) {
+        return create(owner, title, form, SAVE, saveAction, showErrors);
+    }
+
+    /** The same with another save button, for example "Create order". */
+    public static <T> Dialog<T> create(Window owner, String title, Parent form, ButtonType saveButtonType,
+                                       SaveAction<T> saveAction, Consumer<ValidationException> showErrors) {
         Dialog<T> dialog = new Dialog<>();
         dialog.setTitle(title);
         if (owner != null) {
@@ -46,10 +52,10 @@ public final class FormDialog {
         pane.getStylesheets().add(Navigator.stylesheet());
         pane.getStyleClass().add("form-dialog");
         pane.setContent(form);
-        pane.getButtonTypes().setAll(SAVE, CANCEL);
+        pane.getButtonTypes().setAll(saveButtonType, CANCEL);
 
         AtomicReference<T> saved = new AtomicReference<>();
-        Button saveButton = (Button) pane.lookupButton(SAVE);
+        Button saveButton = (Button) pane.lookupButton(saveButtonType);
         saveButton.addEventFilter(ActionEvent.ACTION, event -> {
             try {
                 saved.set(saveAction.save());
@@ -63,7 +69,7 @@ public final class FormDialog {
                 event.consume();
             }
         });
-        dialog.setResultConverter(button -> button == SAVE ? saved.get() : null);
+        dialog.setResultConverter(button -> button == saveButtonType ? saved.get() : null);
         return dialog;
     }
 

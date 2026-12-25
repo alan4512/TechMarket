@@ -67,7 +67,8 @@ public final class FieldErrors {
         controls.keySet().forEach(this::clear);
     }
 
-    private void clear(String key) {
+    /** Removes the message of one field, for a field whose changes are not noticed by itself (such as a table). */
+    public void clear(String key) {
         messages.get(key).setText("");
         controls.get(key).getStyleClass().remove(INVALID);
     }

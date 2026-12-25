@@ -37,6 +37,8 @@ public class ProductFormController {
     private FieldErrors errors;
     private CategoryService categoryService;
     private Supplier<Optional<Category>> categoryCreator = Optional::empty;
+    /** The product being edited as last read from the database (null when adding); its quantity is the stock shown. */
+    private Product loaded;
 
     @FXML
     private void initialize() {
@@ -56,6 +58,7 @@ public class ProductFormController {
     void init(CategoryService categories, Product existing, Supplier<Optional<Category>> categoryCreator) {
         this.categoryService = categories;
         this.categoryCreator = categoryCreator;
+        this.loaded = existing;
         reloadCategories();
         if (existing == null) {
             titleLabel.setText("Add product");
@@ -82,7 +85,21 @@ public class ProductFormController {
                 priceField.getText(), quantityField.getText(), minStockField.getText());
     }
 
+    /** The product as the form last loaded it, or null when adding; the service compares its stock when saving. */
+    Product loaded() {
+        return loaded;
+    }
+
+    /**
+     * Shows why the product was not saved. If the stock changed while the form was open (an order, for example),
+     * the quantity field shows the current stock first, and the next save is compared with it; the other fields
+     * keep what the user entered.
+     */
     void showErrors(ValidationException e) {
+        if (e instanceof ProductService.StockChangedException changed) {
+            loaded = changed.current();
+            quantityField.setText(String.valueOf(loaded.quantity())); // before the messages: typing clears them
+        }
         errors.show(e);
     }
 

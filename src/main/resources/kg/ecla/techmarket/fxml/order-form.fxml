@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ecla.techmarket.controller.OrderFormController"
+      styleClass="form" spacing="6" prefWidth="700">
+
+    <Label fx:id="titleLabel" text="New order" styleClass="form-title"/>
+    <Label text="Fields marked * are required. Prices are the products' current prices." styleClass="field-hint"/>
+    <Label fx:id="formError" styleClass="error-label" wrapText="true"/>
+
+    <Label text="Customer *" styleClass="field-label"><VBox.margin><Insets top="10"/></VBox.margin></Label>
+    <ComboBox fx:id="customerBox" promptText="Choose a customer" maxWidth="Infinity"/>
+    <Label fx:id="customerError" styleClass="form-error" wrapText="true"/>
+
+    <Label text="Add a product" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <ComboBox fx:id="productBox" promptText="Choose a product" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="quantityField" promptText="Qty" prefWidth="80"/>
+        <Button fx:id="addItemButton" text="+ Add" styleClass="secondary-button" onAction="#onAddItem"/>
+    </HBox>
+    <HBox spacing="8">
+        <Label fx:id="productError" styleClass="form-error" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+        <Label fx:id="quantityError" styleClass="form-error" wrapText="true"/>
+    </HBox>
+
+    <Label text="Products in the order *" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <TableView fx:id="itemsTable" prefHeight="210" styleClass="order-items">
+        <placeholder>
+            <Label text="No products yet. Choose a product and a quantity, then click &quot;Add&quot;."
+                   styleClass="muted" wrapText="true"/>
+        </placeholder>
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="itemProductColumn" text="Product" sortable="false" prefWidth="250"/>
+            <TableColumn fx:id="itemPriceColumn" text="Unit price" sortable="false" prefWidth="110"/>
+            <TableColumn fx:id="itemQuantityColumn" text="Quantity" sortable="false" prefWidth="80"/>
+            <TableColumn fx:id="itemSubtotalColumn" text="Subtotal" sortable="false" prefWidth="110"/>
+            <TableColumn fx:id="itemRemoveColumn" text="" sortable="false" minWidth="100" prefWidth="100"/>
+        </columns>
+    </TableView>
+    <Label fx:id="itemsError" styleClass="form-error" wrapText="true"/>
+
+    <HBox styleClass="order-summary" spacing="12" alignment="CENTER_LEFT">
+        <VBox.margin><Insets top="8"/></VBox.margin>
+        <VBox spacing="2">
+            <Label text="Order summary" styleClass="field-label"/>
+            <Label fx:id="summaryCustomer" styleClass="muted"/>
+            <Label fx:id="summaryItems" styleClass="muted"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <VBox spacing="0" alignment="CENTER_RIGHT">
+            <Label text="Total" styleClass="tiny-muted"/>
+            <Label fx:id="totalLabel" styleClass="order-total"/>
+        </VBox>
+    </HBox>
+    <Label text="Creating the order takes these products out of stock." styleClass="field-hint" wrapText="true">
+        <VBox.margin><Insets top="4"/></VBox.margin>
+    </Label>
+</VBox>

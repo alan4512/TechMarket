@@ -5,7 +5,7 @@ This file records how AI assistance was used to build TechMarket, as the capston
 - **Assistant:** Claude Code (VS Code extension) on Windows 11. The assistant read and wrote the project files and ran commands (Maven, javac/java, git) on the student's computer.
 - **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5: the student switched models with `/model opus` during Stage 2.
 - **Sources for this log:** the Claude Code session transcript and `git log`. All times are local (UTC+6). The prompts are summarised; short quotes are marked.
-- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits (no push). Commit dates are the real times of the commits; none were backdated.
+- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44. Commit dates are the real times of the commits; none were backdated.
 - **Data safety:** the assistant never used the student's real database (`~/.techmarket/techmarket.db`). Every test and test run that needed a database used a temporary database file (JUnit temporary folders or scratch files outside the project).
 
 The brief splits the work into 8 phases. The student's prompts did not follow that order exactly, so this log is organised by prompt ("stages") and notes which brief phases each stage covers.
@@ -37,7 +37,10 @@ The brief splits the work into 8 phases. The student's prompts did not follow th
 | 2026-12-25 | Stage 6 finished and added to this file; not committed (waiting for the student's permission) |
 | 2026-12-25 19:34 | Prompt 8: two commits, one for Stage 5 and one for Stage 6 (Russian) |
 | 2026-12-25 19:37 | Commit `d047c1d` (Stage 5: Customers module) |
-| 2026-12-25 | Commit "Enforce single administrator account" (Stage 6), which contains this version of the file |
+| 2026-12-25 19:39 | Commit `e30d6a0` (Stage 6: one administrator account) |
+| 2026-12-25 19:44 | Prompt 9: push the two commits (Russian) |
+| 2026-12-25 19:44 | The assistant pushed `main` (up to `e30d6a0`) to `origin`; GitHub `main` then pointed to `e30d6a0`, the same commit as `HEAD` and `origin/main` |
+| 2026-12-25 19:48 | Prompt 10: record the push in this file (Russian) |
 
 ---
 
@@ -328,7 +331,7 @@ The student rejected both recommendations, and the assistant implemented the stu
 - Afterwards: run all tests, fix errors, build the app, check it on a temporary test database without touching the student's real database, and update this log with the real work, the decisions, the AI's errors and the verification. Quotes: "Не создавай фиктивные коммиты" ("Do not create fake commits") and "Не делай git commit и git push без моего разрешения" ("Do not git commit or git push without my permission").
 - The report: changed files, test results, run commands, remaining problems, and an explanation of the important parts so that the student can defend the project.
 
-**Commits:** none during the stage. As the prompt requires, the Stage 5 changes were left uncommitted, and the assistant asked the student for permission at the end of the stage. After Prompt 8 they were committed exactly as tested at the end of the stage, as `d047c1d` (see Stage 6).
+**Commits:** none during the stage. As the prompt requires, the Stage 5 changes were left uncommitted, and the assistant asked the student for permission at the end of the stage. After Prompt 8 they were committed exactly as tested at the end of the stage, as `d047c1d`, and pushed to GitHub with Stage 6 on 2026-12-25 at 19:44 (see Stage 6).
 
 **What the assistant did**
 - **Before writing code:**
@@ -474,7 +477,7 @@ The student rejected both recommendations, and the assistant implemented the stu
 - update this log. Quote: "Не выдумывай проверки и результаты" ("Do not make up checks or results");
 - Git: show `git status`; no commit or push; do not delete or overwrite the Stage 5 changes; do not add `t --count HEAD`. Do not start Orders or Reports.
 
-**Commits:** none during the stage. After Prompt 8: Stage 5 as `d047c1d`, then Stage 6 as "Enforce single administrator account", the commit that contains this text (see "Commits (Prompt 8)" at the end of this stage).
+**Commits:** none during the stage. After Prompt 8: Stage 5 as `d047c1d`, then Stage 6 as `e30d6a0` ("Enforce single administrator account"). After Prompt 9 both were pushed to GitHub at 19:44 (see "Commits (Prompt 8)" and "Push (Prompt 9)" at the end of this stage).
 
 **What the assistant did**
 - **Before changing anything:** saved a snapshot of the uncommitted Stage 5 work outside the project (a `git diff` of the changed files and a copy of the 15 new files), so that Stage 5 can still be committed on its own. At the end, the Stage 5 files were compared with it (see Verification).
@@ -644,7 +647,7 @@ The eight tests the prompt asked for:
 - A database on a network drive. The protection relies on SQLite's file locking, which is not reliable on network file systems. The app keeps its database in the user's home folder.
 - Other display scaling settings and other computers.
 
-**Student's response:** Prompt 8 asked for two commits (below).
+**Student's response:** Prompt 8 asked for two commits, and Prompt 9 for the push (below).
 
 **Commits (Prompt 8)**
 
@@ -665,7 +668,7 @@ How the commits were made:
   So the commit holds Stage 5 exactly as it was tested at the end of the stage, including the Stage 5 versions of `CustomerSecurityTest` and of this log. Before the commit:
   - the staged diff contained no Stage 6 names (the trigger, `insertFirstUser`, `REGISTRATION_CLOSED` and others);
   - the staged files were exported to a folder outside the project (`git checkout-index`) and tested there: javac compiled 63 main and 22 test files with no warnings; 162 tests, 0 failures.
-- **Stage 6, "Enforce single administrator account".** The remaining changes, staged by file name:
+- **Stage 6, `e30d6a0` (19:39, 13 files): "Enforce single administrator account".** The remaining changes, staged by file name:
   - `Database`, `UserDao`, `AuthService`, `LoginController`, `RegisterController`, `Navigator` and `login.fxml`;
   - `AuthServiceTest` and `CustomerSecurityTest`;
   - the new `UserDaoTest`, `AuthScreensTest` and `OldDatabases`;
@@ -673,7 +676,31 @@ How the commits were made:
 
   It was tested the same way before the commit: javac compiled 63 main and 25 test files with no warnings; 183 tests, 0 failures. The tested files and the committed files differ only in this log, which was completed after that test run.
 - **Not included:** `target/` and `out/` (ignored by `.gitignore`), the scratch files outside the project, and `t --count HEAD`.
-- **Nothing was pushed:** `origin/main` is still `d206bad`.
+- **No push at that point:** `origin/main` stayed at `d206bad` until the push after Prompt 9 (below).
+
+**Push (Prompt 9)**
+
+**Prompt 9** (in Russian; 2026-12-25 19:44). Push the two commits to GitHub, branch `main`.
+- Before the push, check:
+  - the branch;
+  - that both commits are in the local history, in this order;
+  - `git status`;
+  - that `t --count HEAD` is not committed;
+  - that `main` has not diverged from `origin/main`.
+- Change no code, no database and no history.
+- No force push and no rewritten history: if the push is rejected, stop and report.
+
+What was done:
+- **Checks before the push**, all read-only:
+  - branch `main`; order `d206bad` → `d047c1d` → `e30d6a0`;
+  - nothing staged or modified; `t --count HEAD` untracked and in neither commit;
+  - `origin` is the student's GitHub repository;
+  - `git ls-remote` showed GitHub `main` at `d206bad`, so the push was a fast-forward.
+- **Push:** `git push origin main` succeeded on 2026-12-25 at 19:44 (local time): `d206bad..e30d6a0  main -> main`. It was not a force push.
+- **After the push:**
+  - `HEAD`, `origin/main` and GitHub `main` (checked with `git ls-remote`) all pointed to `e30d6a0`;
+  - `git status` reported the branch up to date with `origin/main`, with only `t --count HEAD` untracked.
+- **Prompt 10** (in Russian; 2026-12-25 19:48) asked to record the push in this file, in a separate commit, and to push that commit.
 
 ---
 
@@ -688,5 +715,5 @@ How the commits were made:
 - The `products` table has a `sku` column (UNIQUE) that the Products module does not use. Whether to keep or remove it is the student's decision.
 - Unanswered suggestions: rename the project folder to an ASCII name; add the Maven Wrapper; confirm the git name and email used for commits.
 - Another program, almost certainly VS Code's Java extension, compiles into `target/classes`, the folder that Maven uses, so `mvn test` may run classes compiled by the IDE. For a definitive result, run the tests with VS Code closed or in a clean copy of the sources.
-- The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 and Stage 6 are committed locally (Prompt 8) but not pushed: `origin/main` is still `d206bad`, and a push needs the student's separate permission. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
-- History so far: 17 commits on 2 calendar days (2026-12-24 and 2026-12-25). The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.
+- The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 (`d047c1d`) and Stage 6 (`e30d6a0`) were pushed to GitHub on 2026-12-25 at 19:44 with the student's permission (Prompt 9). After that push, GitHub `main` pointed to `e30d6a0`, and `HEAD` matched `origin/main`. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
+- History so far: 18 commits on 2 calendar days (2026-12-24 and 2026-12-25), counting the commit that contains this text. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.

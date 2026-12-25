@@ -24,6 +24,8 @@ import org.junit.jupiter.api.io.TempDir;
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.model.Category;
 import kg.ecla.techmarket.model.CategorySummary;
+import kg.ecla.techmarket.model.Customer;
+import kg.ecla.techmarket.model.CustomerInput;
 import kg.ecla.techmarket.security.Session;
 import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.util.Navigator;
@@ -54,7 +56,7 @@ class ScreensSmokeTest {
     }
 
     @Test
-    void authDashboardProductsAndCategoriesScreensLoad() throws Exception {
+    void authDashboardProductsCategoriesAndCustomersScreensLoad() throws Exception {
         Parent first = onFx(() -> { Navigator.showStart(); return scene.getRoot(); });
         assertNotNull(first.lookup("#confirmField"), "first run must open registration");
 
@@ -96,6 +98,29 @@ class ScreensSmokeTest {
         assertNotNull(categoryTable, "Categories page must contain the category table");
         assertEquals(new CategorySummary(new Category(1, "Audio", null), 1),
                 onFx(() -> categoryTable.getItems().get(0)));
+
+        // Customers: a customer saved with the key derived at the login above is listed with its plain phone.
+        AppContext.customers().save(null, new CustomerInput("Aigul Bekova", "+996 555 123 456", null, null));
+        Parent customersPage = onFx(() -> {
+            ((ToggleButton) main.lookup("#navCustomers")).fire();
+            return (Parent) ((StackPane) main.lookup("#contentHost")).getChildren().get(0);
+        });
+        TableView<?> customerTable = (TableView<?>) customersPage.lookup("#customerTable");
+        assertNotNull(customerTable, "Customers page must contain the customer table");
+        assertEquals("+996 555 123 456", onFx(() -> ((Customer) customerTable.getItems().get(0)).phone()));
+
+        // Back on the dashboard, the new customer is counted.
+        onFx(() -> {
+            ((ToggleButton) main.lookup("#navDashboard")).fire();
+            return null;
+        });
+        deadline = System.currentTimeMillis() + 10_000;
+        String customers = "";
+        while (System.currentTimeMillis() < deadline && !"1".equals(customers)) {
+            Thread.sleep(100);
+            customers = onFx(() -> dashboardLabel(main, "#customersValue").getText());
+        }
+        assertEquals("1", customers);
     }
 
     /** The dashboard is a ScrollPane; its content is only in the scene graph after skinning, so read it directly. */

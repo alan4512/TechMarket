@@ -15,7 +15,6 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.stage.Window;
 
 import kg.ecla.techmarket.db.DataAccessException;
@@ -27,6 +26,7 @@ import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Flash;
 import kg.ecla.techmarket.util.RowActions;
+import kg.ecla.techmarket.util.TableCells;
 
 /**
  * Categories page: every category with its number of products, search, add / edit / delete.
@@ -34,9 +34,6 @@ import kg.ecla.techmarket.util.RowActions;
  * to confirm. Like the Products page, the queries run directly on the JavaFX thread (local SQLite).
  */
 public class CategoriesController {
-
-    /** Style class for secondary cell text: an empty description or a count of 0. */
-    private static final String MUTED = "cell-muted";
 
     /** Everything on this page that opens a modal window. Tests replace it, because showAndWait() blocks. */
     interface Dialogs {
@@ -144,7 +141,7 @@ public class CategoriesController {
     private void configureColumns() {
         nameColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().category().name()));
         descriptionColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().category().description()));
-        descriptionColumn.setCellFactory(column -> new DescriptionCell());
+        descriptionColumn.setCellFactory(column -> TableCells.optionalText());
         // An Integer (not text) so that sorting by the number of products is numeric: 2 before 10.
         productsColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().productCount()));
         productsColumn.setCellFactory(column -> new ProductCountCell());
@@ -155,48 +152,14 @@ public class CategoriesController {
         return scene == null ? null : scene.getWindow();
     }
 
-    /** The description on one line (line breaks collapsed) with the full text in a tooltip; a dash if empty. */
-    private static final class DescriptionCell extends TableCell<CategorySummary, String> {
-        private final Tooltip tooltip = new Tooltip();
-
-        DescriptionCell() {
-            tooltip.setWrapText(true);
-            tooltip.setMaxWidth(360);
-        }
-
-        @Override
-        protected void updateItem(String description, boolean empty) {
-            super.updateItem(description, empty);
-            getStyleClass().remove(MUTED);
-            if (empty) {
-                setText(null);
-                setTooltip(null);
-            } else if (description == null || description.isBlank()) {
-                setText("—");
-                setTooltip(null);
-                getStyleClass().add(MUTED);
-            } else {
-                setText(description.strip().replaceAll("\\s+", " "));
-                tooltip.setText(description.strip());
-                setTooltip(tooltip);
-            }
-        }
-    }
-
     /** The number of products; a 0 is muted, so the categories that hold products stand out. */
     private static final class ProductCountCell extends TableCell<CategorySummary, Integer> {
         @Override
         protected void updateItem(Integer count, boolean empty) {
             super.updateItem(count, empty);
-            getStyleClass().remove(MUTED);
-            if (empty || count == null) {
-                setText(null);
-                return;
-            }
-            setText(String.valueOf(count));
-            if (count == 0) {
-                getStyleClass().add(MUTED);
-            }
+            boolean hasCount = !empty && count != null;
+            setText(hasCount ? String.valueOf(count) : null);
+            TableCells.setMuted(this, hasCount && count == 0);
         }
     }
 

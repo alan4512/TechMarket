@@ -1,11 +1,13 @@
 package kg.ecla.techmarket.service;
 
 import kg.ecla.techmarket.dao.CategoryDao;
+import kg.ecla.techmarket.dao.CustomerDao;
 import kg.ecla.techmarket.dao.DashboardDao;
 import kg.ecla.techmarket.dao.ProductDao;
 import kg.ecla.techmarket.dao.UserDao;
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.security.LoginLockout;
+import kg.ecla.techmarket.security.Session;
 
 /** Wires the database, DAOs and services together once at startup (simple manual dependency injection). */
 public final class AppContext {
@@ -15,6 +17,7 @@ public final class AppContext {
     private static DashboardService dashboardService;
     private static CategoryService categoryService;
     private static ProductService productService;
+    private static CustomerService customerService;
 
     private AppContext() {
     }
@@ -26,6 +29,8 @@ public final class AppContext {
         dashboardService = new DashboardService(new DashboardDao(db));
         categoryService = new CategoryService(new CategoryDao(db));
         productService = new ProductService(new ProductDao(db));
+        // The customer DAO asks the session for the key on every call; the key itself stays in Session only.
+        customerService = new CustomerService(new CustomerDao(db, Session::encryptionKey));
     }
 
     public static Database database() {
@@ -46,5 +51,9 @@ public final class AppContext {
 
     public static ProductService products() {
         return productService;
+    }
+
+    public static CustomerService customers() {
+        return customerService;
     }
 }

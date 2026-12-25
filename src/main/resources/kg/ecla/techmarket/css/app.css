@@ -90,6 +90,10 @@
     -fx-text-fill: -tm-success; -fx-background-color: #F0FDF4; -fx-background-radius: 8;
     -fx-padding: 8 12 8 12; -fx-font-size: 13px; -fx-max-width: infinity;
 }
+.warning-label {
+    -fx-text-fill: #B45309; -fx-background-color: #FEF3C7; -fx-background-radius: 8;
+    -fx-padding: 8 12 8 12; -fx-font-size: 13px; -fx-max-width: infinity;
+}
 
 /* ---------- inputs & buttons ---------- */
 .text-field, .password-field {

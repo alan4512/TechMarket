@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ecla.techmarket.controller.CustomerFormController"
+      styleClass="form" spacing="6" prefWidth="460">
+
+    <Label fx:id="titleLabel" text="Add customer" styleClass="form-title"/>
+    <Label fx:id="formError" styleClass="error-label" wrapText="true"/>
+    <Label fx:id="unavailableNotice" styleClass="warning-label" wrapText="true"/>
+
+    <Label text="Name *" styleClass="field-label"><VBox.margin><Insets top="10"/></VBox.margin></Label>
+    <TextField fx:id="nameField" promptText="e.g. Aigul Bekova"/>
+    <Label fx:id="nameError" styleClass="form-error" wrapText="true"/>
+
+    <Label text="Phone *" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <TextField fx:id="phoneField" promptText="e.g. +996 555 123 456"/>
+    <Label fx:id="phoneError" styleClass="form-error" wrapText="true"/>
+
+    <Label text="Email" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <TextField fx:id="emailField" promptText="Optional, e.g. name@example.com"/>
+    <Label fx:id="emailError" styleClass="form-error" wrapText="true"/>
+
+    <Label text="Address" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <TextArea fx:id="addressField" promptText="Optional, up to 200 characters" prefRowCount="3" wrapText="true"/>
+    <Label fx:id="addressError" styleClass="form-error" wrapText="true"/>
+
+    <Label fx:id="encryptionHint" text="The phone and address are stored encrypted." styleClass="field-hint" wrapText="true">
+        <VBox.margin><Insets top="4"/></VBox.margin>
+    </Label>
+</VBox>

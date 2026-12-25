@@ -5,7 +5,7 @@ This file records how AI assistance was used to build TechMarket, as the capston
 - **Assistant:** Claude Code (VS Code extension) on Windows 11. The assistant read and wrote the project files and ran commands (Maven, javac/java, git) on the student's computer.
 - **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5: the student switched models with `/model opus` during Stage 2.
 - **Sources for this log:** the Claude Code session transcript and `git log`. All times are local (UTC+6). The prompts are summarised; short quotes are marked.
-- **Commits:** every commit so far was made by the assistant, with the student's existing git identity, at the time the work was done. Each commit message ends with a `Co-Authored-By` line that names the Claude model.
+- **Commits:** every commit up to `d206bad` (Stage 4) was made by the assistant, with the student's existing git identity, at the time the work was done. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Since Prompt 5 the assistant makes a commit or a push only with the student's explicit permission, so the Stage 5 changes were left uncommitted when this log was updated.
 - **Data safety:** the assistant never used the student's real database (`~/.techmarket/techmarket.db`). Every test and test run that needed a database used a temporary database file (JUnit temporary folders or scratch files outside the project).
 
 The brief splits the work into 8 phases. The student's prompts did not follow that order exactly, so this log is organised by prompt ("stages") and notes which brief phases each stage covers.
@@ -28,7 +28,10 @@ The brief splits the work into 8 phases. The student's prompts did not follow th
 | 2026-12-25 01:02 | Commit `2a8f099` (Stage 4: shared table and search helpers) |
 | 2026-12-25 01:06 | Commit `7abdf82` (Stage 4: category data layer) |
 | 2026-12-25 01:16 | Commit `36bc3b5` (Stage 4: Categories page) |
-| 2026-12-25 | The commit that adds Stage 4 to this file |
+| 2026-12-25 01:19 | Commit `d206bad`: Stage 4 added to this file |
+| 2026-12-25 01:26 | The student pushed `main` (up to `d206bad`) to a GitHub remote, `origin` |
+| 2026-12-25 01:31 | Prompt 5: Customers module (Russian) |
+| 2026-12-25 | Stage 5 finished and added to this file; not committed (waiting for the student's permission) |
 
 ---
 
@@ -212,6 +215,8 @@ The student rejected both recommendations, and the assistant implemented the stu
 
 **Correction (added in Stage 4):** double-click, Enter and the Delete key on the Products table, listed above, were not covered by any test or end-to-end check in Stage 3. They are tested since Stage 4 (`RowActionsTest`).
 
+**Note on the session (added in Stage 5):** at 00:36, while this log was being written, the conversation reached the model's context limit for the first time, and Claude Code replaced the earlier part with a summary. The Stage 4 note mentions only the second time.
+
 **Student's response:** sent Prompt 4 without commenting on Stage 3.
 
 ---
@@ -292,16 +297,160 @@ The student rejected both recommendations, and the assistant implemented the stu
 - Two copies of the app using one database at the same time. The foreign key would still block the delete; the message for that case is tested with a simulated DAO, not with two running apps.
 - Other display scaling settings and other computers.
 
+**Student's response:** pushed `main` to a new GitHub remote at 01:26 and sent Prompt 5 at 01:31, without commenting on Stage 4 or on the open questions.
+
+---
+
+## Stage 5 — Customers module (part of brief Phase 5)
+
+**Prompt 5** (Claude Opus 5.5; in Russian; 2026-12-25 01:31). Its requirements:
+- Before starting: study the architecture, the Products and Categories modules, the database, DAO, service, controller, FXML and CSS code and the tests; don't rewrite working code; no duplicate classes; keep the existing interface style and architecture.
+- A Customers module:
+  - a TableView; add, edit, and delete with a confirmation;
+  - search by name and by the other fields that are safe to search;
+  - validation of every field with clear messages;
+  - the table refreshes after every change;
+  - database errors are handled without crashing the app.
+- Security:
+  - the customer's phone and address are stored in SQLite only encrypted with AES-GCM;
+  - use the existing session key; the key is never saved to disk;
+  - encryption and decryption happen in the DAO or the service layer;
+  - the interface must never show encrypted data instead of the real values;
+  - all SQL through PreparedStatement and try-with-resources;
+  - no personal data or keys in logs.
+- Tests: CRUD, validation, search, encryption and decryption, that the phone and address are not stored as plain text in SQLite, errors and edge cases, the FXML and the menu.
+- Afterwards: run all tests, fix errors, build the app, check it on a temporary test database without touching the student's real database, and update this log with the real work, the decisions, the AI's errors and the verification. Quotes: "Не создавай фиктивные коммиты" ("Do not create fake commits") and "Не делай git commit и git push без моего разрешения" ("Do not git commit or git push without my permission").
+- The report: changed files, test results, run commands, remaining problems, and an explanation of the important parts so that the student can defend the project.
+
+**Commits:** none. As the prompt requires, the Stage 5 changes were left uncommitted, and the assistant asked the student for permission at the end of the stage.
+
+**What the assistant did**
+- **Before writing code:**
+  - `git status` was clean, apart from one untracked file the assistant did not create (`t --count HEAD`, saved `git log` output from 01:29). The assistant left it alone.
+  - `main` was in sync with `origin/main`.
+  - The assistant re-read the code the module builds on: the `customers` table from Stage 2 (with the columns `phone_enc` and `address_enc`), `Crypto`, `Session`, `AuthService`, and the Categories module as the pattern to follow.
+- **A shared table cell instead of a copy:** the Categories page had a private cell for optional text (one line, full text in a tooltip, a muted dash when empty). Customers needs it for the email, phone and address, so it moved into `util/TableCells`, and both pages use it. The muted text for a missing value can depend on the row: a dash if nothing was entered, "Unavailable" if the value cannot be decrypted (see Decisions). The 14 Categories page tests passed after the move.
+- **Data layer:**
+  - `Customer` (id, name, phone, email, address, creation date, and a flag `sensitiveDataUnavailable`) and `CustomerInput` (the four form fields as typed). The `toString()` of both leaves out the personal data, for example `Customer[id=3]`, so a customer that ends up in a log or an error message does not reveal it.
+  - `CustomerDao`:
+    - encrypts the phone and address with `Crypto` before every INSERT and UPDATE, and decrypts them when it reads rows. Each value gets a new random 12-byte IV and a 128-bit authentication tag; the column holds Base64(IV + ciphertext + tag);
+    - gets the key from `Session` (through a supplier) on every call, so it always uses the key of the user who is signed in and never keeps its own copy. With nobody signed in it refuses to read or write instead of storing anything unencrypted;
+    - search: case-insensitive in any alphabet, on the name and email only, with LIKE wildcards in the input escaped;
+    - `findById`, `countOrders`, `insert`, `update` (keeps the creation date) and `delete`;
+    - all SQL through PreparedStatement and try-with-resources.
+  - `CustomerService` checks every field and gives each its own message. No message repeats what was typed, so a message cannot carry personal data.
+    - name: required, 2 to 100 characters;
+    - phone: required; only digits, spaces, brackets, hyphens and a leading +; 7 to 15 digits;
+    - email: optional; in the form name@domain.tld; at most 100 characters;
+    - address: optional; at most 200 characters.
+  - A customer with orders cannot be deleted. The message names the customer and the number of orders, for example: "\"Айгуль Бекова\" cannot be deleted because this customer has 1 order. Customers with orders are kept for the sales history." As in Categories, the foreign key (`ON DELETE RESTRICT`) stays as a safety net and gives the same message.
+  - `AppContext` creates the customer service with `Session::encryptionKey` as its key source.
+- **UI:**
+  - The Customers page:
+    - a sortable table: Customer, Phone, Email, Address, and Edit/Delete buttons;
+    - live search by name or email, "Clear search", the number of customers, and empty-table messages;
+    - if the database cannot be read, the table is emptied and shows the error message instead of the old rows.
+  - The Add/Edit customer dialog: a message under each invalid field; it stays open until the input is valid; a note says that the phone and address are stored encrypted.
+  - Delete: a customer with orders gets the explanation straight away; any other customer gets the usual confirmation, with Cancel as the default button.
+  - `MainController`: the Customers menu item opens the real page. `app.css`: a new amber `.warning-label` style for the notice described below.
+- **Decisions:**
+  - **Search by name and email only.** The phone and address are stored encrypted with a random IV, so SQL cannot compare them. Searching them would mean decrypting every customer on every keystroke and holding all their personal data in memory. The prompt asked for search by name "and the other fields that are safe to search"; the email is stored as plain text in the Stage 2 schema, because the prompt and the brief name only the phone and address for encryption. Tests check that a phone number or an address finds nothing.
+  - **Encryption in the DAO.** The service, the UI and everything above the DAO only see plain values; no other code handles ciphertext.
+  - **A value that cannot be decrypted is never shown.** AES-GCM decryption fails if the key is wrong or the stored value was changed. The DAO then returns that customer with the phone and address empty and the flag set. The table shows a muted "Unavailable", a notice above the table explains why, and the edit form asks for the values again. The other customers are shown normally.
+- **Tests:** 49 new tests, 162 in total:
+  - `CustomerDaoTest` 13:
+    - adding, reading, updating and deleting;
+    - the stored columns are AES-GCM ciphertext of the expected length and decrypt to the input;
+    - the raw bytes of the database file contain the names and emails (as a control), but not the phones or addresses;
+    - equal values give different ciphertext; empty values stay NULL;
+    - search by name and email in any case, but not by phone or address;
+    - the creation date survives an update;
+    - the foreign key protects a customer with orders and rejects an order for a missing customer;
+    - values encrypted with another key, or changed in the file, are marked unavailable and not shown;
+    - without a signed-in user nothing is read or written;
+    - `toString()` hides the personal data.
+  - `CustomerServiceTest` 15:
+    - every validation rule and message;
+    - all invalid fields are reported at once, and nothing is saved;
+    - messages and `toString()` never contain the typed personal data;
+    - the update rules, and customers deleted in the meantime;
+    - the delete messages for 1 and 2 orders, and the foreign-key safety net.
+  - `CustomerSecurityTest` 4, with the real registration and login:
+    - neither the personal data nor the session key (raw or Base64) is in the database file;
+    - after logging in again, the same account reads its data again: the key is derived again from the password, not stored;
+    - after logout, customer data can be neither read nor written;
+    - another account sees the names, but neither the plain text nor the ciphertext of phones and addresses.
+  - `CustomerFormDialogTest` 4 and `CustomersScreenTest` 13 drive the real dialog and page:
+    - the table shows the decrypted values and none of the stored ciphertext;
+    - search; add, edit, cancel; delete with confirmation; a customer with orders; a customer deleted elsewhere; the row buttons and keys; the empty table;
+    - values that cannot be decrypted;
+    - a missing `customers` table: an error message instead of a crash;
+    - the session ending while the page is open: the rows are removed from the screen.
+  - `ScreensSmokeTest` now also logs in, opens Customers from the menu, checks a decrypted phone, and checks that the Dashboard counts the customer.
+
+**AI errors and problems found**
+- **A design flaw from Stage 2 (the assistant's error).**
+  - In Stage 2 the assistant made the AES key depend on each user's own password, and the login screen lets anyone create more accounts ("Create one").
+  - So phones and addresses saved by one account cannot be decrypted by another account.
+  - The assistant did not notice this in Stage 2; it showed up when the encryption was used for the first time.
+  - The prompt asked to use the existing session key mechanism, so it was kept. The app now handles the case safely: "Unavailable", never ciphertext. The end-to-end run shows it with a second account.
+  - Two ways to fix it are listed under Open items. The choice is the student's.
+- **A test that assumed an order.** A first version of a service test expected the invalid fields in a fixed order, but `ValidationException` keeps its messages in a map with no defined order. The assistant noticed this while reviewing the test, before its first run. The test now compares sets.
+- **Checking the tests themselves (mutation checks).**
+  - Ten times, the assistant broke one thing in the code on purpose, ran the tests that should notice, and put the file back. Each restored file was compared byte by byte with its backup.
+  - The breaks:
+    - in the DAO: no encryption on write; a zero-filled key when nobody is signed in; the ciphertext returned when decryption fails (checked twice: against the data-layer tests, and against the page and dialog tests);
+    - on the page: "Unavailable" replaced by a dash; the old rows kept after a failed reload; no notice; no order check before the confirmation;
+    - the menu item not connected; the edit form without the phone.
+  - Every break made at least one test fail.
+  - One test turned out to be weaker than it looked. The test for a value changed in the file did not check that the phone and address come back empty, so on its own it would have accepted the ciphertext. It now checks that.
+- **A mistake in the assistant's own checking script.** In the first run of the last check above, the two test classes were passed to Maven joined with `+`; Maven expects a comma. So no test ran, and the run reported success. The assistant noticed that no test results were reported and ran it again with a comma; both test classes then failed, as they should.
+- **The IDE compiles the project too.**
+  - During the mutation checks Maven reported "Nothing to compile" although source files had changed. The timestamps showed why: another program compiles the same sources into `target/classes` within a second of every change, even when Maven is not running. This is almost certainly the Java extension of VS Code, which was running. So Maven sometimes ran classes compiled by the IDE.
+  - `mvn clean` in the project folder failed twice, because the empty folder `target/test-classes/META-INF` was locked by another program. Which program was not confirmed: VS Code and OneDrive are the suspects. The assistant did not force the deletion.
+  - For a clean result, the final test run was repeated in a copy of the sources outside the project (see Verification).
+- **Note on the session:** at 01:46 the conversation reached the context limit for the third time and was replaced with a summary. The assistant re-read the files before changing them.
+
+**Verification**
+- `mvn test` in the project folder: 162 tests in 21 test classes, 0 failures.
+- The same sources (`pom.xml`, `src`, `lib`) were copied to a scratch folder outside the project and OneDrive, and `mvn test` ran there from nothing: javac compiled 63 main and 22 test files with no warnings, and all 162 tests passed.
+- `scripts/build.ps1` (javac): build OK.
+- The end-to-end program got a Customers part. It ran the real application windows on a temporary database with synthetic JavaFX events. Result: **104 checks passed, 0 failed** (48 new), nothing on stderr. The new checks:
+  - the empty page;
+  - the add dialog: the required-field errors, a phone with too few digits, a malformed email, the Save button still visible;
+  - a customer with a Cyrillic name and address is saved, sorted and confirmed; the table shows the decrypted phone and address; an empty email is a dash;
+  - the raw bytes of the temporary database file contain the customer names, but none of the three phones, the two addresses, or the session key (raw or Base64);
+  - search by a Cyrillic name in another case and by email; no result for a phone number; "Clear search";
+  - the edit dialog shows the decrypted phone and address; the change is saved and shown;
+  - a customer with an order gets the explanation and no confirmation. The order was inserted directly into the temporary database, because the Orders module does not exist yet;
+  - delete: Cancel is the default; cancel, then delete;
+  - the Dashboard shows 2 customers;
+  - logout returns to login; afterwards the session has no key, and the old key array is all zeros;
+  - a second account, created with "Create one", sees the names and emails, "Unavailable" for every phone and address, and the notice.
+- The end-to-end program's output and error logs contain none of the phones or addresses used.
+- The student's real database was not touched: its modification time was the same before and after the end-to-end run.
+- Screenshots were reviewed: the customer form with errors, the customer list, the edit dialog, the message for a customer with an order, the delete confirmation, and the page as the second account sees it.
+
+**Not verified:**
+- Use with a real mouse and keyboard.
+- Two copies of the app using one database at the same time.
+- Speed with many customers: every search decrypts the phone and address of each customer it returns.
+- That no personal data reaches a log in general: the application has no logging at all, and the log check above covers only the end-to-end run.
+- Other display scaling settings and other computers.
+
 **Student's response:** pending.
 
 ---
 
 ## Open items (as of 2026-12-25)
 
-- The Customers, Orders, Reports and Settings menu items still open a placeholder page. Backup/restore, README.md and the jpackage installer are not done yet.
-- Six older test classes still run their fixed test SQL (inserting or reading test data) through a plain `Statement`; none of it takes user input. The application code uses PreparedStatement everywhere. Whether the test code should follow the same rule is the student's decision.
-- AES-GCM encryption is implemented and unit-tested. It will first be used when the Customers module (phone and address) is built.
+- The Orders, Reports and Settings menu items still open a placeholder page. Backup/restore, README.md and the jpackage installer are not done yet.
+- **Customer encryption with several accounts.** Each account has its own key, so phones and addresses can be read only by the account that saved them (see Stage 5). A password change, which the app does not have yet, would have the same effect. Two possible fixes; the choice is the student's:
+  - **(a) Envelope encryption:** one random data key encrypts the customer data. Each account stores that data key only in encrypted form, wrapped with the key derived from its own password. This needs a new column in the `users` table, and a new account would have to be created by a signed-in user, who can hand over the data key. A password change then only re-wraps the data key.
+  - **(b) One account only:** allow registration only on the first run, and remove "Create one" from the login screen.
+- Six older test classes still run their fixed test SQL (inserting or reading test data) through a plain `Statement`; none of it takes user input. The application code and the Stage 5 tests use PreparedStatement everywhere. Whether the older test code should follow the same rule is the student's decision.
 - The `products` table has a `sku` column (UNIQUE) that the Products module does not use. Whether to keep or remove it is the student's decision.
 - Unanswered suggestions: rename the project folder to an ASCII name; add the Maven Wrapper; confirm the git name and email used for commits.
-- No GitHub remote is configured yet; all commits are local.
-- History so far: 15 commits on 2 calendar days (2026-12-24 and 2026-12-25), counting the commit that adds Stage 4 to this file. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.
+- Another program, almost certainly VS Code's Java extension, compiles into `target/classes`, the folder that Maven uses, so `mvn test` may run classes compiled by the IDE. For a definitive result, run the tests with VS Code closed or in a clean copy of the sources.
+- The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. The Stage 5 changes are not committed yet; the assistant asked the student for permission.
+- History so far: 15 commits on 2 calendar days (2026-12-24 and 2026-12-25). The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.

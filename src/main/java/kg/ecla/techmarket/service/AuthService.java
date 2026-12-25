@@ -11,11 +11,16 @@ import kg.ecla.techmarket.security.LoginLockout;
 import kg.ecla.techmarket.security.PasswordUtil;
 import kg.ecla.techmarket.security.Session;
 
-/** Registration, login and logout rules. Passwords are handled as char[] and wiped after use. */
+/**
+ * Registration, login and logout rules. Passwords are handled as char[] and wiped after use.
+ * TechMarket has one administrator account: registration is possible only while no account exists.
+ */
 public class AuthService {
 
     public static final int MIN_PASSWORD_LENGTH = 8;
     public static final String INVALID_CREDENTIALS = "Invalid username or password";
+    /** The same text is the error message of the SQLite trigger that enforces the rule. */
+    public static final String REGISTRATION_CLOSED = "An administrator account already exists. Registration is disabled.";
     private static final Pattern USERNAME = Pattern.compile("[A-Za-z0-9._-]{3,30}");
 
     private final UserDao userDao;
@@ -26,32 +31,46 @@ public class AuthService {
         this.lockout = lockout;
     }
 
+    /** True once the administrator account exists; registration is then closed for good. */
     public boolean hasUsers() {
         return userDao.anyUserExists();
+    }
+
+    /** Normally 0 or 1. More only in a database from a version before the one-account rule. */
+    public int accountCount() {
+        return userDao.countUsers();
     }
 
     public LoginLockout lockout() {
         return lockout;
     }
 
+    /**
+     * Creates the administrator account. Refused with {@link #REGISTRATION_CLOSED} once any account exists.
+     * This first check gives a quick answer; the DAO repeats it inside a write transaction and a trigger in
+     * SQLite enforces it, so even two app windows registering at the same moment cannot create two accounts.
+     */
     public void register(String username, char[] password, char[] confirm) throws AuthException {
         try {
+            if (hasUsers()) {
+                throw new AuthException(REGISTRATION_CLOSED);
+            }
             String name = username == null ? "" : username.trim();
             validateRegistration(name, password, confirm);
             byte[] passwordSalt = PasswordUtil.newSalt();
             // The key salt MUST differ from the password salt, otherwise the stored hash would equal the AES key.
             byte[] keySalt = PasswordUtil.newSalt();
             byte[] hash = PasswordUtil.pbkdf2(password, passwordSalt, PasswordUtil.ITERATIONS);
-            userDao.insert(new User(0, name, hash, passwordSalt, PasswordUtil.ITERATIONS, keySalt,
+            userDao.insertFirstUser(new User(0, name, hash, passwordSalt, PasswordUtil.ITERATIONS, keySalt,
                     LocalDate.now().toString()));
-        } catch (UserDao.DuplicateUsernameException e) {
-            throw new AuthException("This username is already taken");
+        } catch (UserDao.RegistrationClosedException e) {
+            throw new AuthException(REGISTRATION_CLOSED);
         } finally {
             wipe(password, confirm);
         }
     }
 
-    private void validateRegistration(String name, char[] password, char[] confirm) throws AuthException {
+    private static void validateRegistration(String name, char[] password, char[] confirm) throws AuthException {
         if (!USERNAME.matcher(name).matches()) {
             throw new AuthException("Username must be 3-30 characters: letters, digits, '.', '_' or '-'");
         }
@@ -60,9 +79,6 @@ public class AuthService {
         }
         if (!Arrays.equals(password, confirm)) {
             throw new AuthException("Passwords do not match");
-        }
-        if (userDao.usernameExists(name)) {
-            throw new AuthException("This username is already taken");
         }
     }
 

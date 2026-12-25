@@ -13,7 +13,7 @@ import kg.ecla.techmarket.service.AuthService;
 import kg.ecla.techmarket.util.Async;
 import kg.ecla.techmarket.util.Navigator;
 
-/** Registration screen (also the first-run screen when no account exists yet). */
+/** First-run screen that creates the administrator account. Closed once any account exists. */
 public class RegisterController {
 
     @FXML private Label headingLabel;
@@ -30,10 +30,27 @@ public class RegisterController {
     private void initialize() {
         errorLabel.visibleProperty().bind(errorLabel.textProperty().isNotEmpty());
         errorLabel.managedProperty().bind(errorLabel.visibleProperty());
-        boolean firstRun = !auth.hasUsers();
-        headingLabel.setText(firstRun ? "Create the administrator account" : "Create an account");
-        backLink.setVisible(!firstRun);
-        backLink.setManaged(!firstRun);
+        headingLabel.setText("Create the administrator account");
+        if (auth.hasUsers()) {
+            // The app never shows this screen once an account exists (no link, and Navigator refuses);
+            // this covers anything that loads the screen directly.
+            closeRegistration();
+        } else {
+            backLink.setVisible(false);
+            backLink.setManaged(false);
+        }
+    }
+
+    /** Disables the form, explains why, and offers the way back to sign in. */
+    private void closeRegistration() {
+        errorLabel.setText(AuthService.REGISTRATION_CLOSED);
+        usernameField.setDisable(true);
+        passwordField.setDisable(true);
+        confirmField.setDisable(true);
+        registerButton.setDisable(true);
+        registerButton.setText("Create account");
+        backLink.setVisible(true);
+        backLink.setManaged(true);
     }
 
     @FXML
@@ -51,6 +68,11 @@ public class RegisterController {
     }
 
     private void onFailed(Throwable error) {
+        if (error instanceof AuthException && AuthService.REGISTRATION_CLOSED.equals(error.getMessage())) {
+            // For example, another window of the app created the administrator account a moment earlier.
+            closeRegistration();
+            return;
+        }
         registerButton.setDisable(false);
         registerButton.setText("Create account");
         errorLabel.setText(error instanceof AuthException

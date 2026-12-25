@@ -1,5 +1,6 @@
 package kg.ecla.techmarket.service;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -10,6 +11,13 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import kg.ecla.techmarket.dao.UserDao;
 import kg.ecla.techmarket.db.Database;
+import kg.ecla.techmarket.db.OldDatabases;
 import kg.ecla.techmarket.security.LoginLockout;
 import kg.ecla.techmarket.security.Session;
 
@@ -80,11 +89,106 @@ class AuthServiceTest {
     }
 
     @Test
-    void usernameMustBeUniqueIgnoringCase() throws Exception {
+    void afterTheFirstAccountRegistrationIsClosedForAnyName() throws Exception {
         auth.register("admin", pw("password1"), pw("password1"));
-        AuthException e = assertThrows(AuthException.class,
-                () -> auth.register("ADMIN", pw("password1"), pw("password1")));
-        assertEquals("This username is already taken", e.getMessage());
+        for (String name : List.of("clerk", "ADMIN", "admin")) {
+            AuthException e = assertThrows(AuthException.class, () -> auth.register(name, pw("password2"), pw("password2")));
+            assertEquals(AuthService.REGISTRATION_CLOSED, e.getMessage());
+        }
+        // Closed comes first: invalid input gets the same answer, not a validation message.
+        assertEquals(AuthService.REGISTRATION_CLOSED, assertThrows(AuthException.class,
+                () -> auth.register("x", pw("short"), pw("other"))).getMessage());
+        assertEquals(1, auth.accountCount());
+
+        auth.login("admin", pw("password1"));
+        assertTrue(Session.isActive(), "the administrator still signs in as before");
+    }
+
+    @Test
+    void passwordsAreWipedFromMemoryEvenWhenRegistrationIsRefused() throws Exception {
+        auth.register("admin", pw("password1"), pw("password1"));
+        char[] password = pw("password2");
+        char[] confirm = pw("password2");
+        assertThrows(AuthException.class, () -> auth.register("clerk", password, confirm));
+        assertArrayEquals(new char[9], password);
+        assertArrayEquals(new char[9], confirm);
+    }
+
+    @Test
+    void registrationsAtTheSameMomentCreateExactlyOneAccount() throws Exception {
+        int copies = 8;
+        ExecutorService pool = Executors.newFixedThreadPool(copies);
+        try {
+            CyclicBarrier start = new CyclicBarrier(copies);
+            List<Future<String>> futures = new ArrayList<>();
+            for (int i = 0; i < copies; i++) {
+                String name = "admin" + i;
+                // Each thread is like another window of the app: its own service, DAO and connections.
+                AuthService copy = new AuthService(new UserDao(new Database(database.file())), new LoginLockout());
+                futures.add(pool.submit(() -> {
+                    start.await(10, TimeUnit.SECONDS);
+                    try {
+                        copy.register(name, pw("password1"), pw("password1"));
+                        return "created";
+                    } catch (AuthException e) {
+                        return e.getMessage();
+                    }
+                }));
+            }
+            List<String> outcomes = new ArrayList<>();
+            for (Future<String> future : futures) {
+                outcomes.add(future.get(60, TimeUnit.SECONDS));
+            }
+            assertEquals(1, outcomes.stream().filter("created"::equals).count(), outcomes.toString());
+            assertEquals(copies - 1, outcomes.stream().filter(AuthService.REGISTRATION_CLOSED::equals).count(),
+                    outcomes.toString());
+            assertEquals(1, auth.accountCount());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void registrationStaysClosedAfterARestart() throws Exception {
+        auth.register("admin", pw("password1"), pw("password1"));
+        // A restart: a new Database object for the same file, and the schema step that runs at every start.
+        Database reopened = new Database(database.file());
+        reopened.initSchema();
+        AuthService afterRestart = new AuthService(new UserDao(reopened), new LoginLockout());
+
+        assertTrue(afterRestart.hasUsers());
+        assertEquals(AuthService.REGISTRATION_CLOSED, assertThrows(AuthException.class,
+                () -> afterRestart.register("clerk", pw("password2"), pw("password2"))).getMessage());
+        afterRestart.login("admin", pw("password1"));
+        assertTrue(Session.isActive());
+    }
+
+    @Test
+    void loggingOutDoesNotOpenRegistration() throws Exception {
+        auth.register("admin", pw("password1"), pw("password1"));
+        auth.login("admin", pw("password1"));
+        auth.logout();
+        assertFalse(Session.isActive());
+        assertTrue(auth.hasUsers());
+        assertEquals(AuthService.REGISTRATION_CLOSED, assertThrows(AuthException.class,
+                () -> auth.register("clerk", pw("password2"), pw("password2"))).getMessage());
+        assertEquals(1, auth.accountCount());
+    }
+
+    @Test
+    void accountsFromBeforeTheRuleAreKeptAndCanStillSignIn() throws Exception {
+        auth.register("admin", pw("password1"), pw("password1"));
+        OldDatabases.addAccountFromBeforeTheOneAccountRule(database, "clerk", "password2");
+
+        assertEquals(2, auth.accountCount());
+        auth.login("clerk", pw("password2"));
+        assertEquals("clerk", Session.user().username());
+        auth.logout();
+        auth.login("admin", pw("password1"));
+        assertEquals("admin", Session.user().username());
+        assertEquals(AuthService.REGISTRATION_CLOSED, assertThrows(AuthException.class,
+                () -> auth.register("third", pw("password3"), pw("password3"))).getMessage());
+        assertEquals(2, auth.accountCount());
     }
 
     @Test

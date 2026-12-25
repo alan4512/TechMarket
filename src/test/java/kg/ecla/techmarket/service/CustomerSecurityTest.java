@@ -19,6 +19,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import kg.ecla.techmarket.db.DataAccessException;
 import kg.ecla.techmarket.db.Database;
+import kg.ecla.techmarket.db.OldDatabases;
 import kg.ecla.techmarket.model.Customer;
 import kg.ecla.techmarket.model.CustomerInput;
 import kg.ecla.techmarket.security.Session;
@@ -102,10 +103,11 @@ class CustomerSecurityTest {
     }
 
     @Test
-    void anotherAccountSeesNamesButNeitherPlainTextNorCiphertextOfPhoneAndAddress() throws Exception {
+    void anOlderSecondAccountSeesNamesButNeitherPlainTextNorCiphertextOfPhoneAndAddress() throws Exception {
         addAigul();
         AppContext.auth().logout();
-        AppContext.auth().register("clerk", "password2".toCharArray(), "password2".toCharArray());
+        // A second account can only exist in a database from before the one-account rule.
+        OldDatabases.addAccountFromBeforeTheOneAccountRule(database, "clerk", "password2");
         AppContext.auth().login("clerk", "password2".toCharArray());
 
         Customer seen = AppContext.customers().search("").get(0);

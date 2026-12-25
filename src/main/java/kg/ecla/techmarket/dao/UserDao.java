@@ -10,10 +10,9 @@ import java.util.Optional;
 
 import kg.ecla.techmarket.db.DataAccessException;
 import kg.ecla.techmarket.db.Database;
-import kg.ecla.techmarket.db.SqlErrors;
 import kg.ecla.techmarket.model.User;
 
-/** SQL access for the users table. */
+/** SQL access for the users table. TechMarket has a single administrator account. */
 public class UserDao {
 
     private final Database database;
@@ -23,17 +22,22 @@ public class UserDao {
     }
 
     public boolean anyUserExists() {
-        try (Connection c = database.getConnection();
-             PreparedStatement ps = c.prepareStatement("SELECT EXISTS(SELECT 1 FROM users)");
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() && rs.getInt(1) == 1;
+        try (Connection c = database.getConnection()) {
+            return anyUserExists(c);
         } catch (SQLException e) {
             throw new DataAccessException("Cannot check users", e);
         }
     }
 
-    public boolean usernameExists(String username) {
-        return findByUsername(username).isPresent();
+    /** Normally 0 or 1; more only in a database created before the one-account rule (accounts are never deleted). */
+    public int countUsers() {
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM users");
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            throw new DataAccessException("Cannot count users", e);
+        }
     }
 
     public Optional<User> findByUsername(String username) {
@@ -49,12 +53,47 @@ public class UserDao {
         }
     }
 
-    /** @return the generated id; {@link SQLException} with UNIQUE violation is reported as {@link DuplicateUsernameException} */
-    public long insert(User user) {
+    /**
+     * Inserts the administrator account, only if the users table is still empty.
+     * <p>
+     * The check and the INSERT run in one transaction that starts with BEGIN IMMEDIATE, which takes SQLite's
+     * write lock before the check. If two copies of the app register at the same moment, the second one waits
+     * for that lock, then finds the first account and is refused. The trigger {@code users_single_admin}
+     * enforces the same rule inside SQLite for any other INSERT.
+     *
+     * @return the generated id
+     * @throws RegistrationClosedException if an account already exists
+     */
+    public long insertFirstUser(User user) {
+        try (Connection c = database.getConnection()) {
+            execute(c, "BEGIN IMMEDIATE");
+            try {
+                if (anyUserExists(c)) {
+                    throw new RegistrationClosedException();
+                }
+                long id = insert(c, user);
+                execute(c, "COMMIT");
+                return id;
+            } catch (RuntimeException | SQLException e) {
+                rollback(c, e);
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Cannot create user", e);
+        }
+    }
+
+    private static boolean anyUserExists(Connection c) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT EXISTS(SELECT 1 FROM users)");
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() && rs.getInt(1) == 1;
+        }
+    }
+
+    private static long insert(Connection c, User user) throws SQLException {
         String sql = "INSERT INTO users (username, password_hash, password_salt, iterations, key_salt, created_at) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
-        try (Connection c = database.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, user.username());
             ps.setString(2, encode(user.passwordHash()));
             ps.setString(3, encode(user.passwordSalt()));
@@ -65,11 +104,22 @@ public class UserDao {
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 return keys.next() ? keys.getLong(1) : -1;
             }
+        }
+    }
+
+    /** BEGIN, COMMIT and ROLLBACK are fixed text, but they go through PreparedStatement like all other SQL. */
+    private static void execute(Connection c, String sql) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.execute();
+        }
+    }
+
+    /** Undoes the open transaction; a failure here is attached to the original error instead of hiding it. */
+    private static void rollback(Connection c, Exception cause) {
+        try {
+            execute(c, "ROLLBACK");
         } catch (SQLException e) {
-            if (SqlErrors.isUniqueViolation(e)) {
-                throw new DuplicateUsernameException();
-            }
-            throw new DataAccessException("Cannot create user", e);
+            cause.addSuppressed(e);
         }
     }
 
@@ -87,10 +137,10 @@ public class UserDao {
         return Base64.getDecoder().decode(text);
     }
 
-    /** Raised when the username is already taken (race-safe check backed by the UNIQUE constraint). */
-    public static class DuplicateUsernameException extends RuntimeException {
-        public DuplicateUsernameException() {
-            super("Username already exists");
+    /** Raised when an account already exists: TechMarket allows only one (the administrator). */
+    public static class RegistrationClosedException extends RuntimeException {
+        public RegistrationClosedException() {
+            super("An account already exists");
         }
     }
 }

@@ -7,6 +7,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.util.Duration;
 
 import kg.ecla.techmarket.service.AppContext;
@@ -22,6 +23,8 @@ public class LoginController {
     @FXML private PasswordField passwordField;
     @FXML private Label errorLabel;
     @FXML private Label noticeLabel;
+    @FXML private Label accountsWarning;
+    @FXML private HBox registerPrompt;
     @FXML private Button loginButton;
 
     private final AuthService auth = AppContext.auth();
@@ -31,11 +34,28 @@ public class LoginController {
     private void initialize() {
         bindVisibility(errorLabel);
         bindVisibility(noticeLabel);
+        bindVisibility(accountsWarning);
+        int accounts = auth.accountCount();
+        // Registration is only for the first run: once the administrator account exists, there is no link to it.
+        registerPrompt.setVisible(accounts == 0);
+        registerPrompt.setManaged(accounts == 0);
+        accountsWarning.setText(accounts > 1 ? multipleAccountsWarning(accounts) : "");
         resumeLockIfActive();
+    }
+
+    /** Shown when a database from before the one-account rule still has several accounts (none is deleted). */
+    static String multipleAccountsWarning(int accounts) {
+        return "This database has " + accounts + " accounts from an earlier version of TechMarket. They were kept "
+                + "and can still sign in, but no new accounts can be created: TechMarket now has one administrator account.";
     }
 
     public void setNotice(String notice) {
         noticeLabel.setText(notice == null ? "" : notice);
+    }
+
+    /** Shows an error above the Sign in button, for example after something tried to open registration. */
+    public void showError(String message) {
+        errorLabel.setText(message == null ? "" : message);
     }
 
     @FXML
@@ -70,7 +90,7 @@ public class LoginController {
 
     @FXML
     private void onRegister() {
-        Navigator.showRegister();
+        Navigator.showRegister(); // refuses, and returns here with a message, once an account exists
     }
 
     private void resumeLockIfActive() {

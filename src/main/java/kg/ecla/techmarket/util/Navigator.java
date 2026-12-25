@@ -9,7 +9,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 
+import kg.ecla.techmarket.controller.LoginController;
 import kg.ecla.techmarket.service.AppContext;
+import kg.ecla.techmarket.service.AuthService;
 
 /** Swaps the root of the single application scene between login, registration and the main shell. */
 public final class Navigator {
@@ -39,13 +41,23 @@ public final class Navigator {
         }
     }
 
-    public static void showLogin(String notice) {
+    public static LoginController showLogin(String notice) {
         FXMLLoader loader = loader("login.fxml");
         scene.setRoot(load(loader));
-        ((kg.ecla.techmarket.controller.LoginController) loader.getController()).setNotice(notice);
+        LoginController controller = loader.getController();
+        controller.setNotice(notice);
+        return controller;
     }
 
+    /**
+     * Registration exists only for the first run. Once an account exists, this shows the login screen with
+     * a message instead, whatever called it.
+     */
     public static void showRegister() {
+        if (AppContext.auth().hasUsers()) {
+            showLogin(null).showError(AuthService.REGISTRATION_CLOSED);
+            return;
+        }
         scene.setRoot(load(loader("register.fxml")));
     }
 

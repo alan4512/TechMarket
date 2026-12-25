@@ -26,6 +26,15 @@ public final class Database {
                 key_salt      TEXT NOT NULL,
                 created_at    TEXT NOT NULL
             )""",
+            // TechMarket has one administrator account. Once a row exists, SQLite itself refuses every further
+            // INSERT into users, whatever code or tool sends it. Rows that already exist are not touched.
+            """
+            CREATE TRIGGER IF NOT EXISTS users_single_admin
+            BEFORE INSERT ON users
+            WHEN EXISTS (SELECT 1 FROM users)
+            BEGIN
+                SELECT RAISE(ABORT, 'An administrator account already exists. Registration is disabled.');
+            END""",
             """
             CREATE TABLE IF NOT EXISTS categories (
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -115,7 +124,10 @@ public final class Database {
         return connection;
     }
 
-    /** Creates the data folder and all tables if they do not exist yet. */
+    /**
+     * Creates the data folder and the tables, indexes and trigger that do not exist yet.
+     * Existing rows are never changed, so this is also how an older database gets the one-account trigger.
+     */
     public void initSchema() {
         try {
             Files.createDirectories(file.getParent());

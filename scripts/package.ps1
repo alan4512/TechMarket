@@ -77,8 +77,12 @@ try {
     # sqlite-jdbc carries its native library for every system; only the Windows ones are kept.
     $exclude = 'Linux', 'Linux-Musl', 'Linux-Android', 'Mac', 'FreeBSD' |
         ForEach-Object { "/org.xerial.sqlitejdbc/org/sqlite/native/$_/**" }
+    # Java's own names of months and formats of dates for the languages of the app. They are in the module
+    # jdk.localedata, which nothing in the code refers to, so jlink would leave it out without a message.
+    $locales = Get-ChildItem "$work\app" -Recurse -Filter 'messages_*.properties' | ForEach-Object { $_.BaseName.Substring(9) }
+    if (-not $locales) { throw 'The texts of the languages (messages_*.properties) were not found.' }
     $jlinkOptions = '--strip-native-commands --strip-debug --no-man-pages --no-header-files ' +
-        "--exclude-resources=$($exclude -join ',')"
+        "--exclude-resources=$($exclude -join ',') --include-locales=$($locales -join ',')"
     # No --win-dir-chooser: uninstalling deletes the whole installation folder. A user who had chosen a
     # folder such as Documents would lose everything in it. The application always gets its own folder.
     $arguments = @(
@@ -89,6 +93,7 @@ try {
         '--vendor', $vendor
         '--module-path', 'app;lib'
         '--module', "$($properties.'app.module')/$($properties.'app.mainClass')"
+        '--add-modules', 'jdk.localedata'
         '--java-options', '--enable-native-access=javafx.graphics,org.xerial.sqlitejdbc'
         '--jlink-options', $jlinkOptions
         '--dest', 'installer'

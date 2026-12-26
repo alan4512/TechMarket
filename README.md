@@ -8,7 +8,7 @@ It was built as a Java Programming Language capstone project.
 
 A step-by-step guide for users is in [docs/TechMarket_User_Guide.pdf](docs/TechMarket_User_Guide.pdf).
 
-**Contents:** [Features](#main-features) · [Technologies](#technology-stack) · [Installation](#installation) · [Build and run](#build-and-run-on-windows) · [Build the installer](#build-the-windows-installer) · [Modules](#application-modules) · [Reports](#reports-and-statistics) · [Backup and restore](#backup-and-restore) · [Database](#database) · [Architecture](#architecture) · [Security](#security) · [Testing](#testing) · [User guide](#user-guide) · [Limitations](#known-limitations) · [Troubleshooting](#troubleshooting)
+**Contents:** [Features](#main-features) · [Technologies](#technology-stack) · [Installation](#installation) · [Build and run](#build-and-run-on-windows) · [Build the installer](#build-the-windows-installer) · [Modules](#application-modules) · [Reports](#reports-and-statistics) · [Languages](#languages) · [Backup and restore](#backup-and-restore) · [Database](#database) · [Architecture](#architecture) · [Security](#security) · [Testing](#testing) · [User guide](#user-guide) · [Limitations](#known-limitations) · [Troubleshooting](#troubleshooting)
 
 ## Main features
 
@@ -20,6 +20,8 @@ A step-by-step guide for users is in [docs/TechMarket_User_Guide.pdf](docs/TechM
 - Orders with several products, automatic totals and automatic stock updates; cancelling an order returns its products to stock.
 - Sales reports for five periods, with charts and rankings, the inventory value and a low-stock report.
 - Backup of the whole database to one file, and a checked restore.
+- Seven languages: English, Russian, Kyrgyz, Kazakh, Turkish, German and Chinese, with dates, numbers and amounts in the usual form of each language.
+- One dark design for all screens and dialogs.
 
 ## Technology stack
 
@@ -37,7 +39,7 @@ A step-by-step guide for users is in [docs/TechMarket_User_Guide.pdf](docs/TechM
 
 ## Prerequisites
 
-**To use the installed application:** Windows 11, 64-bit. Java is not needed; the installer brings its own runtime. Windows 10 was not tested.
+**To use the installed application:** Windows 11, 64-bit. Java is not needed; the installer brings its own runtime. The installer does not refuse Windows 10, but TechMarket was not tested there.
 
 **To build or run it from the source code:**
 
@@ -51,15 +53,15 @@ A step-by-step guide for users is in [docs/TechMarket_User_Guide.pdf](docs/TechM
 
 ### With the installer
 
-The installer `TechMarket-1.0.0.exe` is not stored in the repository. [Build it](#build-the-windows-installer) first; it can then be copied to other computers.
+The installer `TechMarket-1.1.0.exe` is not stored in the repository. [Build it](#build-the-windows-installer) first; it can then be copied to other computers.
 
-1. Start `TechMarket-1.0.0.exe`. The file has no digital signature, so Windows may show a SmartScreen warning. Continue (*More info → Run anyway*) only if the file comes from a source you trust.
+1. Start `TechMarket-1.1.0.exe`. The file has no digital signature, so Windows may show a SmartScreen warning. Continue (*More info → Run anyway*) only if the file comes from a source you trust.
 2. Choose whether to create a desktop shortcut and a Start menu shortcut. Both are selected.
 3. Click **Install**, then **Finish**, and open TechMarket from a shortcut.
 
 TechMarket is installed for the current Windows user in `%LOCALAPPDATA%\TechMarket`; administrator rights are not needed. The data is stored somewhere else, in `%USERPROFILE%\.techmarket` (see [Database](#database)).
 
-**Update:** close TechMarket and run the installer of the newer version. It replaces the old one and keeps the data.
+**Update:** make a backup, close TechMarket and run the installer of the newer version. It replaces the old one and keeps the data. After an update from 1.0.0, the first start uses the language of Windows (see [Languages](#languages)).
 
 **Uninstall:** close TechMarket, then open Windows *Settings → Apps → Installed apps → TechMarket → Uninstall*. This removes the program and its shortcuts. The database stays in `%USERPROFILE%\.techmarket`; delete that folder yourself only if you no longer need the data.
 
@@ -124,7 +126,7 @@ powershell -ExecutionPolicy Bypass -File scripts\setup-wix.ps1
 powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 ```
 
-The result is `dist\TechMarket-1.0.0.exe`, about 35 MB. It contains the application, its libraries and a Java runtime reduced to the modules that TechMarket uses. `setup-wix.ps1` only unpacks WiX into `tools\wix314` and checks its checksum; it installs nothing. Git ignores `dist\` and `tools\`.
+The result is `dist\TechMarket-1.1.0.exe`, about 35 MB. It contains the application, its libraries and a Java runtime reduced to the modules that TechMarket uses and to the date and number formats of its seven languages. `setup-wix.ps1` only unpacks WiX into `tools\wix314` and checks its checksum; it installs nothing. Git ignores `dist\` and `tools\`.
 
 `package.ps1` stops with a message if a step fails. It does not run the tests, so run `mvn test` before you pass an installer on. Its options:
 
@@ -159,7 +161,7 @@ For a new release, raise `<version>` in `pom.xml` first. Windows then recognises
 | **Customers** | Add, edit and delete customers; search by name or email. A customer with orders cannot be deleted |
 | **Orders** | Create orders with one or more products; search by order number or customer; filter by status; view details; cancel an order. Orders are never edited or deleted |
 | **Reports** | Sales figures, charts and rankings for a chosen period; the current inventory value and a low-stock report |
-| **Settings** | Backup and restore |
+| **Settings** | Language of the interface; backup and restore |
 
 Rules worth knowing:
 
@@ -179,6 +181,15 @@ The periods are *Today*, *Last 7 days*, *Last 30 days* (the default), *This mont
 - **Inventory:** the inventory value (price × quantity of all products), the units in stock, and every product at or below its minimum stock. This part shows the stock as it is now and does not depend on the period.
 
 Only completed orders count as sales. A cancelled order is counted under *Cancelled Orders* and nowhere else. For *Revenue* over all orders and sales by month, choose *All time*. An order does not store a category: its units count for the category that the product has now.
+
+## Languages
+
+The language is chosen on the **Settings** page or at the top right of the sign-in and registration screens: English, Русский, Кыргызча, Қазақша, Türkçe, Deutsch or 中文. The change is immediate.
+
+- The first start uses the language of Windows if it is one of the seven, and English otherwise.
+- The choice is saved in `settings.properties` next to the database, so it is kept after a restart and an update. It is not part of a backup.
+- All texts, messages, dates and numbers change. Amounts stay in US dollars. Names and descriptions entered by the user are not translated.
+- The texts are in `src/main/resources/kg/ecla/techmarket/i18n`, one file for each language. A test checks that all files have the same keys and placeholders.
 
 ## Backup and restore
 
@@ -258,10 +269,11 @@ TechMarket
     │       ├── db/             SQLite connection, schema, transactions
     │       ├── model/          records and enums
     │       ├── security/       password hashing, encryption, session, lock
-    │       └── util/           navigation, formatting, dialogs, background work
+    │       └── util/           navigation, languages, formatting, dialogs, background work
     ├── main/resources/kg/ecla/techmarket
     │   ├── fxml/               15 screen and dialog layouts
-    │   └── css/app.css         application style
+    │   ├── css/                application style; a second file with the Chinese font
+    │   └── i18n/               texts of the interface in seven languages
     └── test/java               automated tests
 ```
 
@@ -288,7 +300,7 @@ mvn test
 mvn test "-Dtest=ReportServiceTest"
 ```
 
-The suite has 386 tests for the security code, the database layer, the business rules, backup and restore, and the real screens (loaded without a window). Every test uses a temporary database; the normal database is never opened. A full run takes about one to two minutes.
+The suite has 540 tests for the security code, the database layer, the business rules, backup and restore, the seven languages, and the real screens (loaded without a window). Every test uses a temporary database; the normal database is never opened. A full run takes a few minutes.
 
 ## User guide
 
@@ -318,7 +330,10 @@ How to change the guide is described in [docs/guide-src/README.md](docs/guide-sr
 
 - On the Reports page, the low-stock table shows up to ten rows at once; with more products, scroll inside the table. If a long name is cut off in a narrow window, hold the mouse over it to see the whole name.
 - The status filter on the Orders page offers *Pending*, but TechMarket itself never creates such orders. New orders are *Completed* at once.
-- Prices are in US dollars, and the interface is in English only.
+- Prices are in US dollars in every language.
+- The translations were made with an AI assistant and have not been checked by native speakers.
+- The window for choosing a backup file belongs to Windows and uses its language.
+- In the narrow tables of the Reports page, amounts from tens of millions of dollars can be cut off.
 - If two TechMarket windows edit the same product name or price, the later save wins. Only the stock is protected.
 - The sign-in lock is kept in memory, so it ends when the application is restarted.
 - Restoring needs a signed-in administrator. TechMarket does not delete its `techmarket-before-restore-….db` files.
@@ -340,7 +355,8 @@ How to change the guide is described in [docs/guide-src/README.md](docs/guide-sr
 | "Too many failed attempts" | Wait 30 seconds; the screen counts down |
 | "The database is in use" during a restore | Close other TechMarket windows and database tools, then try again |
 | "This file cannot be restored" | The message gives the reason. The file is not a TechMarket backup, is damaged, or comes from another version. The current data was not changed |
-| The password is forgotten | It cannot be recovered. To start again with an empty store, close TechMarket and **rename** (do not delete) `techmarket.db` in the data folder; the next start asks for a new account |
+| The interface is in a language you do not want | Choose another one in the list with the globe: at the top right of the sign-in screen, or on the Settings page |
+| The password is forgotten | It cannot be recovered. To start again with an empty store, close TechMarket and **rename** (do not delete) `techmarket.db` in the data folder; the next start asks for a new account. If you find the old password later, sign in to the new store and restore the renamed file |
 
 ## Author and repository
 

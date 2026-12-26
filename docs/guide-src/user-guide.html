@@ -3,142 +3,152 @@
 <style>
 @page { size: A4; margin: 0 }
 * { box-sizing: border-box; margin: 0; padding: 0 }
-body { font: 10.4pt/1.5 "Segoe UI", sans-serif; color: #1f2937; -webkit-print-color-adjust: exact }
-.page { width: 210mm; height: 297mm; padding: 19mm 18mm 20mm; position: relative; overflow: hidden; break-after: page }
+body { font: 10.4pt/1.5 "Segoe UI", sans-serif; color: #262626; -webkit-print-color-adjust: exact }
+.page { width: 210mm; height: 297mm; padding: 18mm 18mm 20mm; position: relative; overflow: hidden; break-after: page }
 .page:last-child { break-after: auto }
-.page::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 3mm; background: #2563eb }
-footer { position: absolute; left: 18mm; right: 18mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 8.4pt; color: #6b7280; border-top: .3mm solid #e5e7eb; padding-top: 2mm }
-h1 { font-size: 20pt; line-height: 1.2; color: #111827; margin-bottom: 2.5mm } h1 b { color: #2563eb; margin-right: 2.5mm }
-h2 { font-size: 12.6pt; color: #111827; margin: 4.6mm 0 1.4mm } p { margin-bottom: 2mm } .lead { color: #4b5563; margin-bottom: 3.4mm }
-ol, ul { padding-left: 5.6mm; margin-bottom: 2mm } li { margin-bottom: .9mm } li::marker { color: #2563eb; font-weight: 600 }
-code { font: 9pt Consolas, monospace; background: #f3f4f6; padding: .2mm 1mm; border-radius: .8mm; overflow-wrap: anywhere }
-pre { font: 8.9pt/1.55 Consolas, monospace; background: #f3f4f6; border-left: 1mm solid #2563eb; border-radius: 1mm; padding: 2.4mm 3.4mm; margin: 1.4mm 0 2.8mm; white-space: pre-wrap }
-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.42; margin: 1.4mm 0 2.6mm } th { text-align: left; background: #eff4ff; color: #1e3a8a; font-weight: 600 } th, td { padding: 1.55mm 2.4mm; border-bottom: .25mm solid #e5e7eb; vertical-align: top } td:first-child { font-weight: 600; color: #111827 }
-figure { margin: 2.4mm 0 3mm } figure img { display: block; width: 100%; border: .3mm solid #d1d5db; border-radius: 1.6mm } figcaption { font-size: 8.5pt; color: #6b7280; margin-top: 1.1mm }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start } .two > * { min-width: 0 }
-.note, .warn { border-radius: 1.4mm; padding: 2.5mm 3.6mm; margin: 2.4mm 0 2.8mm; font-size: 9.8pt } .note { background: #eff4ff; border-left: 1mm solid #2563eb } .warn { background: #fff7ed; border-left: 1mm solid #d97706 } .note b:first-child { color: #1e3a8a } .warn b:first-child { color: #9a3412 }
-.crop { overflow: hidden; border: .3mm solid #d1d5db; border-radius: 1.6mm } .crop img { border: 0; border-radius: 0 }
-.cover { padding-top: 34mm } .logo { width: 17mm; height: 17mm; border-radius: 4mm; background: #2563eb; color: #fff; font-weight: 700; font-size: 24pt; display: flex; align-items: center; justify-content: center; margin-bottom: 8mm }
-.cover h1 { font-size: 34pt; margin-bottom: 1mm } .cover .sub { font-size: 15pt; color: #4b5563; margin-bottom: 9mm }
-.toc { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; margin-top: 2mm } .toc a { display: flex; justify-content: space-between; border-bottom: .25mm solid #e5e7eb; padding: 1.6mm 0; color: inherit; text-decoration: none } .toc span { color: #2563eb; font-weight: 600 }
-.meta { position: absolute; left: 18mm; bottom: 21mm; font-size: 9.2pt; color: #6b7280 }
-.flow { display: flex; align-items: stretch; margin: 2.4mm 0 3mm } .flow div { flex: 1; background: #f9fafb; border: .3mm solid #d1d5db; border-radius: 1.4mm; padding: 2mm; text-align: center; font-size: 8.9pt; line-height: 1.35 } .flow div b { display: block; color: #1e3a8a } .flow i { align-self: center; font-style: normal; color: #2563eb; padding: 0 1.4mm }
+.page::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 3mm; background: #ff8a00 }
+footer { position: absolute; left: 18mm; right: 18mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 8.4pt; color: #6b6b6b; border-top: .3mm solid #e2e2e2; padding-top: 2mm }
+h1 { font-size: 20pt; line-height: 1.2; color: #121212; margin-bottom: 2.5mm } h1 b { color: #b35c00; margin-right: 2.5mm }
+h2 { font-size: 12.6pt; color: #121212; margin: 4.4mm 0 1.4mm } p { margin-bottom: 2mm } .lead { color: #525252; margin-bottom: 3.2mm }
+ol, ul { padding-left: 5.6mm; margin-bottom: 2mm } li { margin-bottom: .9mm } li::marker { color: #b35c00; font-weight: 600 }
+code { font: 9pt Consolas, monospace; background: #f2f2f2; padding: .2mm 1mm; border-radius: .8mm; overflow-wrap: anywhere }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.42; margin: 1.4mm 0 2.6mm } th { text-align: left; background: #202020; color: #fff; font-weight: 600 } th, td { padding: 1.5mm 2.4mm; border-bottom: .25mm solid #e2e2e2; vertical-align: top } td:first-child { font-weight: 600; color: #121212 }
+figure { margin: 2.4mm 0 3mm } figure img { display: block; width: 100%; border-radius: 1.6mm } figcaption { font-size: 8.5pt; color: #6b6b6b; margin-top: 1.1mm }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start } .two > * { min-width: 0 } .two > figure { margin-top: 0 } .two h2:first-child { margin-top: 0 }
+.note, .warn { border-radius: 1.4mm; padding: 2.4mm 3.6mm; margin: 2.4mm 0 2.8mm; font-size: 9.8pt } .note { background: #f4f4f4; border-left: 1mm solid #8a8a8a } .warn { background: #fff3e3; border-left: 1mm solid #ff8a00 } .warn b:first-child { color: #8f4a00 }
+.crop { overflow: hidden; border-radius: 1.6mm } .crop img { border-radius: 0 }
+.crop.content img { width: 213.94mm; margin-left: -39.94mm } /* the page without the menu, over the full width of the text */
+.langs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm } .langs .crop { height: 33mm } .langs img { width: 129mm }
+.terms p { font-size: 9.6pt; line-height: 1.42; margin-bottom: 1.9mm } .terms h2 { margin-bottom: 1.6mm }
+.cover { padding-top: 32mm } .logo { width: 17mm; height: 17mm; border-radius: 4mm; background: #ff8a00; color: #121212; font-weight: 700; font-size: 24pt; display: flex; align-items: center; justify-content: center; margin-bottom: 8mm }
+.cover h1 { font-size: 34pt; margin-bottom: 1mm } .cover .sub { font-size: 15pt; color: #525252; margin-bottom: 9mm }
+.toc { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; margin-top: 2mm } .toc a { display: flex; justify-content: space-between; border-bottom: .25mm solid #e2e2e2; padding: 1.6mm 0; color: inherit; text-decoration: none } .toc span { color: #b35c00; font-weight: 600 }
+.meta { position: absolute; left: 18mm; bottom: 21mm; font-size: 9.2pt; color: #6b6b6b }
+.flow { display: flex; align-items: stretch; margin: 2.4mm 0 3mm } .flow div { flex: 1; background: #f7f7f7; border: .3mm solid #d4d4d4; border-radius: 1.4mm; padding: 2mm; text-align: center; font-size: 8.9pt; line-height: 1.35 } .flow div b { display: block; color: #121212 } .flow i { align-self: center; font-style: normal; color: #b35c00; padding: 0 1.4mm }
 </style></head><body>
 
-<section class="page cover"><div class="logo">T</div><h1>TechMarket</h1><div class="sub">User Guide · Version 1.0.0</div>
+<section class="page cover"><div class="logo">T</div><h1>TechMarket</h1><div class="sub">User Guide · Version 1.1.0</div>
 <p>TechMarket is a Windows desktop application for managing an electronics store. One administrator uses it to keep track of products, categories, customers, orders, stock and sales. All data stays on your computer; the application does not need an internet connection.</p>
-<p>This guide explains how to install, update and remove the application, how each page works, and how to keep the data safe.</p>
+<p>This guide explains how to install, update and remove the application, how each page works, how to keep the data safe, and what to do if something does not work.</p>
 <h2>Contents</h2><div class="toc">
-<a href="#s1">1  Installation, update and removal<span>2</span></a><a href="#s2">2  Registration and sign-in<span>3</span></a><a href="#s3">3  Dashboard and navigation<span>4</span></a><a href="#s4">4  Products and categories<span>5</span></a><a href="#s5">5  Customers<span>6</span></a><a href="#s6">6  Orders<span>7</span></a><a href="#s7">7  Reports and statistics<span>8</span></a><a href="#s8">8  Backup and restore<span>9</span></a><a href="#s9">9  Security and troubleshooting<span>10</span></a></div>
-<div class="note" style="margin-top:9mm"><b>About the pictures.</b> They show the real screens of TechMarket with invented demo data, drawn without the window frame.</div>
+<a href="#s1">1  Installation, update and removal<span>2</span></a><a href="#s2">2  Registration and sign-in<span>3</span></a><a href="#s3">3  Dashboard, menu and language<span>4</span></a><a href="#s4">4  Products and categories<span>5</span></a><a href="#s5">5  Customers and data protection<span>6</span></a><a href="#s6">6  Orders<span>7</span></a><a href="#s7">7  Reports<span>8</span></a><a href="#s8">8  Backup and restore<span>9</span></a><a href="#s9">9  Forgotten password and common problems<span>10</span></a></div>
+<h2 style="margin-top:9mm">New in version 1.1.0</h2>
+<ul><li>A dark design for all pages and forms.</li><li>Seven languages: English, Russian, Kyrgyz, Kazakh, Turkish, German and Chinese.</li><li>Dates, numbers and amounts are written as is usual in the chosen language.</li></ul>
+<div class="note" style="margin-top:7mm"><b>About the pictures.</b> They show the real pages of TechMarket 1.1.0 in English with invented demo data, drawn without the window frame. Some show only a part of the page.</div>
 <div class="meta">Java Programming Language capstone project<br>Author: alan4512 · github.com/alan4512/TechMarket</div></section>
 
-<section class="page" id="s1"><h1><b>1</b>Installation, update and removal</h1><p class="lead">You need Windows 11, 64-bit, and the file <code>TechMarket-1.0.0.exe</code>. Java does not have to be installed: TechMarket brings its own. Other versions of Windows were not tested.</p>
-<p>The installer is not part of the project page on GitHub. You get it from the person who provides TechMarket, or you build it yourself (section 9, “For developers”).</p>
+<section class="page" id="s1"><h1><b>1</b>Installation, update and removal</h1><p class="lead">You need 64-bit Windows and the file <code>TechMarket-1.1.0.exe</code>. Java does not have to be installed: TechMarket brings its own. The application was tested on Windows 11. It is meant for Windows 10 as well, but was not tested there.</p>
 <h2>Install TechMarket</h2>
 <div class="flow"><div><b>Welcome</b>Next</div><i>→</i><div><b>Shortcuts</b>choose, then Next</div><i>→</i><div><b>Ready to install</b>Install</div><i>→</i><div><b>Completed</b>Finish</div></div>
-<ol><li>Double-click <code>TechMarket-1.0.0.exe</code> and click <b>Next</b>.</li>
+<ol><li>Double-click <code>TechMarket-1.1.0.exe</code> and click <b>Next</b>.</li>
 <li>Choose the shortcuts: <b>Create desktop shortcut(s)</b> and <b>Create start menu shortcut(s)</b>. Both are selected. Click <b>Next</b>.</li>
 <li>Click <b>Install</b>, wait a moment, and click <b>Finish</b>.</li>
 <li>Open <b>TechMarket</b> from the desktop or the Start menu. The first start asks you to create the administrator account (section 2).</li></ol>
-<p>TechMarket is installed for the current Windows user only, without administrator rights.</p>
+<p>TechMarket is installed for the current Windows user only, without administrator rights. It needs about 100&nbsp;MB of disk space.</p>
 <div class="note"><b>Windows may show a warning,</b> because the file has no digital signature. Choose <i>More info → Run anyway</i> only if the file comes from a source you trust.</div>
-<h2>Update to a new version</h2><p>Close TechMarket and run the installer of the newer version in the same way. You do not have to uninstall the old version. Your data, username and password stay the same. Make a backup first (section 8).</p>
+<h2>Update to a new version</h2><p>Make a backup (section 8), close TechMarket and run the installer of the newer version in the same way. You do not have to uninstall the old version. Your data, username and password stay the same. After an update from version 1.0.0, TechMarket starts in the language of Windows; you can change it (section 3).</p>
 <h2>Uninstall</h2><ol><li>Close TechMarket.</li><li>Open Windows <b>Settings → Apps → Installed apps</b>.</li><li>Find <b>TechMarket</b>, open its menu (⋯) and click <b>Uninstall</b>.</li></ol>
 <h2>Program and data are kept apart</h2>
 <table><tr><th style="width:52mm">Folder</th><th style="width:52mm">Content</th><th>When you uninstall</th></tr>
-<tr><td><code>%LOCALAPPDATA%\TechMarket</code></td><td>The program</td><td><b>Deleted with everything in it</b></td></tr>
-<tr><td><code>%USERPROFILE%\.techmarket</code></td><td>The database <code>techmarket.db</code> with all your data</td><td><b>Kept.</b> A new installation uses it again. Delete the folder yourself only if you no longer need the data.</td></tr></table>
+<tr><td><code>%LOCALAPPDATA%\TechMarket</code></td><td>The program</td><td><b>Deleted with everything in it.</b> Never keep your own files here, not even backups.</td></tr>
+<tr><td><code>%USERPROFILE%\.techmarket</code></td><td>The database <code>techmarket.db</code> with all your data, and the chosen language</td><td><b>Kept.</b> A new installation uses it again. Delete the folder yourself only if you no longer need the data.</td></tr></table>
 <p>To open one of these folders, paste its path into the address bar of File Explorer.</p>
-<div class="warn"><b>Never keep your own files in <code>%LOCALAPPDATA%\TechMarket</code>,</b> not even backups: uninstalling deletes them.</div>
 <footer><span>TechMarket User Guide</span><span>Page 2 of 10</span></footer></section>
 
 <section class="page" id="s2"><h1><b>2</b>Registration and sign-in</h1><p class="lead">TechMarket has exactly one account: the administrator.</p>
-<div class="two"><figure><div class="crop" style="height:88mm"><img src="images/register.png" style="width:190mm;margin-left:-54mm;margin-top:-15mm"></div><figcaption>First start: creating the administrator account</figcaption></figure>
-<figure><div class="crop" style="height:88mm"><img src="images/login.png" style="width:190mm;margin-left:-54mm;margin-top:-15mm"></div><figcaption>Every later start: signing in</figcaption></figure></div>
-<h2>First start: create the account</h2><ol><li>Enter a <b>username</b>: 3–30 letters, digits, dots, underscores or hyphens.</li><li>Enter a <b>password</b> of at least 8 characters, and enter it again under <b>Confirm password</b>.</li><li>Click <b>Create account</b>. The sign-in screen opens.</li></ol>
+<div class="two"><figure><div class="crop" style="height:85mm"><img src="images/register.png" style="width:165.3mm;margin-left:-78.7mm;margin-top:-1.3mm"></div><figcaption>First start: creating the administrator account</figcaption></figure>
+<figure><div class="crop" style="height:85mm"><img src="images/login.png" style="width:165.3mm;margin-left:-78.7mm;margin-top:-1.3mm"></div><figcaption>Every later start: signing in</figcaption></figure></div>
+<h2>First start: create the account</h2><ol><li>If you prefer another language, choose it in the list at the top right.</li><li>Enter a <b>username</b>: 3–30 letters, digits, dots, underscores or hyphens.</li><li>Enter a <b>password</b> of at least 8 characters, and enter it again under <b>Confirm password</b>.</li><li>Click <b>Create account</b>. The sign-in screen opens.</li></ol>
 <p>Registration is available only once. After that, a second account cannot be created.</p>
 <h2>Sign in</h2><p>Enter the username and password and click <b>Sign in</b>. If one of them is wrong, the message is always “Invalid username or password”; it does not say which one.</p>
 <p>After <b>5 failed attempts in a row</b>, sign-in is locked for <b>30 seconds</b>. The screen counts down, and then you can try again.</p>
 <h2>Log out</h2><p>Click <b>Logout</b> at the bottom of the menu. This also removes the key for the encrypted customer data from memory. Log out whenever you leave the computer. To end the application, close its window; every change is already saved.</p>
-<div class="warn"><b>Do not lose the password.</b> It cannot be changed, reset or recovered. The key for the customers’ phone numbers and addresses is derived from it, so nobody can read them without it. Keep the password in a safe place, for example in a password manager.</div>
+<div class="warn"><b>Do not lose the password.</b> It cannot be changed, reset or recovered. The key for the customers’ phone numbers and addresses is derived from it, so nobody can read them without it. Use a long password that you use nowhere else, and keep it in a safe place, for example in a password manager. Section 9 explains what is possible if you have forgotten it.</div>
 <footer><span>TechMarket User Guide</span><span>Page 3 of 10</span></footer></section>
 
-<section class="page" id="s3"><h1><b>3</b>Dashboard and navigation</h1><p class="lead">After signing in you see the Dashboard, a summary of the whole store.</p>
+<section class="page" id="s3"><h1><b>3</b>Dashboard, menu and language</h1><p class="lead">After signing in you see the Dashboard, a summary of the whole store.</p>
 <figure><img src="images/dashboard.png"><figcaption>The Dashboard. Scroll down to see the complete list of recent orders.</figcaption></figure>
-<table><tr><th style="width:42mm">Part</th><th>Meaning</th></tr>
-<tr><td>Cards at the top</td><td>Numbers of products, customers and orders, total revenue, and the number of products at or below their minimum stock. <i>Total Orders</i> includes cancelled orders; <i>Total Revenue</i> does not.</td></tr>
+<table><tr><th style="width:36mm">Part</th><th>Meaning</th></tr>
+<tr><td>Cards at the top</td><td>Products, customers, orders, revenue, and products at or below their minimum stock. <i>Total Orders</i> includes cancelled orders; <i>Total Revenue</i> does not.</td></tr>
 <tr><td>Sales Overview</td><td>Revenue per month for the last 6 months that have sales.</td></tr>
 <tr><td>Low Stock Products</td><td>Up to 6 products to reorder first. “3 / 5” means 3 in stock with a minimum of 5.</td></tr>
 <tr><td>Recent Orders</td><td>The 6 newest orders with customer, date, total and status.</td></tr></table>
-<h2>Moving around</h2><p>The menu on the left opens the pages: <b>Dashboard, Products, Categories, Customers, Orders, Reports</b> and <b>Settings</b>. The top bar shows who is signed in. A page reads the data again each time you open it.</p>
-<p>Click a column title to sort a list. On the Products, Categories and Customers pages, <b>double-click</b> a row or press <b>Enter</b> to edit it, and press <b>Delete</b> to delete it.</p>
+<p>The menu on the left opens the pages. Each page reads the data again when you open it. Click a column title to sort a list. The small buttons in the lists show their names when you point at them.</p>
+<h2>Choose the language</h2>
+<div class="langs"><div class="crop"><img src="images/dashboard-ru.png"></div><div class="crop"><img src="images/dashboard-ky.png"></div><div class="crop"><img src="images/dashboard-zh.png"></div></div>
+<p style="margin-top:2mm">Use the list with the globe on the <b>Settings</b> page or at the top right of the sign-in screen: English, Русский, Кыргызча, Қазақша, Türkçe, Deutsch or 中文. The change is immediate, and TechMarket remembers it. Names that you entered are not translated, and prices stay in US dollars.</p>
 <footer><span>TechMarket User Guide</span><span>Page 4 of 10</span></footer></section>
 
 <section class="page" id="s4"><h1><b>4</b>Products and categories</h1><p class="lead">Create the categories first: every product belongs to one.</p>
-<figure><div class="crop" style="height:76.6mm"><img src="images/products.png"></div><figcaption>The Products page with search, category filter and stock status</figcaption></figure>
-<div class="two" style="grid-template-columns:1.12fr 1fr"><div><h2 style="margin-top:0">Add or edit a product</h2><ol><li>Click <b>+ Add product</b>, or <b>Edit</b> in a row.</li><li>Fill in the fields. <b>+ New category</b> creates a missing category without leaving the form.</li><li>Click <b>Save</b>. If something is wrong, the form stays open and shows a message at the field.</li></ol>
+<figure><div class="crop content" style="height:65.3mm"><img src="images/products.png"></div><figcaption>The Products page with search, category filter and stock status. In each row: Edit (pencil) and Delete (bin).</figcaption></figure>
+<div class="two" style="grid-template-columns:1.35fr 1fr"><div><h2>Add or edit a product</h2><ol><li>Click <b>Add product</b>, or <b>Edit</b> in a row.</li><li>Fill in the fields. <b>New category</b> creates a missing category without leaving the form.</li><li>Click <b>Save</b>. If something is wrong, the form stays open and shows a message at the field.</li></ol>
 <p>The name must be unique. The price must be greater than 0, with up to 2 decimals. Quantity and minimum stock are whole numbers from 0.</p></div>
-<figure style="margin-top:0"><img src="images/product-form.png"><figcaption>The product form</figcaption></figure></div>
-<table><tr><th style="width:34mm">Stock status</th><th>When</th></tr><tr><td>In stock</td><td>The quantity is above the minimum stock.</td></tr><tr><td>Low stock</td><td>The quantity is at or below the minimum stock.</td></tr><tr><td>Out of stock</td><td>The quantity is 0.</td></tr></table>
-<h2>Categories</h2><p>The Categories page shows each category with its description and number of products. Add, edit, search and delete work as on the Products page.</p>
+<figure><img src="images/product-form.png"><figcaption>The product form</figcaption></figure></div>
+<h2>Find, edit and delete</h2><p>Type part of a product name into the search field, or choose a category. <b>Clear filters</b> shows all products again. To edit a row, <b>double-click</b> it or press <b>Enter</b>; to delete it, press <b>Delete</b> or click the bin. TechMarket asks before it deletes. Categories and customers work in the same way.</p>
+<table><tr><th style="width:34mm">Stock status</th><th>When</th></tr><tr><td>In stock</td><td>The quantity is above the minimum stock.</td></tr><tr><td>Low stock</td><td>The quantity is at or below the minimum stock, but not 0.</td></tr><tr><td>Out of stock</td><td>The quantity is 0.</td></tr></table>
+<h2>Categories</h2><p>The Categories page shows each category with its description and number of products. <b>Add category</b> opens a form with the name and an optional description.</p>
 <div class="note"><b>What cannot be deleted.</b> A product that is part of an order, and a category that still contains products. TechMarket explains the reason and changes nothing.</div>
 <footer><span>TechMarket User Guide</span><span>Page 5 of 10</span></footer></section>
 
-<section class="page" id="s5"><h1><b>5</b>Customers</h1><p class="lead">Contacts of the people who buy in your store.</p>
-<figure><div class="crop" style="height:64.3mm"><img src="images/customers.png"></div><figcaption>The Customers page. A dash means that nothing was entered.</figcaption></figure>
-<div class="two" style="grid-template-columns:1.25fr 1fr"><div><h2 style="margin-top:0">Add or edit a customer</h2><ol><li>Click <b>+ Add customer</b>, or <b>Edit</b> in a row.</li><li>Fill in the form and click <b>Save</b>.</li></ol>
+<section class="page" id="s5"><h1><b>5</b>Customers and data protection</h1><p class="lead">Contacts of the people who buy in your store.</p>
+<figure><div class="crop content" style="height:57.7mm"><img src="images/customers.png"></div><figcaption>The Customers page. A dash means that nothing was entered.</figcaption></figure>
+<div class="two" style="grid-template-columns:1.45fr 1fr"><div><h2>Add or edit a customer</h2><ol><li>Click <b>Add customer</b>, or <b>Edit</b> in a row.</li><li>Fill in the form and click <b>Save</b>.</li></ol>
 <table><tr><th style="width:20mm">Field</th><th>Rule</th></tr><tr><td>Name</td><td>Required, 2–100 characters</td></tr><tr><td>Phone</td><td>Required, 7–15 digits; spaces, brackets, hyphens and a + at the start are allowed</td></tr><tr><td>Email</td><td>Optional, for example name@example.com</td></tr><tr><td>Address</td><td>Optional, up to 200 characters</td></tr></table></div>
-<figure style="margin-top:0"><img src="images/customer-form.png"><figcaption>The customer form</figcaption></figure></div>
-<h2>Find a customer</h2><p>Type part of a name or an email into the search field. Phone numbers and addresses cannot be searched, because they are stored encrypted.</p>
-<h2>Delete a customer</h2><p>Click <b>Delete</b> and confirm. A customer with orders cannot be deleted, because the sales history needs the record.</p>
-<div class="note"><b>Encrypted contact data.</b> The phone number and the address are encrypted with AES-GCM before they are written to the database. You see them normally while you are signed in. Someone who opens the database file with another program sees only unreadable text. Names and emails are <b>not</b> encrypted.</div>
+<figure><img src="images/customer-form.png"><figcaption>The customer form</figcaption></figure></div>
+<h2>Find and delete a customer</h2><p>Type part of a name or an email into the search field. Phone numbers and addresses cannot be searched, because they are stored encrypted. A customer with orders cannot be deleted, because the sales history needs the record.</p>
+<h2>How your data is protected</h2><table><tr><th style="width:36mm">Data</th><th>Protection</th></tr>
+<tr><td>Password</td><td>Never stored. Only a salted PBKDF2 hash with 600,000 iterations is kept.</td></tr>
+<tr><td>Phone and address</td><td>Encrypted with AES-256-GCM before they are written to the database. The key is derived from your password and exists only in memory while you are signed in. Someone who opens the database with another program sees only unreadable text.</td></tr>
+<tr><td>Everything else</td><td><b>Not encrypted</b>: names, emails, products, orders. Protect your Windows account and your disk.</td></tr></table>
 <footer><span>TechMarket User Guide</span><span>Page 6 of 10</span></footer></section>
 
 <section class="page" id="s6"><h1><b>6</b>Orders</h1><p class="lead">An order records a sale and takes the products out of stock.</p>
-<figure><div class="crop" style="height:58.1mm"><img src="images/orders.png"></div><figcaption>The Orders page. Search by order number or customer name, or filter by status.</figcaption></figure>
-<div class="two" style="grid-template-columns:1.12fr 1fr"><div><h2 style="margin-top:0">Create an order</h2><ol><li>Click <b>+ New order</b>.</li><li>Choose a <b>customer</b>.</li><li>Choose a <b>product</b>, enter the quantity and click <b>+ Add</b>. Repeat for more products.</li><li>Check the total in the summary.</li><li>Click <b>Create order</b>.</li></ol>
-<p>Each product has one line. To change its quantity, click <b>Remove</b> and add it again.</p><p>Stock and prices are checked again when you save. If something is no longer available, nothing is saved and a message explains why.</p></div>
-<figure style="margin-top:0"><img src="images/order-form.png"><figcaption>The form for a new order</figcaption></figure></div>
-<h2>View and cancel</h2><p><b>View</b>, a double-click or Enter opens the details: the customer’s contact data, the products and the prices at the time of the sale. Later price changes do not affect existing orders.</p>
-<p><b>Cancel order</b> asks for confirmation, marks the order as <i>Cancelled</i> and returns its products to stock. This cannot be undone.</p>
-<table><tr><th style="width:30mm">Status</th><th>Meaning</th></tr><tr><td>Completed</td><td>Every new order. It counts as a sale.</td></tr><tr><td>Cancelled</td><td>Cancelled by you. It does not count as a sale, but stays in the list.</td></tr></table>
-<div class="note"><b>Orders are never edited or deleted.</b> If an order is wrong, cancel it and create a new one. The filter also offers <i>Pending</i>, but TechMarket itself does not create orders with this status.</div>
+<figure><div class="crop content" style="height:57.7mm"><img src="images/orders.png"></div><figcaption>The Orders page. In each row: View (eye) and Cancel order (cross). A cancelled order can only be viewed.</figcaption></figure>
+<div class="two" style="grid-template-columns:1fr 1.15fr"><div><h2>Create an order</h2><ol><li>Click <b>New order</b>.</li><li>Choose a <b>customer</b>.</li><li>Choose a <b>product</b>, enter the quantity and click <b>Add</b>. Repeat for more products.</li><li>Check the total in the summary and click <b>Create order</b>.</li></ol></div>
+<figure><img src="images/order-form.png"><figcaption>The form for a new order</figcaption></figure></div>
+<p>Each product has one line. To change its quantity, remove the line with the bin and add the product again. Stock and prices are checked again when you save. If something is no longer available, nothing is saved and a message explains why.</p>
+<div class="two" style="grid-template-columns:1fr 1.7fr"><figure><img src="images/order-details.png"><figcaption>The details of an order</figcaption></figure>
+<div><h2>View and cancel</h2><p><b>View</b>, a double-click or Enter opens the details: the customer’s contact data, the products, and the prices at the time of the sale. Later price changes do not affect existing orders.</p>
+<p><b>Cancel order</b> asks for confirmation, marks the order as <i>Cancelled</i> and returns its products to stock. This cannot be undone. A cancelled order stays in the list, but does not count as a sale.</p></div></div>
+<h2>Find an order</h2><p>Search by order number or customer name, or choose a status. New orders are <i>Completed</i>. The filter also offers <i>Pending</i>, but TechMarket itself does not create orders with this status.</p>
+<div class="note"><b>Orders are never edited or deleted.</b> If an order is wrong, cancel it and create a new one.</div>
 <footer><span>TechMarket User Guide</span><span>Page 7 of 10</span></footer></section>
 
-<section class="page" id="s7"><h1><b>7</b>Reports and statistics</h1><p class="lead">The Reports page shows how the store sold in a chosen period, and what is in stock now.</p>
-<figure><img src="images/reports-full.png"><figcaption>The complete Reports page: the upper part on the left, the lower part on the right. In the application window, scroll down to see the lower part.</figcaption></figure>
-<h2>Choose a period</h2><p>Use the list at the top right: <b>Today, Last 7 days, Last 30 days, This month</b> or <b>All time</b>. The dates below it show what is included. The sales figures, charts and rankings change together; the inventory always shows the stock as it is now.</p>
-<table><tr><th style="width:46mm">Figure</th><th>How it is calculated</th></tr><tr><td>Total Orders</td><td>All orders of the period, whatever their status</td></tr><tr><td>Revenue, Units Sold</td><td>Completed orders only</td></tr><tr><td>Average Order Value</td><td>Revenue divided by the number of completed orders</td></tr><tr><td>Charts</td><td>Revenue and number of completed orders per day; per month for <i>All time</i></td></tr><tr><td>Top 5 Products, Best-Selling Categories</td><td>By units sold in completed orders</td></tr><tr><td>Top 5 Customers</td><td>By money spent on completed orders</td></tr><tr><td>Inventory Value</td><td>Price × quantity, added up for all products</td></tr><tr><td>Low-Stock Report</td><td>Every product at or below its minimum stock, the smallest stock first</td></tr></table>
-<div class="note"><b>Tip.</b> For sales by month, choose <i>All time</i>. The low-stock table shows up to ten rows at once; with more products, scroll inside the table.</div>
+<section class="page" id="s7"><h1><b>7</b>Reports</h1><p class="lead">The Reports page shows how the store sold in a chosen period, and what is in stock now.</p>
+<div class="two" style="grid-template-columns:114mm 1fr;gap:5mm"><figure><div class="crop" style="height:222.6mm"><img src="images/reports-full.png" style="width:140.17mm;margin-left:-26.17mm"></div><figcaption>The complete Reports page. In the application, scroll down to see all of it.</figcaption></figure>
+<div class="terms"><h2>Choose a period</h2><p>Use the list at the top right: <b>Today, Last 7 days, Last 30 days, This month</b> or <b>All time</b>. The dates below it show what is included.</p><p>The figures, charts and rankings change together. The inventory always shows the stock as it is now.</p>
+<h2>What the figures mean</h2><p><b>Total Orders</b><br>All orders of the period, whatever their status.</p><p><b>Revenue, Units Sold</b><br>Completed orders only.</p><p><b>Average Order Value</b><br>Revenue divided by the number of completed orders.</p><p><b>Charts</b><br>Revenue and completed orders per day; per month for <i>All time</i>.</p><p><b>Top 5 Products, Best-Selling Categories</b><br>By units sold in completed orders.</p><p><b>Top 5 Customers</b><br>By money spent on completed orders.</p><p><b>Inventory Value</b><br>Price × quantity, added up for all products.</p><p><b>Low-Stock Report</b><br>Every product at or below its minimum stock, the smallest stock first. With more than ten products, scroll inside the table.</p>
+<div class="note"><b>Tip.</b> For sales by month, choose <i>All time</i>.</div></div></div>
 <footer><span>TechMarket User Guide</span><span>Page 8 of 10</span></footer></section>
 
 <section class="page" id="s8"><h1><b>8</b>Backup and restore</h1><p class="lead">Both are on the Settings page. Make a backup regularly, and before every bigger change.</p>
-<figure><div class="crop" style="height:59mm"><img src="images/settings.png"></div><figcaption>The Settings page</figcaption></figure>
+<figure><div class="crop" style="height:65mm"><img src="images/settings.png"></div><figcaption>The Settings page: language, backup and restore</figcaption></figure>
 <h2>Create a backup</h2><ol><li>Click <b>Create Backup</b> and choose a folder. A name with the date and time is suggested.</li><li>Wait for the green message “Backup saved”. An existing file is replaced only after you confirm.</li><li>Keep a copy outside this computer, for example on a USB drive, never in the program folder (section 1).</li></ol>
 <div class="warn"><b>The backup file is not encrypted.</b> Only phone numbers and addresses stay encrypted in it. Names, emails, orders and the password hash are readable, so store backups where only you have access.</div>
-<div class="two" style="grid-template-columns:1.5fr 1fr"><div><h2 style="margin-top:0">Restore a backup</h2><ol><li>Close all other TechMarket windows.</li><li>Click <b>Restore Backup</b> and choose the file. TechMarket checks it first; a damaged or foreign file is refused and nothing changes.</li><li>Read the question. <b>Restore</b> continues, <b>Cancel</b> changes nothing.</li><li>Sign in with <b>the username and password from the time of the backup</b>.</li></ol>
-<p><b>A restore replaces everything</b>, including the account. Data added after the backup is gone from the application.</p>
-<h2>Undo a restore</h2><p>Before replacing the data, TechMarket keeps it in the folder <code>%USERPROFILE%\.techmarket</code> as <code>techmarket-before-restore-….db</code>. Restore this file to go back.</p></div>
-<figure style="margin-top:0"><img src="images/restore-question.png"><figcaption>The question before a restore</figcaption></figure></div>
+<div class="two" style="grid-template-columns:2.2fr 1fr"><div><h2>Restore a backup</h2><ol><li>Close all other TechMarket windows.</li><li>Click <b>Restore Backup</b> and choose the file. TechMarket checks it first; a damaged or foreign file is refused and nothing changes.</li><li>Read the question. <b>Restore</b> continues, <b>Cancel</b> changes nothing.</li><li>Sign in with <b>the username and password from the time of the backup</b>.</li></ol>
+<p><b>A restore replaces everything</b>, including the account. Data added after the backup is gone from the application.</p><h2>Undo a restore</h2><p>Before replacing the data, TechMarket keeps it in the folder <code>%USERPROFILE%\.techmarket</code> as <code>techmarket-before-restore-….db</code>. Restore this file to go back. Delete it yourself when you no longer need it.</p></div>
+<figure><img src="images/restore-question.png"><figcaption>The question before a restore</figcaption></figure></div>
 <div class="flow"><div><b>Choose a file</b>backup .db</div><i>→</i><div><b>Check</b>format, integrity, tables</div><i>→</i><div><b>Confirm</b>or cancel</div><i>→</i><div><b>Keep</b>the current data</div><i>→</i><div><b>Replace</b>in one step</div><i>→</i><div><b>Sign in</b>again</div></div>
 <footer><span>TechMarket User Guide</span><span>Page 9 of 10</span></footer></section>
 
-<section class="page" id="s9"><h1><b>9</b>Security and troubleshooting</h1>
-<h2 style="margin-top:2mm">How your data is protected</h2><table><tr><th style="width:42mm">Data</th><th>Protection</th></tr>
-<tr><td>Password</td><td>Never stored. Only a salted PBKDF2 hash with 600,000 iterations is kept.</td></tr>
-<tr><td>Phone and address</td><td>Encrypted with AES-256-GCM. The key is derived from your password and exists only in memory while you are signed in.</td></tr>
-<tr><td>Everything else</td><td><b>Not encrypted</b>: names, emails, products, orders. Protect your Windows account and your disk.</td></tr></table>
-<h2>Recommendations</h2><ul><li>Use a long password that you use nowhere else, and keep it in a safe place.</li><li>Log out when you leave the computer.</li><li>Make backups regularly and keep them in a safe place outside the computer.</li><li>After a restore that you want to keep, delete old <code>techmarket-before-restore-….db</code> files yourself.</li></ul>
-<h2>If something does not work</h2><table><tr><th style="width:58mm">Problem</th><th>What to do</th></tr>
+<section class="page" id="s9"><h1><b>9</b>Forgotten password and common problems</h1>
+<h2 style="margin-top:2mm">If you have forgotten the password</h2>
+<p>There is no way to reset it, and without it TechMarket does not open your data. First check the simple causes: <b>Caps Lock</b>, the <b>keyboard layout</b> (for example Russian instead of English) and your password manager. A backup does not help, because it needs the password from the time when it was made. You can only start again with an empty store:</p>
+<ol><li>Close TechMarket and open the folder <code>%USERPROFILE%\.techmarket</code> in File Explorer.</li><li><b>Rename</b> <code>techmarket.db</code>, for example to <code>techmarket-old.db</code>. Do not delete it.</li><li>Start TechMarket. It asks you to create a new administrator account.</li></ol>
+<p>If you remember the old password later, click <b>Restore Backup</b> on the Settings page, choose the renamed file and sign in with the old password. This replaces the new data; TechMarket keeps it in a separate file (section 8).</p>
+<h2>Common problems</h2><table><tr><th style="width:56mm">Problem</th><th>What to do</th></tr>
+<tr><td>Windows warns about the installer</td><td>The file has no digital signature. Read the note in section 1.</td></tr>
 <tr><td>No TechMarket shortcut</td><td>Open <code>%LOCALAPPDATA%\TechMarket\TechMarket.exe</code> in File Explorer.</td></tr>
+<tr><td>The language is not the one you want</td><td>Choose another one in the list with the globe, at the top right of the sign-in screen or on the Settings page. Only the window for choosing a backup file always uses the language of Windows.</td></tr>
 <tr><td>“Too many failed attempts”</td><td>Wait 30 seconds, then sign in again.</td></tr>
+<tr><td>Your password is refused after a restore</td><td>The account of the backup is valid now. Use the password from that time.</td></tr>
+<tr><td>A record cannot be deleted</td><td>It is still needed: the product or the customer has orders, or the category contains products. Move the products to another category first.</td></tr>
 <tr><td>“The stock changed … while this form was open”</td><td>Nothing was saved. Check the quantity shown now and click <b>Save</b> again.</td></tr>
-<tr><td>“The database is in use”</td><td>Close other TechMarket windows and database programs, then restore again.</td></tr>
+<tr><td>“Unavailable” instead of a phone number</td><td>The data was encrypted by another account or changed outside TechMarket. Edit the customer and enter the phone number and address again.</td></tr>
+<tr><td>“The database is in use”</td><td>Close other TechMarket windows and database programs, then try again.</td></tr>
 <tr><td>“This file cannot be restored”</td><td>The message gives the reason. Choose another backup; your data was not changed.</td></tr>
-<tr><td>Forgotten password</td><td>It cannot be recovered. To start with an empty store, close TechMarket and <b>rename</b> <code>techmarket.db</code> (section 1); do not delete it. The next start asks for a new account.</td></tr></table>
-<h2>What TechMarket cannot do yet</h2><p>There is no password change, no export or printing of reports, no free choice of report dates, and no automatic backup. The interface is in English, and prices are in US dollars.</p>
-<h2>For developers</h2><p>TechMarket can also be started from its source code. The file <code>README.md</code> at github.com/alan4512/TechMarket explains this, the use of a separate test database, and how to build the installer.</p>
+<tr><td>“Cannot open the database” at the start</td><td>Close other programs that use the file and start again. If it is damaged, follow the three steps above and then restore your last backup.</td></tr></table>
+<h2>What TechMarket cannot do yet</h2><p>There is no password change, no export or printing of reports, no free choice of report dates, and no automatic backup. Prices are always in US dollars.</p>
 <footer><span>TechMarket User Guide</span><span>Page 10 of 10</span></footer></section>
 <script>
 // Used by build-guide.ps1: with #check in the address, the page shows a report instead of the guide.

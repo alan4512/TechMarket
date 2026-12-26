@@ -3,9 +3,9 @@
 This file records how AI assistance was used to build TechMarket, as the capstone brief requires: the prompts, the changes that were accepted, the suggestions that were rejected, and how the work was verified.
 
 - **Assistant:** Claude Code (VS Code extension) on Windows 11. The assistant read and wrote the project files and ran commands (Maven, javac/java, git) on the student's computer.
-- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5 until 2026-12-26 02:45, and Claude Opus 5.6 since then: for the end of the Stage 8 verification and all of Stage 9 to Stage 13. The student switched models with `/model opus`, first during Stage 2 and again on 2026-12-26 at 02:41.
+- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5 until 2026-12-26 02:45, and Claude Opus 5.6 since then: for the end of the Stage 8 verification and all of Stage 9 to Stage 14. The student switched models with `/model opus`, first during Stage 2 and again on 2026-12-26 at 02:41.
 - **Sources for this log:** the Claude Code session transcript and `git log`. All times are local (UTC+6). The prompts are summarised; short quotes are marked.
-- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 and the Prompt 12 fix were committed together as `5b274da` on 2026-12-26 at 02:16, with the student's permission (Prompt 13), and not pushed. Stage 8 and Stage 9 stayed uncommitted, as Prompts 14 and 16 required, until Prompt 17 allowed one local commit for both (`07be77f`, "Complete Reports and Backup/Restore modules"); Prompt 17 forbade a push by the assistant. The student pushed `5b274da` and `07be77f` to GitHub afterwards. Stage 10 stayed uncommitted until Prompt 19 allowed one local commit ("Add project README and user documentation", `a2c9118`); Prompt 19 forbade a push by the assistant, and the student pushed it afterwards. Stage 11 and Stage 12 stayed uncommitted until Prompt 25 allowed three commits and a push (see Stage 12). Stage 13 stayed uncommitted until Prompt 28 allowed one local commit ("Add category sales, inventory value and low-stock reports"); Prompt 28 forbade a push. Commit dates are the real times of the commits; none were backdated.
+- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 and the Prompt 12 fix were committed together as `5b274da` on 2026-12-26 at 02:16, with the student's permission (Prompt 13), and not pushed. Stage 8 and Stage 9 stayed uncommitted, as Prompts 14 and 16 required, until Prompt 17 allowed one local commit for both (`07be77f`, "Complete Reports and Backup/Restore modules"); Prompt 17 forbade a push by the assistant. The student pushed `5b274da` and `07be77f` to GitHub afterwards. Stage 10 stayed uncommitted until Prompt 19 allowed one local commit ("Add project README and user documentation", `a2c9118`); Prompt 19 forbade a push by the assistant, and the student pushed it afterwards. Stage 11 and Stage 12 stayed uncommitted until Prompt 25 allowed three commits and a push (see Stage 12). Stage 13 stayed uncommitted until Prompt 28 allowed one local commit ("Add category sales, inventory value and low-stock reports"); Prompt 28 forbade a push. Stage 14 was committed locally in steps, each with the student's permission: `69cc514`, `e06b427`, `fd29adb`, `15abe9e`, and the last step ("Release version 1.1.0 with new installer settings, README and user guide") after Prompt 35. Prompt 35 also allowed the push of Stage 13 and Stage 14. Commit dates are the real times of the commits; none were backdated.
 - **Data safety:** no test was meant to use the student's real database (`~/.techmarket/techmarket.db`), but one did: in Stage 11, on 2026-12-26 at 17:36, a test script pressed buttons in the wrong window and saved one invented customer there. The student deleted it; see "Incident" in Stage 11. After that the assistant only read the bytes of the file: once to check that the customer was gone, and several times to compare its checksum before and after the uninstallation tests. Every other test and test run that needed a database used a temporary database file (JUnit temporary folders or scratch files outside the project).
 
 The brief splits the work into 8 phases. The student's prompts did not follow that order exactly, so this log is organised by prompt ("stages") and notes which brief phases each stage covers.
@@ -75,6 +75,15 @@ The brief splits the work into 8 phases. The student's prompts did not follow th
 | 2026-12-26 | Stage 13 finished and added to this file; not committed (waiting for the student's review) |
 | 2026-12-26 18:52 | Prompt 27: build the installer again, check the application, final check (Russian) |
 | 2026-12-26 19:06 | Prompt 28: one local commit for Stage 13, no push; prepare a plan for Stage 14, a new design and seven languages (English) |
+| 2026-12-26 19:07 | Commit `cc6f812` (Stage 13); not pushed |
+| 2026-12-26 19:14 | Prompt 29: the student approved the plan with "да" (yes); Stage 14 step 1 started |
+| 2026-12-26 19:49 | Prompt 30: extra check of the dark design on all screens before the commit (Russian) |
+| 2026-12-26 20:21 | Prompt 31: one local commit of step 1, then step 2 (Russian). Commit `69cc514` |
+| 2026-12-26 22:11 | Prompt 32: one local commit of step 2, then step 3, seven languages (Russian). Commit `e06b427` |
+| 2026-12-26 23:13 | Prompt 33: one local commit of step 3, then step 4, a general check (Russian). Commit `fd29adb` at 23:14 |
+| 2026-12-27 00:01 | Prompt 34: one local commit of step 4, then step 5: installer, repository and user guide; no push, no release (Russian). Commit `15abe9e` |
+| 2026-12-27 | Stage 14 finished and added to this file; step 5 not committed (waiting for the student's review) |
+| 2026-12-27 01:08 | Prompt 35: the student allowed one local commit of step 5 and the push of all six new commits to GitHub `main` (Russian) |
 
 ---
 
@@ -1637,12 +1646,87 @@ No Java source, test, FXML, CSS or `pom.xml` was changed, and no dependency was 
 
 ---
 
-## Open items (as of 2026-12-26)
+## Stage 14 — Dark Enterprise design and seven languages (version 1.1.0)
+
+Stage 14 is not part of the 8 phases of the brief. The student asked for it after Stage 13 (Prompt 28): a new dark design for the whole application and seven languages, without rewriting the application, without changing the database schema and without new dependencies. The assistant (Claude Opus 5.6) first wrote only a plan; the student approved it with "да" (yes) and then approved every step separately.
+
+| Step | Content | Prompt that started it | Commit |
+|---|---|---|---|
+| 1 | Dark theme, base for translated texts | 29 (approval), 30 (extra check before the commit) | `69cc514` |
+| 2 | All screens and dialogs redesigned | 31 | `e06b427` |
+| 3 | Seven languages and their selector | 32 | `fd29adb` |
+| 4 | Check of everything in all languages | 33 | `15abe9e` |
+| 5 | Installer 1.1.0, README, user guide, this file | 34 | the commit that contains this text (Prompt 35) |
+
+**Decisions** (proposed in the plan, approved by the student)
+- The first start uses the language of Windows if it is one of the seven, and English otherwise.
+- Prices stay in US dollars with `$`; only the separators follow the language.
+- The version becomes 1.1.0, so that Windows sees the new installer as an update.
+- Text on orange buttons is dark, not white: white on #FF8A00 has a contrast of only 2.4:1, #121212 has 7.9:1.
+
+### Step 1 — Theme and base for translations
+- All colours of `app.css` became variables with the student's palette. Tables, lists, tooltips, dialogs and window frames are dark.
+- New class `Messages` and the first text file, `messages_en.properties`. Three places that would have broken in another language were changed: `RegisterController` recognised an error by its English text, the dialog buttons were constants, and some sentences were put together from parts.
+- *Extra check (Prompt 30):* 195 pictures of all screens and dialogs in two window sizes, and 82 actions in the real window. The assistant's own theme had four faults, all corrected: button borders and the "Low stock" badge disappeared in a selected row, one border was too pale, and typed text was pure white instead of #F5F5F5.
+
+### Step 2 — Screens
+- Sidebar with icons, split sign-in and registration screens, cards that move to the next row instead of shrinking, icon buttons in tables, a summary panel in the order dialogs, all texts moved to the text file.
+- An old fault was corrected: the message "The stock changed…" in the product form was cut off, so the user could not read what to do.
+- *Cut texts* in 195 pictures: 4 (1240×780) and 183 (1000×650) before this step, 0 after it.
+
+### Step 3 — Languages
+- Russian, Kyrgyz, English, German, Chinese, Turkish and Kazakh, chosen in Settings, on the sign-in screen and at registration. The screen changes at once, and the choice is kept in `settings.properties` next to the database. A damaged file does not stop the application.
+- Dates and numbers follow the language. The data in the database keeps its form (`YYYY-MM-DD`, cents).
+- *Found while checking:* at a screen scale of 150 % the text of question windows was cut off in Chinese; a search hint did not fit in Kyrgyz and Kazakh. Both were corrected.
+
+### Step 4 — General check
+- **The window did not fit on the student's screen.** At a scale of 150 % its title bar was above the upper edge and "Logout" was half behind the taskbar. This had been so since the first version. The window is now never larger than the free part of the screen (`App.java`, new `AppTest`).
+- The assistant read all its translations again and corrected wrong or unnatural ones, for example a Russian heading that meant "Your order" although the administrator looks at other people's orders.
+- One run of the check for cut texts used the wrong window height because of a mistake in the script. It was noticed from the size of the pictures, corrected and repeated.
+- *Every function in each language:* 202 comparisons per language, no difference. Cut texts: 0 in the size of the student's screen (all languages) and at 1000×650 (Russian, Kyrgyz, Kazakh, German, Turkish). Databases of three older versions open unchanged. A large shop (2,000 products, 10,000 orders) opens its pages in 0.2 to 0.7 seconds; this and the old databases were checked before the last corrections of texts.
+
+### Step 5 — Installer, repository, user guide (Prompt 34)
+
+**Installer**
+- `package.ps1`: the module `jdk.localedata` was missing from the Java runtime, so dates and numbers would have stayed English in the installed application. It is now added with only the languages of the text files.
+- Result: `dist\TechMarket-1.1.0.exe`, 36,807,168 bytes, SHA-256 `6B90E84EBF1B9C95BE3015FE35FE0C0B0FCCDC099DAE135AA13E0D90A52C1B9C`.
+- *How it was tested:* the student has TechMarket 1.0.0 installed on this computer. That installation was not touched. Two test installers with another name and other ids were built from the same program files, one from the code of 1.0.0 (`cc6f812`) and one from 1.1.0. They shared component ids with the student's installation at first, so uninstalling the test could have damaged it; this was noticed before anything was installed, and the ids were replaced.
+- *Installation of 1.0.0* with the wizard: one entry in Windows, both shortcuts. It started with no Java on `PATH`; the loaded `jvm.dll` was the one from the installation folder. An account, a category, a product, a customer and an order were entered.
+- *Update to 1.1.0* with the wizard: still one entry, now 1.1.0; the database file was the same byte for byte. The old data was shown and decrypted.
+- *Main functions in the installed 1.1.0:* first start in the language of Windows, another language chosen with the mouse and kept after a restart, a new order, its cancellation, the figures of the reports, and **backup and restore through the real Windows dialogs**, which had been open since Stage 9. Phone number and address were not readable in the database or the backup. All seven languages showed the right dates and amounts on the Orders page.
+- *Uninstallation* (with `msiexec`, not from the Settings of Windows): program, shortcuts and entry were gone, the database was kept, and the student's own installation was unchanged.
+- *The final file itself* was opened: its wizard starts, and it was cancelled there. The program unpacked from it started with a copy of the old test database and reported version 1.1.0.
+
+**Repository**
+- No `target/`, database, log, library, installer or key file is tracked, now or anywhere in the history; no password, token, private key or personal path was found in the texts.
+- README: version, languages, new limitations, number of tests. All links were checked. The commands of the README were run in a new copy of the project outside its folder: `setup-libs.ps1`, `setup-wix.ps1`, `build.ps1`, `package.ps1` (an installer of the same size) and `run.ps1 -Db` with a temporary database.
+
+**User guide**
+- Ten pages again, with new pictures of version 1.1.0 (invented data, temporary database) and new parts: choice of the language, forgotten password, more common problems.
+- The way out of a forgotten password was tried with a temporary database before it was described: rename the file, create a new account, later restore the renamed file and sign in with the old password. The encrypted data was readable again.
+- The first version of the new layout was too long on two pages. `build-guide.ps1` refused it and kept the old PDF. All pages of the final PDF were looked at as pictures.
+
+**Tests of Stage 14:** 154 new ones, 540 in total. They compare the keys and placeholders of all text files, open every screen and dialog, look for cut and untranslated texts, and check contrast, plural forms, dates and numbers. Full suite on the final code of version 1.1.0 in clean copies, in three parts run at the same time: **134 + 386 + 20 = 540 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS** in all three. Deliberate errors in copies of the code were found by the tests in every step; in step 2 the tests had to be made stricter for two of them first.
+
+**Data safety:** all checks used temporary databases. Before every action in a real window the scripts checked the process number and the database path. The real database had the same size and modification time at the end as at the start.
+
+**Not verified**
+- The final `TechMarket-1.1.0.exe` was not installed over the student's own 1.0.0.
+- A computer that has no Java at all. On this computer Java was removed only from `PATH`, and the loaded files were checked.
+- Windows 10: no such computer was available.
+- The SmartScreen warning, and uninstalling from the Settings of Windows.
+- The translations: they were written by the assistant. A native speaker should read them, above all Kyrgyz and Kazakh.
+
+---
+
+## Open items (as of 2026-12-27)
 
 - Every menu item opens a real page now: Orders was built in Stage 7, Reports in Stage 8, and Settings with backup and restore in Stage 9. README.md and the user guide were written in Stage 10, the Windows installer in Stage 11.
-- **The installer still needs a test on a Windows computer without Java,** as the brief asks (see Stage 11, "Not verified").
+- **The installer still needs a test on a Windows computer without Java,** as the brief asks (see Stage 14, "Not verified").
+- **A native speaker should read the translations,** above all Kyrgyz and Kazakh (see Stage 14).
+- The window for choosing a backup file belongs to Windows and stays in its language. Amounts from tens of millions of dollars can be cut off in the narrow tables of the Reports page.
 - Reports: the two missing items of the brief were added in Stage 13, and the installer in `dist` was built again with them.
-- **Backup and restore still need a manual check in the running app.** The list is in Stage 9 under "Not verified".
+- Backup and restore were checked in the installed application, through the real Windows dialogs, in Stage 14.
 - **The product form's stock check (Prompt 12)** protects only the stock; two copies of the app editing a product's name or price at the same time still keep the later save (see Stage 7, "Follow-up").
 - **Customer encryption with several accounts: resolved in Stage 6 by one administrator account** (the student chose fix (b); fix (a) was envelope encryption).
   - A database created before Stage 6 can still have several accounts. They are kept, the login screen warns about them, and Stage 6 describes a safe way to fix this by hand.
@@ -1653,4 +1737,4 @@ No Java source, test, FXML, CSS or `pom.xml` was changed, and no dependency was 
 - Unanswered suggestions: rename the project folder to an ASCII name; add the Maven Wrapper; confirm the git name and email used for commits.
 - Another program, almost certainly VS Code's Java extension, compiles into `target/classes`, the folder that Maven uses, so `mvn test` may run classes compiled by the IDE. For a definitive result, run the tests with VS Code closed or in a clean copy of the sources.
 - The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 (`d047c1d`) and Stage 6 (`e30d6a0`) were pushed to GitHub on 2026-12-25 at 19:44 with the student's permission (Prompt 9). After that push, GitHub `main` pointed to `e30d6a0`, and `HEAD` matched `origin/main`. The commit `2c4584a`, this log after that push, was pushed on 2026-12-25 at 19:51 with the student's permission (Prompt 10); after it, `HEAD` and `origin/main` both pointed to `2c4584a`. Stage 7 and the Prompt 12 fix were committed locally as `5b274da` on 2026-12-26 at 02:16 (Prompt 13) and Stages 8 and 9 as `07be77f` at 17:02 (Prompt 17). The student pushed both, and later `a2c9118` (Stage 10); at the start of Stage 11 GitHub `main` pointed to `a2c9118`, the same commit as `HEAD`. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
-- History before Stage 13: 24 commits on 3 calendar days (2026-12-24, 2026-12-25 and 2026-12-26), including the three commits for Stage 11 and Stage 12. The first 21, up to `a2c9118`, were on GitHub before Prompt 25; the last three were pushed after Prompt 25. The commit that adds this sentence, Stage 13, is number 25; it was made on 2026-12-26 and not pushed. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.
+- History before Stage 13: 24 commits on 3 calendar days (2026-12-24, 2026-12-25 and 2026-12-26), including the three commits for Stage 11 and Stage 12. The first 21, up to `a2c9118`, were on GitHub before Prompt 25; the last three were pushed after Prompt 25. Stage 13 is number 25. The commit for Stage 14, step 5, is number 30, on the fourth calendar day (2026-12-27); Prompt 35 allowed the push of it and of the five commits before it. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.

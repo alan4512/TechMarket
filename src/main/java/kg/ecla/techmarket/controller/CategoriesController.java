@@ -25,6 +25,7 @@ import kg.ecla.techmarket.service.CategoryService;
 import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Flash;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.RowActions;
 import kg.ecla.techmarket.util.TableCells;
 
@@ -65,6 +66,7 @@ public class CategoriesController {
         SortedList<CategorySummary> sorted = new SortedList<>(categories);
         sorted.comparatorProperty().bind(categoryTable.comparatorProperty());
         categoryTable.setItems(sorted);
+        TableCells.fitHeadings(categoryTable);
         RowActions.install(categoryTable, actionsColumn, this::edit, this::delete);
         Flash.hideWhenEmpty(statusLabel);
         searchField.textProperty().addListener((obs, old, now) -> reload());
@@ -77,7 +79,7 @@ public class CategoriesController {
 
     @FXML
     private void onAdd() {
-        dialogs.editCategory(null).ifPresent(saved -> afterSave(saved, "added"));
+        dialogs.editCategory(null).ifPresent(saved -> afterSave(saved, "categories.added"));
     }
 
     @FXML
@@ -86,7 +88,7 @@ public class CategoriesController {
     }
 
     void edit(CategorySummary row) {
-        dialogs.editCategory(row.category()).ifPresent(saved -> afterSave(saved, "updated"));
+        dialogs.editCategory(row.category()).ifPresent(saved -> afterSave(saved, "categories.updated"));
     }
 
     void delete(CategorySummary row) {
@@ -99,34 +101,33 @@ public class CategoriesController {
             }
             categoryService.delete(category.id());
             reload();
-            Flash.show(statusLabel, "Category \"" + category.name() + "\" deleted");
+            Flash.show(statusLabel, Messages.get("categories.deleted", category.name()));
         } catch (ValidationException e) {
             // Refresh first, so the counts behind the message are current (or a vanished category is gone).
             reload();
             selectCategory(category.id());
             dialogs.showError(e.getMessage());
         } catch (DataAccessException e) {
-            dialogs.showError("Could not delete the category: " + e.getMessage());
+            dialogs.showError(Messages.get("categories.delete.failed", e.getMessage()));
         }
     }
 
-    private void afterSave(Category saved, String action) {
+    private void afterSave(Category saved, String messageKey) {
         reload();
         selectCategory(saved.id());
-        Flash.show(statusLabel, "Category \"" + saved.name() + "\" " + action);
+        Flash.show(statusLabel, Messages.get(messageKey, saved.name()));
     }
 
     private void reload() {
         boolean searching = !searchField.getText().isBlank();
         try {
             categories.setAll(categoryService.search(searchField.getText()));
-            placeholderLabel.setText(searching ? "No categories match your search."
-                    : "No categories yet. Click \"Add category\" to create the first one.");
+            placeholderLabel.setText(Messages.get(searching ? "categories.noMatch" : "categories.empty"));
         } catch (DataAccessException e) {
             categories.clear();
-            placeholderLabel.setText("Could not load categories: " + e.getMessage());
+            placeholderLabel.setText(Messages.get("categories.notLoaded", e.getMessage()));
         }
-        countLabel.setText(categories.size() == 1 ? "1 category" : categories.size() + " categories");
+        countLabel.setText(Messages.count("count.categories", categories.size()));
         clearSearchLink.setVisible(searching);
         clearSearchLink.setManaged(searching);
     }
@@ -140,6 +141,7 @@ public class CategoriesController {
 
     private void configureColumns() {
         nameColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().category().name()));
+        nameColumn.setCellFactory(column -> TableCells.optionalText());
         descriptionColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().category().description()));
         descriptionColumn.setCellFactory(column -> TableCells.optionalText());
         // An Integer (not text) so that sorting by the number of products is numeric: 2 before 10.
@@ -172,8 +174,8 @@ public class CategoriesController {
 
         @Override
         public boolean confirmDelete(Category category) {
-            return Alerts.confirmDelete(owner(), "Delete category?",
-                    "\"" + category.name() + "\" will be permanently removed. This cannot be undone.");
+            return Alerts.confirmDelete(owner(), Messages.get("categories.delete.question"),
+                    Messages.get("list.deleteWarning", category.name()));
         }
 
         @Override

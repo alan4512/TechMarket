@@ -127,7 +127,7 @@ class OrderFormDialogTest {
         runFx(() -> ((TextInputControl) node(d, "#quantityField")).setText(quantity));
     }
 
-    /** Chooses the product, types the quantity and clicks "+ Add". */
+    /** Chooses the product, types the quantity and clicks "Add". */
     private static void addLine(OrderFormDialog d, String product, String quantity) throws Exception {
         chooseProduct(d, product);
         typeQuantity(d, quantity);
@@ -356,9 +356,9 @@ class OrderFormDialogTest {
         CustomerDao customerDao = new CustomerDao(empty, () -> key);
         OrderFormDialog d = onFx(() -> new OrderFormDialog(null, new OrderService(new OrderDao(empty), customerDao),
                 new CustomerService(customerDao), new ProductService(new ProductDao(empty))));
-        assertEquals("No customers yet: add one on the Customers page first",
+        assertEquals("Add customers on the Customers page first",
                 onFx(() -> ((ComboBox<?>) node(d, "#customerBox")).getPromptText()));
-        assertEquals("No products yet: add them on the Products page first",
+        assertEquals("Add products on the Products page first",
                 onFx(() -> ((ComboBox<?>) node(d, "#productBox")).getPromptText()));
         assertFalse(visible(d, "#formError"), "an empty database is not an error");
     }

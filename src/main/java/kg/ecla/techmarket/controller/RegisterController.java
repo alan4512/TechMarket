@@ -17,7 +17,6 @@ import kg.ecla.techmarket.util.Navigator;
 /** First-run screen that creates the administrator account. Closed once any account exists. */
 public class RegisterController {
 
-    @FXML private Label headingLabel;
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
     @FXML private PasswordField confirmField;
@@ -31,7 +30,6 @@ public class RegisterController {
     private void initialize() {
         errorLabel.visibleProperty().bind(errorLabel.textProperty().isNotEmpty());
         errorLabel.managedProperty().bind(errorLabel.visibleProperty());
-        headingLabel.setText("Create the administrator account");
         if (auth.hasUsers()) {
             // The app never shows this screen once an account exists (no link, and Navigator refuses);
             // this covers anything that loads the screen directly.
@@ -49,7 +47,7 @@ public class RegisterController {
         passwordField.setDisable(true);
         confirmField.setDisable(true);
         registerButton.setDisable(true);
-        registerButton.setText("Create account");
+        registerButton.setText(Messages.get("register.button"));
         backLink.setVisible(true);
         backLink.setManaged(true);
     }
@@ -61,11 +59,11 @@ public class RegisterController {
         char[] password = passwordField.getText().toCharArray();
         char[] confirm = confirmField.getText().toCharArray();
         registerButton.setDisable(true);
-        registerButton.setText("Creating account…");
+        registerButton.setText(Messages.get("register.busy"));
         Async.run(() -> {
             auth.register(username, password, confirm);
             return username.trim();
-        }, name -> Navigator.showLogin("Account created. Sign in as \"" + name + "\"."), this::onFailed);
+        }, name -> Navigator.showLogin(Messages.get("register.done", name)), this::onFailed);
     }
 
     private void onFailed(Throwable error) {
@@ -75,9 +73,9 @@ public class RegisterController {
             return;
         }
         registerButton.setDisable(false);
-        registerButton.setText("Create account");
+        registerButton.setText(Messages.get("register.button"));
         errorLabel.setText(error instanceof AuthException
-                ? error.getMessage() : "Unexpected error. Please try again.");
+                ? error.getMessage() : Messages.get("app.unexpectedError"));
     }
 
     @FXML

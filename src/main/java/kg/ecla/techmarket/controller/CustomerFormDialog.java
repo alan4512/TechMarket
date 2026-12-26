@@ -10,6 +10,7 @@ import javafx.stage.Window;
 import kg.ecla.techmarket.model.Customer;
 import kg.ecla.techmarket.service.CustomerService;
 import kg.ecla.techmarket.util.FormDialog;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /** Modal "Add customer" / "Edit customer" dialog. The result is the saved customer. */
@@ -27,7 +28,8 @@ public final class CustomerFormDialog {
             form.edit(existing);
         }
         Long id = existing == null ? null : existing.id();
-        dialog = FormDialog.create(owner, existing == null ? "Add customer" : "Edit customer", content,
+        dialog = FormDialog.create(owner,
+                Messages.get(existing == null ? "customer.add" : "customer.edit"), content,
                 () -> customers.save(id, form.input()), form::showErrors);
     }
 

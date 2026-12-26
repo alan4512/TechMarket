@@ -1,87 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.chart.BarChart?>
-<?import javafx.scene.chart.CategoryAxis?>
-<?import javafx.scene.chart.NumberAxis?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import kg.ecla.techmarket.util.CardGrid?>
+<?import kg.ecla.techmarket.util.StatCard?>
 
 <ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="kg.ecla.techmarket.controller.DashboardController"
             fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll">
-    <VBox styleClass="page" spacing="20">
+    <VBox styleClass="page" spacing="16">
         <VBox spacing="2">
-            <Label text="Dashboard" styleClass="page-title"/>
+            <Label text="%dashboard.title" styleClass="page-title"/>
             <Label fx:id="welcomeLabel" styleClass="muted"/>
         </VBox>
 
-        <HBox spacing="16">
-            <VBox styleClass="card, stat-card" HBox.hgrow="ALWAYS" spacing="6">
-                <Label text="Total Products" styleClass="stat-caption"/>
-                <Label fx:id="productsValue" text="0" styleClass="stat-value"/>
-            </VBox>
-            <VBox styleClass="card, stat-card" HBox.hgrow="ALWAYS" spacing="6">
-                <Label text="Total Customers" styleClass="stat-caption"/>
-                <Label fx:id="customersValue" text="0" styleClass="stat-value"/>
-            </VBox>
-            <VBox styleClass="card, stat-card" HBox.hgrow="ALWAYS" spacing="6">
-                <Label text="Total Orders" styleClass="stat-caption"/>
-                <Label fx:id="ordersValue" text="0" styleClass="stat-value"/>
-            </VBox>
-            <VBox styleClass="card, stat-card" HBox.hgrow="ALWAYS" spacing="6">
-                <Label text="Total Revenue" styleClass="stat-caption"/>
-                <Label fx:id="revenueValue" text="\$0.00" styleClass="stat-value, stat-value-accent"/>
-            </VBox>
-            <VBox styleClass="card, stat-card" HBox.hgrow="ALWAYS" spacing="6">
-                <Label text="Low Stock Products" styleClass="stat-caption"/>
-                <Label fx:id="lowStockValue" text="0" styleClass="stat-value, stat-value-warn"/>
-            </VBox>
-        </HBox>
+        <CardGrid minColumnWidth="165">
+            <StatCard symbol="PRODUCTS" caption="%dashboard.products"><Label fx:id="productsValue" text="0"/></StatCard>
+            <StatCard symbol="CUSTOMERS" caption="%dashboard.customers"><Label fx:id="customersValue" text="0"/></StatCard>
+            <StatCard symbol="ORDERS" caption="%dashboard.orders"><Label fx:id="ordersValue" text="0"/></StatCard>
+            <StatCard symbol="REVENUE" caption="%dashboard.revenue"><Label fx:id="revenueValue" text="\$0.00"/></StatCard>
+            <StatCard symbol="WARNING" styleClass="stat-card-warn" caption="%dashboard.lowStock"><Label fx:id="lowStockValue" text="0"/></StatCard>
+        </CardGrid>
 
-        <HBox spacing="16">
-            <VBox styleClass="card" HBox.hgrow="ALWAYS" spacing="10" prefWidth="620">
-                <Label text="Sales Overview" styleClass="card-title"/>
-                <Label text="Revenue per month (cancelled orders excluded)" styleClass="tiny-muted"/>
-                <StackPane>
+        <CardGrid minColumnWidth="380">
+            <VBox styleClass="card" spacing="6">
+                <Label text="%dashboard.sales" styleClass="card-title"/>
+                <Label text="%dashboard.salesHint" styleClass="tiny-muted" wrapText="true"/>
+                <StackPane VBox.vgrow="ALWAYS">
                     <BarChart fx:id="salesChart" legendVisible="false" animated="false"
-                              categoryGap="24" prefHeight="280" minHeight="280">
+                              prefHeight="270" minHeight="270">
                         <xAxis><CategoryAxis/></xAxis>
-                        <yAxis><NumberAxis/></yAxis>
+                        <yAxis><NumberAxis minorTickVisible="false"/></yAxis>
                     </BarChart>
-                    <Label fx:id="chartEmptyLabel" text="No sales yet. Completed orders will appear here."
-                           styleClass="muted"/>
+                    <Label fx:id="chartEmptyLabel" text="%dashboard.noSales" styleClass="muted" wrapText="true"/>
                 </StackPane>
             </VBox>
-            <VBox styleClass="card" HBox.hgrow="ALWAYS" spacing="10" prefWidth="420">
-                <Label text="Low Stock Products" styleClass="card-title"/>
-                <Label text="Quantity / alert threshold" styleClass="tiny-muted"/>
-                <TableView fx:id="lowStockTable" prefHeight="280" minHeight="280">
-                    <placeholder><Label text="All products are well stocked" styleClass="muted"/></placeholder>
-                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+            <VBox styleClass="card" spacing="6">
+                <Label text="%dashboard.lowStock" styleClass="card-title"/>
+                <Label text="%dashboard.lowStockHint" styleClass="tiny-muted" wrapText="true"/>
+                <TableView fx:id="lowStockTable" prefHeight="270" minHeight="270" VBox.vgrow="ALWAYS">
+                    <placeholder><Label text="%dashboard.noLowStock" styleClass="muted" wrapText="true"/></placeholder>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
                     <columns>
-                        <TableColumn fx:id="lowNameColumn" text="Product" prefWidth="190"/>
-                        <TableColumn fx:id="lowCategoryColumn" text="Category"/>
-                        <TableColumn fx:id="lowQtyColumn" text="Stock" prefWidth="70"/>
+                        <TableColumn fx:id="lowNameColumn" text="%column.product" prefWidth="180" minWidth="130"/>
+                        <TableColumn fx:id="lowCategoryColumn" text="%column.category" prefWidth="130" minWidth="100"/>
+                        <TableColumn fx:id="lowQtyColumn" text="%column.stock" prefWidth="90" minWidth="90" styleClass="numeric"/>
                     </columns>
                 </TableView>
             </VBox>
-        </HBox>
+        </CardGrid>
 
         <VBox styleClass="card" spacing="10">
-            <Label text="Recent Orders" styleClass="card-title"/>
-            <TableView fx:id="ordersTable" prefHeight="300" minHeight="300">
-                <placeholder><Label text="No orders yet" styleClass="muted"/></placeholder>
-                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/></columnResizePolicy>
+            <Label text="%dashboard.recentOrders" styleClass="card-title"/>
+            <TableView fx:id="ordersTable" prefHeight="306" minHeight="306">
+                <placeholder><Label text="%dashboard.noOrders" styleClass="muted"/></placeholder>
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
                 <columns>
-                    <TableColumn fx:id="orderIdColumn" text="Order"/>
-                    <TableColumn fx:id="orderCustomerColumn" text="Customer"/>
-                    <TableColumn fx:id="orderDateColumn" text="Date"/>
-                    <TableColumn fx:id="orderTotalColumn" text="Total"/>
-                    <TableColumn fx:id="orderStatusColumn" text="Status"/>
+                    <TableColumn fx:id="orderIdColumn" text="%column.order" prefWidth="100" minWidth="80"/>
+                    <TableColumn fx:id="orderCustomerColumn" text="%column.customer" prefWidth="260" minWidth="150"/>
+                    <TableColumn fx:id="orderDateColumn" text="%column.date" prefWidth="140" minWidth="110"/>
+                    <TableColumn fx:id="orderTotalColumn" text="%column.total" prefWidth="140" minWidth="120" styleClass="numeric"/>
+                    <TableColumn fx:id="orderStatusColumn" text="%column.status" prefWidth="160" minWidth="156"/>
                 </columns>
             </TableView>
         </VBox>

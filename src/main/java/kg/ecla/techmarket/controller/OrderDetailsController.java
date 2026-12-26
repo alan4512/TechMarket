@@ -15,6 +15,7 @@ import kg.ecla.techmarket.model.OrderDetails;
 import kg.ecla.techmarket.model.OrderItem;
 import kg.ecla.techmarket.util.Flash;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.TableCells;
 
 /**
@@ -23,9 +24,8 @@ import kg.ecla.techmarket.util.TableCells;
  */
 public class OrderDetailsController {
 
-    static final String CANCELLED_NOTICE = "This order was cancelled. Its products were returned to stock.";
-    static final String UNAVAILABLE_NOTICE = "This customer's phone and address cannot be shown: they were "
-            + "encrypted by another account or changed outside TechMarket.";
+    /** Key of {@link Messages}. */
+    static final String UNAVAILABLE_NOTICE = "customer.unavailable";
 
     @FXML private Label titleLabel;
     @FXML private Label statusBadge;
@@ -49,20 +49,22 @@ public class OrderDetailsController {
         Flash.hideWhenEmpty(cancelledNotice);
         Flash.hideWhenEmpty(unavailableNotice);
         productColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().productName()));
+        productColumn.setCellFactory(column -> TableCells.optionalText());
         quantityColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().quantity()));
         priceColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().unitPrice()));
         priceColumn.setCellFactory(column -> TableCells.money());
         subtotalColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().subtotal()));
         subtotalColumn.setCellFactory(column -> TableCells.money());
+        TableCells.fitHeadings(itemsTable);
     }
 
     void show(OrderDetails details) {
         Order order = details.order();
-        titleLabel.setText("Order " + order.number());
+        titleLabel.setText(Messages.get("order.details.title", order.number()));
         statusBadge.setText(order.status().label());
         statusBadge.getStyleClass().setAll("badge", OrdersController.badgeStyle(order.status()));
-        dateLabel.setText("Created on " + order.orderDate());
-        cancelledNotice.setText(order.isCancelled() ? CANCELLED_NOTICE : "");
+        dateLabel.setText(Messages.get("order.details.created", order.orderDate()));
+        cancelledNotice.setText(order.isCancelled() ? Messages.get("order.details.cancelled") : "");
 
         Customer customer = details.customer();
         boolean unavailable = customer.sensitiveDataUnavailable();
@@ -70,12 +72,12 @@ public class OrderDetailsController {
         showValue(phoneLabel, customer.phone(), unavailable);
         showValue(emailLabel, customer.email(), false);
         showValue(addressLabel, customer.address(), unavailable);
-        unavailableNotice.setText(unavailable ? UNAVAILABLE_NOTICE : "");
+        unavailableNotice.setText(unavailable ? Messages.get(UNAVAILABLE_NOTICE) : "");
 
         itemsTable.getItems().setAll(details.items());
         int units = details.items().stream().mapToInt(OrderItem::quantity).sum();
-        itemsSummary.setText((details.items().size() == 1 ? "1 product" : details.items().size() + " products")
-                + ", " + (units == 1 ? "1 unit" : units + " units"));
+        itemsSummary.setText(Messages.get("count.productsAndUnits",
+                Messages.count("count.products", details.items().size()), Messages.count("count.units", units)));
         totalLabel.setText(Format.money(order.total()));
     }
 
@@ -85,7 +87,7 @@ public class OrderDetailsController {
      */
     private static void showValue(Label label, String value, boolean unavailable) {
         boolean missing = value == null || value.isBlank();
-        label.setText(!missing ? value : unavailable ? CustomersController.UNAVAILABLE : TableCells.DASH);
+        label.setText(!missing ? value : unavailable ? Messages.get(CustomersController.UNAVAILABLE) : TableCells.DASH);
         label.getStyleClass().remove("muted");
         if (missing) {
             label.getStyleClass().add("muted");

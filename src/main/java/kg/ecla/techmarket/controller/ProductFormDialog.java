@@ -11,6 +11,7 @@ import kg.ecla.techmarket.model.Product;
 import kg.ecla.techmarket.service.CategoryService;
 import kg.ecla.techmarket.service.ProductService;
 import kg.ecla.techmarket.util.FormDialog;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /** Modal "Add product" / "Edit product" dialog. The result is the saved product. */
@@ -27,7 +28,8 @@ public final class ProductFormDialog {
         // The category dialog opens on top of this dialog, so its owner is this dialog's window.
         form.init(categories, existing,
                 () -> new CategoryFormDialog(content.getScene().getWindow(), categories, null).showAndWait());
-        dialog = FormDialog.create(owner, existing == null ? "Add product" : "Edit product", content,
+        dialog = FormDialog.create(owner,
+                Messages.get(existing == null ? "product.add" : "product.edit"), content,
                 () -> products.save(form.loaded(), form.input()), form::showErrors);
     }
 

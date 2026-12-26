@@ -14,6 +14,7 @@ import kg.ecla.techmarket.service.CustomerService;
 import kg.ecla.techmarket.service.OrderService;
 import kg.ecla.techmarket.service.ProductService;
 import kg.ecla.techmarket.util.FormDialog;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /**
@@ -32,7 +33,7 @@ public final class OrderFormDialog {
         Parent content = Navigator.load(loader);
         form = loader.getController();
         form.init(orders, customers, products);
-        dialog = FormDialog.create(owner, "New order", content, CREATE,
+        dialog = FormDialog.create(owner, Messages.get("order.new"), content, CREATE,
                 () -> orders.create(form.customerId(), form.items()), form::showErrors);
     }
 

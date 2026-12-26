@@ -29,6 +29,7 @@ import kg.ecla.techmarket.model.CustomerInput;
 import kg.ecla.techmarket.security.PasswordUtil;
 import kg.ecla.techmarket.service.CustomerService;
 import kg.ecla.techmarket.util.FormDialog;
+import kg.ecla.techmarket.util.Messages;
 
 /** The "Add customer" and "Edit customer" dialog, on a temporary database. */
 class CustomerFormDialogTest {
@@ -157,7 +158,7 @@ class CustomerFormDialogTest {
 
         CustomerFormDialog d = onFx(() -> new CustomerFormDialog(null, customers, unreadable));
         assertTrue(visible(d, "#unavailableNotice"));
-        assertEquals(CustomerFormController.UNAVAILABLE_NOTICE, text(d, "#unavailableNotice"));
+        assertEquals(Messages.get(CustomerFormController.UNAVAILABLE_NOTICE), text(d, "#unavailableNotice"));
         assertEquals("Bakyt Asanov", text(d, "#nameField"));
         assertEquals("bakyt@example.com", text(d, "#emailField"), "the email is not encrypted, so it is still known");
         assertEquals("", text(d, "#phoneField"), "neither the old value nor its ciphertext is shown");

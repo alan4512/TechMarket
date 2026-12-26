@@ -1,56 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ToggleButton?>
-<?import javafx.scene.control.ToggleGroup?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import kg.ecla.techmarket.util.Icon?>
 
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="kg.ecla.techmarket.controller.MainController" styleClass="app-root">
+            fx:controller="kg.ecla.techmarket.controller.MainController" fx:id="shell" styleClass="app-root">
     <fx:define><ToggleGroup fx:id="navGroup"/></fx:define>
 
-    <top>
-        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="10">
-            <Label text="T" styleClass="logo-mark"/>
-            <VBox spacing="0">
-                <Label text="TechMarket" styleClass="logo-text"/>
-                <Label text="Electronics store management" styleClass="tiny-muted"/>
-            </VBox>
-            <Region HBox.hgrow="ALWAYS"/>
-            <HBox styleClass="user-chip" alignment="CENTER_LEFT" spacing="10">
-                <Label fx:id="avatarLabel" styleClass="avatar"/>
-                <VBox spacing="0">
-                    <Label fx:id="userNameLabel" styleClass="user-name"/>
-                    <Label text="Administrator" styleClass="tiny-muted"/>
+    <left>
+        <VBox fx:id="sidebar" styleClass="sidebar" spacing="4">
+            <HBox styleClass="brand" alignment="CENTER_LEFT" spacing="12">
+                <Label text="T" styleClass="logo-mark"/>
+                <VBox fx:id="brandText" alignment="CENTER_LEFT">
+                    <Label text="TechMarket" styleClass="logo-text"/>
+                    <Label text="%app.tagline" styleClass="tiny-muted" wrapText="true" minHeight="-Infinity"/>
                 </VBox>
             </HBox>
-        </HBox>
-    </top>
 
-    <left>
-        <VBox fx:id="sidebar" styleClass="sidebar" spacing="4" prefWidth="230">
-            <Label text="MENU" styleClass="sidebar-caption"/>
-            <ToggleButton fx:id="navDashboard" id="navDashboard" text="Dashboard" toggleGroup="$navGroup"
-                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate"/>
-            <ToggleButton id="navProducts" text="Products" toggleGroup="$navGroup"
-                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate"/>
-            <ToggleButton id="navCategories" text="Categories" toggleGroup="$navGroup"
-                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate"/>
-            <ToggleButton id="navCustomers" text="Customers" toggleGroup="$navGroup"
-                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate"/>
-            <ToggleButton id="navOrders" text="Orders" toggleGroup="$navGroup"
-                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate"/>
-            <ToggleButton id="navReports" text="Reports" toggleGroup="$navGroup"
-                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate"/>
-            <ToggleButton id="navSettings" text="Settings" toggleGroup="$navGroup"
-                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate"/>
+            <Label fx:id="menuCaption" text="%nav.menu" styleClass="sidebar-caption"/>
+            <ToggleButton fx:id="navDashboard" id="navDashboard" text="%nav.dashboard" toggleGroup="$navGroup"
+                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate">
+                <graphic><Icon symbol="DASHBOARD"/></graphic>
+            </ToggleButton>
+            <ToggleButton id="navProducts" text="%nav.products" toggleGroup="$navGroup"
+                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate">
+                <graphic><Icon symbol="PRODUCTS"/></graphic>
+            </ToggleButton>
+            <ToggleButton id="navCategories" text="%nav.categories" toggleGroup="$navGroup"
+                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate">
+                <graphic><Icon symbol="CATEGORIES"/></graphic>
+            </ToggleButton>
+            <ToggleButton id="navCustomers" text="%nav.customers" toggleGroup="$navGroup"
+                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate">
+                <graphic><Icon symbol="CUSTOMERS"/></graphic>
+            </ToggleButton>
+            <ToggleButton id="navOrders" text="%nav.orders" toggleGroup="$navGroup"
+                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate">
+                <graphic><Icon symbol="ORDERS"/></graphic>
+            </ToggleButton>
+            <ToggleButton id="navReports" text="%nav.reports" toggleGroup="$navGroup"
+                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate">
+                <graphic><Icon symbol="REPORTS"/></graphic>
+            </ToggleButton>
+            <ToggleButton id="navSettings" text="%nav.settings" toggleGroup="$navGroup"
+                          styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate">
+                <graphic><Icon symbol="SETTINGS"/></graphic>
+            </ToggleButton>
+
             <Region VBox.vgrow="ALWAYS"/>
-            <Button text="Logout" styleClass="logout-button" maxWidth="Infinity" onAction="#onLogout"/>
+
+            <HBox styleClass="user-card" alignment="CENTER_LEFT" spacing="10">
+                <Label fx:id="avatarLabel" styleClass="avatar"/>
+                <VBox fx:id="userText">
+                    <Label fx:id="userNameLabel" styleClass="user-name"/>
+                    <Label text="%app.role" styleClass="tiny-muted"/>
+                </VBox>
+            </HBox>
+            <Button fx:id="logoutButton" text="%nav.logout" styleClass="logout-button" maxWidth="Infinity" onAction="#onLogout">
+                <graphic><Icon symbol="LOGOUT"/></graphic>
+            </Button>
         </VBox>
     </left>
 

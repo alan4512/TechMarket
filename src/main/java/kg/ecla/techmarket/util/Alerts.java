@@ -1,9 +1,13 @@
 package kg.ecla.techmarket.util;
 
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Window;
 
 /** Styled confirmation and error alerts. */
@@ -43,7 +47,7 @@ public final class Alerts {
         ButtonType keep = new ButtonType(keepText, ButtonData.CANCEL_CLOSE);
         Alert alert = styled(new Alert(Alert.AlertType.CONFIRMATION, message, action, keep), owner);
         alert.setTitle(title);
-        alert.setHeaderText(title);
+        setHeader(alert, title, Icon.Symbol.WARNING);
         Button actionButton = (Button) alert.getDialogPane().lookupButton(action);
         actionButton.setDefaultButton(false);
         actionButton.getStyleClass().add("danger-button");
@@ -57,8 +61,22 @@ public final class Alerts {
         Alert alert = styled(new Alert(Alert.AlertType.ERROR, message,
                 new ButtonType(Messages.get("button.ok"), ButtonData.OK_DONE)), owner);
         alert.setTitle("TechMarket");
-        alert.setHeaderText(Messages.get("error.actionFailed"));
+        setHeader(alert, Messages.get("error.actionFailed"), Icon.Symbol.ERROR);
         alert.showAndWait();
+    }
+
+    /** The heading with an icon before it; JavaFX itself would put the icon at the other end. */
+    private static void setHeader(Alert alert, String text, Icon.Symbol symbol) {
+        alert.setHeaderText(text);
+        StackPane tile = new StackPane(new Icon(symbol));
+        tile.getStyleClass().addAll("icon-tile", "icon-tile-danger");
+        Label heading = new Label(text);
+        heading.getStyleClass().add("alert-title");
+        heading.setWrapText(true);
+        HBox header = new HBox(14, tile, heading);
+        header.getStyleClass().add("alert-header");
+        header.setAlignment(Pos.CENTER_LEFT);
+        alert.getDialogPane().setHeader(header);
     }
 
     private static Alert styled(Alert alert, Window owner) {

@@ -2,6 +2,7 @@ package kg.ecla.techmarket.controller;
 
 import java.util.List;
 
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -16,11 +17,15 @@ import javafx.util.StringConverter;
 import kg.ecla.techmarket.model.DashboardData;
 import kg.ecla.techmarket.model.LowStockItem;
 import kg.ecla.techmarket.model.MonthlySales;
+import kg.ecla.techmarket.model.OrderStatus;
 import kg.ecla.techmarket.model.RecentOrder;
 import kg.ecla.techmarket.security.Session;
 import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.util.Async;
+import kg.ecla.techmarket.util.Charts;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Messages;
+import kg.ecla.techmarket.util.TableCells;
 
 /** Dashboard: statistic cards, sales chart, low-stock list and recent orders (all from the database). */
 public class DashboardController {
@@ -42,24 +47,30 @@ public class DashboardController {
     @FXML private TableColumn<RecentOrder, String> orderCustomerColumn;
     @FXML private TableColumn<RecentOrder, String> orderDateColumn;
     @FXML private TableColumn<RecentOrder, String> orderTotalColumn;
-    @FXML private TableColumn<RecentOrder, String> orderStatusColumn;
+    @FXML private TableColumn<RecentOrder, OrderStatus> orderStatusColumn;
 
     @FXML
     private void initialize() {
-        welcomeLabel.setText("Welcome back, " + Session.user().username());
+        welcomeLabel.setText(Messages.get("dashboard.welcome", Session.user().username()));
         lowNameColumn.setCellValueFactory(c -> text(c.getValue().productName()));
+        lowNameColumn.setCellFactory(column -> TableCells.optionalText());
         lowCategoryColumn.setCellValueFactory(c -> text(c.getValue().categoryName()));
+        lowCategoryColumn.setCellFactory(column -> TableCells.optionalText());
         lowQtyColumn.setCellValueFactory(c -> text(c.getValue().quantity() + " / " + c.getValue().threshold()));
         orderIdColumn.setCellValueFactory(c -> text("#" + c.getValue().orderId()));
         orderCustomerColumn.setCellValueFactory(c -> text(c.getValue().customerName()));
+        orderCustomerColumn.setCellFactory(column -> TableCells.optionalText());
         orderDateColumn.setCellValueFactory(c -> text(c.getValue().orderDate()));
         orderTotalColumn.setCellValueFactory(c -> text(Format.money(c.getValue().total())));
-        orderStatusColumn.setCellValueFactory(c -> text(c.getValue().status()));
+        orderStatusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(OrderStatus.valueOf(c.getValue().status())));
+        orderStatusColumn.setCellFactory(column -> TableCells.badge(OrderStatus::label, OrdersController::badgeStyle));
+        Charts.limitBarWidth(salesChart);
         ((NumberAxis) salesChart.getYAxis()).setTickLabelFormatter(new StringConverter<>() {
             @Override public String toString(Number value) { return Format.moneyWhole(value.doubleValue()); }
             @Override public Number fromString(String text) { throw new UnsupportedOperationException(); }
         });
-        Async.run(AppContext.dashboard()::load, this::display, e -> welcomeLabel.setText("Could not load data"));
+        TableCells.fitHeadings(lowStockTable, ordersTable);
+        Async.run(AppContext.dashboard()::load, this::display, e -> welcomeLabel.setText(Messages.get("dashboard.notLoaded")));
     }
 
     private void display(DashboardData data) {
@@ -82,6 +93,7 @@ public class DashboardController {
         boolean empty = data.monthlySales().isEmpty();
         chartEmptyLabel.setVisible(empty);
         salesChart.setVisible(!empty);
+        Charts.installTooltips(salesChart, value -> Format.money(value.doubleValue()));
     }
 
     private static SimpleStringProperty text(String value) {

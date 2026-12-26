@@ -2,7 +2,6 @@ package kg.ecla.techmarket.controller;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,7 +15,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -33,8 +31,9 @@ import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Converters;
 import kg.ecla.techmarket.util.Flash;
-import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.RowActions;
+import kg.ecla.techmarket.util.TableCells;
 
 /**
  * Products page: table with search and category filter, add / edit / delete.
@@ -44,7 +43,7 @@ import kg.ecla.techmarket.util.RowActions;
 public class ProductsController {
 
     /** Filter entry meaning "no category filter"; real categories have ids from 1. */
-    private static final Category ALL_CATEGORIES = new Category(0, "All categories", null);
+    private final Category allCategories = new Category(0, Messages.get("products.allCategories"), null);
 
     /** Everything on this page that opens a modal window. Tests replace it, because showAndWait() blocks. */
     interface Dialogs {
@@ -67,7 +66,7 @@ public class ProductsController {
     @FXML private TableColumn<Product, BigDecimal> priceColumn;
     @FXML private TableColumn<Product, Integer> quantityColumn;
     @FXML private TableColumn<Product, Integer> minStockColumn;
-    @FXML private TableColumn<Product, Product> statusColumn;
+    @FXML private TableColumn<Product, StockStatus> statusColumn;
     @FXML private TableColumn<Product, Product> actionsColumn;
 
     private final ProductService productService = AppContext.products();
@@ -82,6 +81,7 @@ public class ProductsController {
         SortedList<Product> sorted = new SortedList<>(products);
         sorted.comparatorProperty().bind(productTable.comparatorProperty());
         productTable.setItems(sorted);
+        TableCells.fitHeadings(productTable);
         RowActions.install(productTable, actionsColumn, this::edit, this::delete);
         Flash.hideWhenEmpty(statusLabel);
         categoryFilter.setConverter(Converters.displayText(Category::name));
@@ -97,7 +97,7 @@ public class ProductsController {
 
     @FXML
     private void onAdd() {
-        dialogs.editProduct(null).ifPresent(saved -> afterSave(saved, "added"));
+        dialogs.editProduct(null).ifPresent(saved -> afterSave(saved, "products.added"));
     }
 
     @FXML
@@ -105,7 +105,7 @@ public class ProductsController {
         suppressReload = true;
         try {
             searchField.clear();
-            categoryFilter.setValue(ALL_CATEGORIES);
+            categoryFilter.setValue(allCategories);
         } finally {
             suppressReload = false;
         }
@@ -125,10 +125,10 @@ public class ProductsController {
             dialogs.showError(e.getMessage());
             return;
         } catch (DataAccessException e) {
-            dialogs.showError("Could not load the product: " + e.getMessage());
+            dialogs.showError(Messages.get("products.open.failed", e.getMessage()));
             return;
         }
-        dialogs.editProduct(current).ifPresent(saved -> afterSave(saved, "updated"));
+        dialogs.editProduct(current).ifPresent(saved -> afterSave(saved, "products.updated"));
     }
 
     void delete(Product product) {
@@ -138,15 +138,15 @@ public class ProductsController {
         try {
             productService.delete(product.id());
             reload();
-            Flash.show(statusLabel, "Product \"" + product.name() + "\" deleted");
+            Flash.show(statusLabel, Messages.get("products.deleted", product.name()));
         } catch (ValidationException e) {
             dialogs.showError(e.getMessage());
         } catch (DataAccessException e) {
-            dialogs.showError("Could not delete the product: " + e.getMessage());
+            dialogs.showError(Messages.get("products.delete.failed", e.getMessage()));
         }
     }
 
-    private void afterSave(Product saved, String action) {
+    private void afterSave(Product saved, String messageKey) {
         suppressReload = true;
         try {
             refreshCategoryFilter(); // the form may have created a new category
@@ -155,7 +155,7 @@ public class ProductsController {
         }
         reload();
         selectProduct(saved.id());
-        Flash.show(statusLabel, "Product \"" + saved.name() + "\" " + action);
+        Flash.show(statusLabel, Messages.get(messageKey, saved.name()));
     }
 
     private void reloadUnlessSuppressed() {
@@ -168,13 +168,12 @@ public class ProductsController {
         boolean filtered = isFiltered();
         try {
             products.setAll(productService.search(searchField.getText(), selectedCategoryId()));
-            placeholderLabel.setText(filtered ? "No products match your search."
-                    : "No products yet. Click \"Add product\" to create the first one.");
+            placeholderLabel.setText(Messages.get(filtered ? "products.noMatch" : "products.empty"));
         } catch (DataAccessException e) {
             products.clear();
-            placeholderLabel.setText("Could not load products: " + e.getMessage());
+            placeholderLabel.setText(Messages.get("products.notLoaded", e.getMessage()));
         }
-        countLabel.setText(products.size() == 1 ? "1 product" : products.size() + " products");
+        countLabel.setText(Messages.count("count.products", products.size()));
         clearFiltersLink.setVisible(filtered);
         clearFiltersLink.setManaged(filtered);
     }
@@ -183,17 +182,17 @@ public class ProductsController {
     private void refreshCategoryFilter() {
         Long selectedId = selectedCategoryId();
         List<Category> items = new ArrayList<>();
-        items.add(ALL_CATEGORIES);
+        items.add(allCategories);
         try {
             items.addAll(categoryService.findAll());
         } catch (DataAccessException e) {
-            placeholderLabel.setText("Could not load categories: " + e.getMessage());
+            placeholderLabel.setText(Messages.get("products.categoriesNotLoaded", e.getMessage()));
         }
         categoryFilter.getItems().setAll(items);
         categoryFilter.setValue(items.stream()
                 .filter(c -> selectedId != null && c.id() == selectedId)
                 .findFirst()
-                .orElse(ALL_CATEGORIES));
+                .orElse(allCategories));
     }
 
     private Long selectedCategoryId() {
@@ -214,21 +213,16 @@ public class ProductsController {
 
     private void configureColumns() {
         nameColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().name()));
+        nameColumn.setCellFactory(column -> TableCells.optionalText());
         categoryColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().categoryName()));
+        categoryColumn.setCellFactory(column -> TableCells.optionalText());
         // Typed values (not formatted strings) so that sorting by price or quantity is numeric.
         priceColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().price()));
-        priceColumn.setCellFactory(column -> new TableCell<>() {
-            @Override
-            protected void updateItem(BigDecimal price, boolean empty) {
-                super.updateItem(price, empty);
-                setText(empty || price == null ? null : Format.money(price));
-            }
-        });
+        priceColumn.setCellFactory(column -> TableCells.money());
         quantityColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().quantity()));
         minStockColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().lowStockThreshold()));
-        statusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
-        statusColumn.setCellFactory(column -> new StatusCell());
-        statusColumn.setComparator(Comparator.comparing(Product::stockStatus));
+        statusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().stockStatus()));
+        statusColumn.setCellFactory(column -> TableCells.badge(StockStatus::label, ProductsController::badgeStyle));
     }
 
     /** The badge colour of a stock status: green, amber or red. Also used by the Reports page. */
@@ -245,24 +239,6 @@ public class ProductsController {
         return scene == null ? null : scene.getWindow();
     }
 
-    /** Coloured badge: green "In stock", amber "Low stock", red "Out of stock". */
-    private static final class StatusCell extends TableCell<Product, Product> {
-        private final Label badge = new Label();
-
-        @Override
-        protected void updateItem(Product product, boolean empty) {
-            super.updateItem(product, empty);
-            if (empty || product == null) {
-                setGraphic(null);
-                return;
-            }
-            StockStatus status = product.stockStatus();
-            badge.setText(status.label());
-            badge.getStyleClass().setAll("badge", badgeStyle(status));
-            setGraphic(badge);
-        }
-    }
-
     /** The real dialogs: product form, delete confirmation and error alert. */
     private final class WindowDialogs implements Dialogs {
         @Override
@@ -272,8 +248,8 @@ public class ProductsController {
 
         @Override
         public boolean confirmDelete(Product product) {
-            return Alerts.confirmDelete(owner(), "Delete product?",
-                    "\"" + product.name() + "\" will be permanently removed. This cannot be undone.");
+            return Alerts.confirmDelete(owner(), Messages.get("products.delete.question"),
+                    Messages.get("list.deleteWarning", product.name()));
         }
 
         @Override

@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import kg.ecla.techmarket.util.Icon?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.techmarket.controller.CategoryFormController"
-      styleClass="form" spacing="6" prefWidth="440">
+      styleClass="form" spacing="6" prefWidth="460">
 
-    <Label fx:id="titleLabel" text="New category" styleClass="form-title"/>
-    <Label fx:id="formError" styleClass="error-label" wrapText="true"/>
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <StackPane styleClass="icon-tile"><Icon symbol="CATEGORIES"/></StackPane>
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label fx:id="titleLabel" text="%category.new" styleClass="form-title"/>
+            <Label text="%form.required" styleClass="field-hint" wrapText="true" minHeight="-Infinity"/>
+        </VBox>
+    </HBox>
+    <Label fx:id="formError" styleClass="error-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
 
-    <Label text="Name *" styleClass="field-label"><VBox.margin><Insets top="10"/></VBox.margin></Label>
-    <TextField fx:id="nameField" promptText="e.g. Laptops"/>
-    <Label fx:id="nameError" styleClass="form-error" wrapText="true"/>
+    <Label text="%category.name" styleClass="field-label"><VBox.margin><Insets top="10"/></VBox.margin></Label>
+    <TextField fx:id="nameField" promptText="%category.name.prompt"/>
+    <Label fx:id="nameError" styleClass="form-error" wrapText="true" minHeight="-Infinity"/>
 
-    <Label text="Description" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
-    <TextArea fx:id="descriptionField" promptText="Optional, up to 200 characters" prefRowCount="3" wrapText="true"/>
-    <Label fx:id="descriptionError" styleClass="form-error" wrapText="true"/>
+    <Label text="%category.description" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <TextArea fx:id="descriptionField" promptText="%form.optionalText" prefRowCount="3" wrapText="true"/>
+    <Label fx:id="descriptionError" styleClass="form-error" wrapText="true" minHeight="-Infinity"/>
 </VBox>

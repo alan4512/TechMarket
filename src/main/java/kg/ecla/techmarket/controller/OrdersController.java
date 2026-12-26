@@ -35,6 +35,8 @@ import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Converters;
 import kg.ecla.techmarket.util.Flash;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Icon;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.RowActions;
 import kg.ecla.techmarket.util.TableCells;
 
@@ -61,8 +63,6 @@ public class OrdersController {
     record StatusChoice(String label, OrderStatus status) {
     }
 
-    static final StatusChoice ALL_STATUSES = new StatusChoice("All statuses", null);
-
     @FXML private Label statusLabel;
     @FXML private TextField searchField;
     @FXML private ComboBox<StatusChoice> statusFilter;
@@ -80,6 +80,7 @@ public class OrdersController {
 
     private final OrderService orderService = AppContext.orders();
     private final ObservableList<Order> orders = FXCollections.observableArrayList();
+    private final StatusChoice allStatuses = new StatusChoice(Messages.get("orders.allStatuses"), null);
     private Dialogs dialogs = new WindowDialogs();
     private boolean suppressReload;
 
@@ -89,17 +90,18 @@ public class OrdersController {
         SortedList<Order> sorted = new SortedList<>(orders);
         sorted.comparatorProperty().bind(orderTable.comparatorProperty());
         orderTable.setItems(sorted);
+        TableCells.fitHeadings(orderTable);
         // Double-click or Enter opens the details. The Delete key does nothing here: orders are cancelled, not deleted.
         RowActions.installKeys(orderTable, this::view, null);
         Flash.hideWhenEmpty(statusLabel);
         List<StatusChoice> choices = new ArrayList<>();
-        choices.add(ALL_STATUSES);
+        choices.add(allStatuses);
         for (OrderStatus status : OrderStatus.values()) {
             choices.add(new StatusChoice(status.label(), status));
         }
         statusFilter.setConverter(Converters.displayText(StatusChoice::label));
         statusFilter.getItems().setAll(choices);
-        statusFilter.setValue(ALL_STATUSES);
+        statusFilter.setValue(allStatuses);
         statusFilter.valueProperty().addListener((obs, old, now) -> reloadUnlessSuppressed());
         searchField.textProperty().addListener((obs, old, now) -> reloadUnlessSuppressed());
         reload();
@@ -114,7 +116,7 @@ public class OrdersController {
         dialogs.createOrder().ifPresent(created -> {
             reload();
             select(created.id());
-            Flash.show(statusLabel, "Order " + created.number() + " created: " + Format.money(created.total()));
+            Flash.show(statusLabel, Messages.get("orders.created", created.number(), Format.money(created.total())));
         });
     }
 
@@ -123,7 +125,7 @@ public class OrdersController {
         suppressReload = true;
         try {
             searchField.clear();
-            statusFilter.setValue(ALL_STATUSES);
+            statusFilter.setValue(allStatuses);
         } finally {
             suppressReload = false;
         }
@@ -138,7 +140,7 @@ public class OrdersController {
             reload(); // the order is gone: take it off the table too
             dialogs.showError(e.getMessage());
         } catch (DataAccessException e) {
-            dialogs.showError("Could not load the order: " + e.getMessage());
+            dialogs.showError(Messages.get("orders.view.failed", e.getMessage()));
         }
     }
 
@@ -151,23 +153,21 @@ public class OrdersController {
             Order cancelled = orderService.cancel(order.id());
             reload();
             select(cancelled.id());
-            Flash.show(statusLabel, "Order " + cancelled.number() + " cancelled; its products are back in stock");
+            Flash.show(statusLabel, Messages.get("orders.cancelled", cancelled.number()));
         } catch (ValidationException e) {
             // Refresh first, so the table behind the message is current (for example cancelled in another window).
             reload();
             select(order.id());
             dialogs.showError(e.getMessage());
         } catch (DataAccessException e) {
-            dialogs.showError("Could not cancel the order: " + e.getMessage());
+            dialogs.showError(Messages.get("orders.cancel.failed", e.getMessage()));
         }
     }
 
     /** The question asked before an order is cancelled. */
     static String cancelQuestion(Order order) {
-        String units = order.itemCount() == 1 ? "1 unit" : order.itemCount() + " units";
-        return "Order " + order.number() + " for \"" + order.customerName() + "\" (" + Format.money(order.total())
-                + ") will be marked as cancelled, and its " + units + " will be returned to stock. "
-                + "This cannot be undone.";
+        return Messages.get("orders.cancel.text", order.number(), order.customerName(), Format.money(order.total()),
+                Messages.count("count.units", order.itemCount()));
     }
 
     /** The badge colour of a status: green, amber or red. Also used by the details window. */
@@ -189,13 +189,12 @@ public class OrdersController {
         boolean filtered = isFiltered();
         try {
             orders.setAll(orderService.search(searchField.getText(), selectedStatus()));
-            placeholderLabel.setText(filtered ? "No orders match your search."
-                    : "No orders yet. Click \"New order\" to create the first one.");
+            placeholderLabel.setText(Messages.get(filtered ? "orders.noMatch" : "orders.empty"));
         } catch (DataAccessException e) {
             orders.clear();
-            placeholderLabel.setText("Could not load orders: " + e.getMessage());
+            placeholderLabel.setText(Messages.get("orders.notLoaded", e.getMessage()));
         }
-        countLabel.setText(orders.size() == 1 ? "1 order" : orders.size() + " orders");
+        countLabel.setText(Messages.count("count.orders", orders.size()));
         clearFiltersLink.setVisible(filtered);
         clearFiltersLink.setManaged(filtered);
     }
@@ -221,12 +220,13 @@ public class OrdersController {
         numberColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().id()));
         numberColumn.setCellFactory(column -> TableCells.formatted(id -> "#" + id));
         customerColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().customerName()));
+        customerColumn.setCellFactory(column -> TableCells.optionalText());
         dateColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().orderDate()));
         itemsColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().itemCount()));
         totalColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().total()));
         totalColumn.setCellFactory(column -> TableCells.money());
         statusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().status()));
-        statusColumn.setCellFactory(column -> new StatusCell());
+        statusColumn.setCellFactory(column -> TableCells.badge(OrderStatus::label, OrdersController::badgeStyle));
         actionsColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         actionsColumn.setCellFactory(column -> new ActionsCell());
     }
@@ -236,35 +236,17 @@ public class OrdersController {
         return scene == null ? null : scene.getWindow();
     }
 
-    /** Coloured badge: green "Completed", red "Cancelled", amber "Pending". */
-    private static final class StatusCell extends TableCell<Order, OrderStatus> {
-        private final Label badge = new Label();
-
-        @Override
-        protected void updateItem(OrderStatus status, boolean empty) {
-            super.updateItem(status, empty);
-            if (empty || status == null) {
-                setGraphic(null);
-                return;
-            }
-            badge.setText(status.label());
-            badge.getStyleClass().setAll("badge", badgeStyle(status));
-            setGraphic(badge);
-        }
-    }
-
     /** "View" in every row and "Cancel order" in the rows of orders that are not cancelled yet. */
     private final class ActionsCell extends TableCell<Order, Order> {
-        private final Button cancelButton = new Button("Cancel order");
+        private final Button cancelButton = RowActions.button(Icon.Symbol.CANCEL, Messages.get("orders.cancel"),
+                "table-action-danger", "cancel-action");
         private final HBox buttons;
 
         ActionsCell() {
-            Button viewButton = new Button("View");
-            viewButton.getStyleClass().addAll("table-action", "view-action");
+            Button viewButton = RowActions.button(Icon.Symbol.VIEW, Messages.get("orders.view"), "view-action");
             viewButton.setOnAction(e -> view(getItem()));
-            cancelButton.getStyleClass().addAll("table-action", "table-action-danger", "cancel-action");
             cancelButton.setOnAction(e -> cancel(getItem()));
-            buttons = new HBox(8, viewButton, cancelButton);
+            buttons = new HBox(6, viewButton, cancelButton);
             buttons.setAlignment(Pos.CENTER_LEFT);
         }
 
@@ -297,8 +279,8 @@ public class OrdersController {
 
         @Override
         public boolean confirmCancel(Order order) {
-            return Alerts.confirmAction(owner(), "Cancel order " + order.number() + "?", cancelQuestion(order),
-                    "Cancel order", "Keep order");
+            return Alerts.confirmAction(owner(), Messages.get("orders.cancel.question", order.number()),
+                    cancelQuestion(order), Messages.get("orders.cancel"), Messages.get("orders.cancel.keep"));
         }
 
         @Override

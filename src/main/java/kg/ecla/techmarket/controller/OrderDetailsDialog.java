@@ -10,6 +10,7 @@ import javafx.stage.Window;
 
 import kg.ecla.techmarket.model.OrderDetails;
 import kg.ecla.techmarket.util.FormDialog;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /** Modal, read-only window with the details of one order and a "Close" button. */
@@ -24,7 +25,7 @@ public final class OrderDetailsDialog {
         Parent content = Navigator.load(loader);
         OrderDetailsController view = loader.getController();
         view.show(details);
-        dialog.setTitle("Order " + details.order().number());
+        dialog.setTitle(Messages.get("order.details.title", details.order().number()));
         if (owner != null) {
             dialog.initOwner(owner);
         }

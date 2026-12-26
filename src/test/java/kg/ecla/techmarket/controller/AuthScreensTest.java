@@ -223,7 +223,7 @@ class AuthScreensTest {
         assertTrue(firstRefused != secondRefused, "exactly one of the two windows is refused");
         assertRegistrationClosed(firstRefused ? first : second);
         String created = firstRefused ? "boss" : "admin";
-        assertEquals("Account created. Sign in as \"" + created + "\".", text(root(), "#noticeLabel"));
+        assertEquals(Messages.get("register.done", created), text(root(), "#noticeLabel"));
     }
 
     /** The refusal is recognised by its type, not by its English text. */

@@ -52,22 +52,32 @@
    override it. */
 .label { -fx-text-fill: -tm-text; }
 
+/* ---------- icons: lines in the colour of the text or control they belong to ---------- */
+.icon-line { -fx-fill: transparent; -fx-stroke: -tm-muted; -fx-stroke-width: 1.6; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+.icon-tile {
+    -fx-background-color: -tm-accent-soft; -fx-background-radius: 10;
+    -fx-min-width: 40; -fx-max-width: 40; -fx-min-height: 40; -fx-max-height: 40;
+}
+.icon-tile .icon-line { -fx-stroke: -tm-accent; }
+.icon-tile-danger { -fx-background-color: -tm-danger-soft; }
+.icon-tile-danger .icon-line { -fx-stroke: -tm-danger; }
+
 /* ---------- layout ---------- */
 .app-root, .auth-root, .content-host { -fx-background-color: -tm-bg; }
-.top-bar {
-    -fx-background-color: -tm-sidebar;
-    -fx-padding: 12 24 12 24;
-    -fx-border-color: transparent transparent -tm-border transparent;
-}
 .sidebar {
     -fx-background-color: -tm-sidebar;
-    -fx-padding: 20 14 20 14;
+    -fx-min-width: 232; -fx-max-width: 232; -fx-padding: 18 14 18 14;
     -fx-border-color: transparent -tm-border transparent transparent;
 }
+/* In a narrow window: only the icons. */
+.sidebar:compact { -fx-min-width: 72; -fx-max-width: 72; -fx-padding: 18 12 18 12; }
+.brand { -fx-padding: 0 4 18 4; }
 .sidebar-caption { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -tm-muted; -fx-padding: 0 0 6 10; }
 .page-scroll, .page-scroll > .viewport { -fx-background-color: -tm-bg; -fx-background: -tm-bg; }
-.page { -fx-padding: 28; }
+.page { -fx-padding: 24; }
 .page-title { -fx-font-size: 26px; -fx-font-weight: bold; }
+.section-heading { -fx-padding: 8 0 0 0; }
+.section-title { -fx-font-size: 20px; -fx-font-weight: bold; }
 
 /* ---------- typography ---------- */
 .muted { -fx-text-fill: -tm-muted; }
@@ -89,23 +99,32 @@
     -fx-padding: 20;
     -fx-effect: dropshadow(gaussian, -tm-shadow, 12, 0, 0, 2);
 }
-.stat-card { -fx-padding: 18 20 18 20; }
-.stat-card:hover { -fx-effect: dropshadow(gaussian, -tm-glow, 16, 0, 0, 4); }
+.table-card { -fx-padding: 16; }
+.stat-card { -fx-padding: 16; -fx-spacing: 4; }
+.stat-card:hover { -fx-border-color: -tm-thumb; }
 .stat-caption { -fx-text-fill: -tm-muted; -fx-font-size: 13px; }
-.stat-value { -fx-font-size: 28px; -fx-font-weight: bold; }
-.stat-value-accent { -fx-text-fill: -tm-accent; }
-.stat-value-warn { -fx-text-fill: -tm-warn; }
-
-/* ---------- auth screens ---------- */
-.auth-card {
-    -fx-background-color: -tm-surface;
-    -fx-background-radius: 16;
-    -fx-border-color: -tm-border;
-    -fx-border-radius: 16;
-    -fx-padding: 36;
-    -fx-effect: dropshadow(gaussian, -tm-shadow, 28, 0, 0, 8);
+.stat-value { -fx-font-size: 26px; -fx-font-weight: bold; }
+.stat-card .icon-tile { -fx-min-width: 34; -fx-max-width: 34; -fx-min-height: 34; -fx-max-height: 34; }
+/* Figures that ask for attention: low stock, cancelled orders. */
+.stat-card-warn .icon-tile { -fx-background-color: -tm-warn-soft; }
+.stat-card-warn .icon-tile .icon-line { -fx-stroke: -tm-warn; }
+/* A quieter card inside a dialog. */
+.panel {
+    -fx-background-color: -tm-table-header; -fx-background-radius: 10;
+    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-padding: 16;
 }
-.auth-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-padding: 16 0 0 0; }
+.separator .line { -fx-border-color: -tm-border transparent transparent transparent; }
+
+/* ---------- sign-in and registration: what the app is on the left, the form on the right ---------- */
+.auth-brand {
+    -fx-background-color: -tm-sidebar; -fx-padding: 40;
+    -fx-border-color: transparent -tm-border transparent transparent;
+}
+.auth-slogan { -fx-font-size: 28px; -fx-font-weight: bold; -fx-padding: 0 0 8 0; }
+.auth-side { -fx-padding: 24 40 24 40; }
+.auth-title { -fx-font-size: 26px; -fx-font-weight: bold; }
+
+/* ---------- messages ---------- */
 .error-label {
     -fx-text-fill: -tm-danger; -fx-background-color: -tm-danger-soft; -fx-background-radius: 8;
     -fx-padding: 8 12 8 12; -fx-font-size: 13px; -fx-max-width: infinity;
@@ -118,6 +137,14 @@
     -fx-text-fill: -tm-warn; -fx-background-color: -tm-warn-soft; -fx-background-radius: 8;
     -fx-padding: 8 12 8 12; -fx-font-size: 13px; -fx-max-width: infinity;
 }
+/* "Product added": over the lower edge of a page for a few seconds, so that nothing on the page moves. */
+.toast {
+    -fx-text-fill: -tm-success; -fx-background-color: -tm-success-soft; -fx-background-radius: 8;
+    -fx-font-size: 13px; -fx-padding: 12 18 12 14; -fx-graphic-text-gap: 10; -fx-font-weight: bold;
+    -fx-border-color: -tm-success; -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, -tm-shadow, 20, 0, 0, 6);
+}
+.toast .icon-line { -fx-stroke: -tm-success; }
 
 /* ---------- inputs & buttons ---------- */
 .text-input { -fx-text-fill: -tm-text; }
@@ -132,33 +159,44 @@
 
 .primary-button {
     -fx-background-color: -tm-accent; -fx-text-fill: -tm-on-accent; -fx-font-weight: bold;
-    -fx-background-radius: 10; -fx-padding: 11 18 11 18; -fx-cursor: hand;
+    -fx-background-radius: 10; -fx-border-color: transparent; -fx-border-radius: 10;
+    -fx-padding: 9 16 9 16; -fx-graphic-text-gap: 8; -fx-cursor: hand;
 }
+.primary-button .icon-line { -fx-stroke: -tm-on-accent; }
 .primary-button:hover { -fx-background-color: -tm-accent-hover; }
 .primary-button:disabled { -fx-background-color: -tm-accent-disabled; -fx-opacity: 1; }
 .hyperlink { -fx-text-fill: -tm-accent; -fx-font-weight: bold; }
+/* The default theme draws a dashed frame around a link also after a click; here only for the keyboard. */
+.hyperlink:focused { -fx-border-color: transparent; }
+.hyperlink:focus-visible { -fx-border-color: -tm-text; -fx-border-style: solid; -fx-border-radius: 6; }
 
 /* ---------- sidebar navigation ---------- */
-.nav-button {
+.nav-button, .logout-button {
     -fx-background-color: transparent; -fx-text-fill: -tm-muted; -fx-font-weight: bold;
-    -fx-background-radius: 10; -fx-padding: 11 14 11 14; -fx-alignment: center-left; -fx-cursor: hand;
+    -fx-background-radius: 10; -fx-border-color: transparent; -fx-border-radius: 10;
+    -fx-padding: 9 12 9 12; -fx-graphic-text-gap: 12; -fx-alignment: center-left; -fx-cursor: hand;
 }
 .nav-button:hover { -fx-background-color: -tm-hover; -fx-text-fill: -tm-text; }
-.nav-button:selected { -fx-background-color: -tm-accent-soft; -fx-text-fill: -tm-accent; }
-.logout-button {
-    -fx-background-color: transparent; -fx-text-fill: -tm-danger; -fx-font-weight: bold;
-    -fx-background-radius: 10; -fx-padding: 11 14 11 14; -fx-alignment: center-left; -fx-cursor: hand;
-    -fx-border-color: -tm-border; -fx-border-radius: 10;
-}
+.nav-button:hover .icon-line { -fx-stroke: -tm-text; }
+/* The open page: an orange bar at the left edge, then the soft background. */
+.nav-button:selected { -fx-background-color: -tm-accent, -tm-accent-soft; -fx-background-insets: 0, 0 0 0 3; -fx-text-fill: -tm-accent; }
+.nav-button:selected .icon-line { -fx-stroke: -tm-accent; }
+.logout-button { -fx-text-fill: -tm-danger; -fx-border-color: -tm-border; }
+.logout-button .icon-line { -fx-stroke: -tm-danger; }
 .logout-button:hover { -fx-background-color: -tm-danger-soft; }
+.sidebar:compact .nav-button, .sidebar:compact .logout-button { -fx-alignment: center; }
 
-/* ---------- user chip ---------- */
-.user-chip { -fx-padding: 4 12 4 6; -fx-background-radius: 24; -fx-border-color: -tm-border; -fx-border-radius: 24; }
+/* ---------- signed-in user ---------- */
+.user-card { -fx-padding: 10 6 12 6; }
 .avatar {
     -fx-background-color: -tm-accent; -fx-text-fill: -tm-on-accent; -fx-font-weight: bold;
-    -fx-background-radius: 20; -fx-min-width: 32; -fx-min-height: 32; -fx-alignment: center;
+    -fx-background-radius: 20; -fx-min-width: 34; -fx-min-height: 34; -fx-alignment: center;
 }
 .user-name { -fx-font-weight: bold; }
+
+/* ---------- the control that the keyboard is on ---------- */
+.primary-button:focus-visible, .secondary-button:focus-visible, .nav-button:focus-visible, .logout-button:focus-visible,
+.table-action:focus-visible, .dialog-pane .button-bar .button:focus-visible { -fx-border-color: -tm-text; }
 
 /* ---------- tables ---------- */
 .table-view {
@@ -167,16 +205,19 @@
 }
 .table-view .column-header-background { -fx-background-color: transparent; }
 .table-view .column-header, .table-view .filler {
-    -fx-background-color: -tm-table-header; -fx-size: 40;
+    -fx-background-color: -tm-table-header; -fx-size: 40; -fx-padding: 0;
     -fx-border-color: transparent transparent -tm-border transparent;
 }
-.table-view .column-header .label { -fx-text-fill: -tm-muted; -fx-font-weight: bold; -fx-font-size: 12px; -fx-alignment: center-left; }
+.table-view .column-header .label { -fx-text-fill: -tm-muted; -fx-font-weight: bold; -fx-font-size: 12px; -fx-alignment: center-left; -fx-padding: 0 8 0 8; }
 .table-row-cell { -fx-background-color: transparent; -fx-cell-size: 42; -fx-border-color: transparent transparent -tm-border transparent; }
 .table-row-cell:hover { -fx-background-color: -tm-hover; }
 .table-row-cell:empty, .table-row-cell:empty:hover { -fx-background-color: transparent; -fx-border-color: transparent; }
 .table-row-cell:selected { -fx-background-color: -tm-accent-soft; }
 /* No vertical cell borders, also not in selected rows (the default theme adds them there). */
 .table-cell { -fx-text-fill: -tm-text; -fx-alignment: center-left; -fx-padding: 0 8 0 8; -fx-border-color: transparent; }
+/* Amounts and quantities: right-aligned, so that their digits stand below each other. */
+.table-view .column-header.numeric .label { -fx-alignment: center-right; -fx-padding: 0 16 0 8; }
+.table-cell.numeric { -fx-alignment: center-right; -fx-padding: 0 16 0 8; }
 /* The selection colour would swallow the normal outline of the row actions and the colour of a badge. */
 .table-row-cell:selected .table-cell { -fx-text-fill: -tm-text; -tm-border: -tm-field-border; }
 .table-row-cell:selected .badge { -fx-background-color: -tm-surface; }
@@ -185,13 +226,18 @@
 /* ---------- charts ---------- */
 .chart-plot-background { -fx-background-color: transparent; }
 .chart-vertical-grid-lines { -fx-stroke: transparent; }
-.chart-horizontal-grid-lines { -fx-stroke: -tm-border; }
+.chart-horizontal-grid-lines { -fx-stroke: -tm-border; -fx-stroke-dash-array: 1 0; }
 .axis { AXIS_COLOR: -tm-field-border; -fx-tick-label-fill: -tm-muted; }
 .axis-tick-mark, .axis-minor-tick-mark { -fx-stroke: transparent; }
-.chart-bar { -fx-bar-fill: -tm-accent; -fx-background-radius: 6 6 0 0; }
-.chart-bar:hover { -fx-bar-fill: -tm-accent-hover; }
-.report-line-chart .chart-series-line { -fx-stroke: -tm-accent; -fx-stroke-width: 2.5px; }
-.report-line-chart .chart-line-symbol { -fx-background-color: -tm-accent, -tm-surface; -fx-background-radius: 5; -fx-padding: 4; }
+.chart-bar { -fx-background-color: -tm-accent; -fx-background-insets: 0; -fx-background-radius: 4 4 0 0; }
+.chart-bar:hover { -fx-background-color: -tm-accent-hover; }
+.report-line-chart .chart-series-line { -fx-stroke: -tm-accent; -fx-stroke-width: 2px; }
+/* A dot of 8 points with a ring in the colour of the card; the transparent part makes it easy to point at. */
+.report-line-chart .chart-line-symbol {
+    -fx-background-color: transparent, -tm-surface, -tm-accent; -fx-background-insets: 0, 3, 5;
+    -fx-background-radius: 10; -fx-padding: 9;
+}
+.report-line-chart .chart-line-symbol:hover { -fx-background-color: transparent, -tm-text, -tm-accent; }
 
 /* ---------- scrollbars ---------- */
 .scroll-bar { -fx-background-color: transparent; }
@@ -213,13 +259,15 @@
 .secondary-button {
     -fx-background-color: -tm-input; -fx-text-fill: -tm-text; -fx-font-weight: bold;
     -fx-border-color: -tm-field-border; -fx-border-radius: 10; -fx-background-radius: 10;
-    -fx-padding: 10 14 10 14; -fx-cursor: hand;
+    -fx-padding: 9 14 9 14; -fx-graphic-text-gap: 6; -fx-cursor: hand;
 }
+.secondary-button .icon-line { -fx-stroke: -tm-text; }
 .secondary-button:hover { -fx-background-color: -tm-hover; }
 
 /* ---------- search & combo boxes ---------- */
 .search-field { -fx-padding: 10 12 10 38; }
-.search-icon { -fx-fill: -tm-muted; }
+/* How many rows the table has. */
+.count-chip { -fx-text-fill: -tm-muted; -fx-font-size: 13px; -fx-background-color: -tm-input; -fx-background-radius: 999; -fx-padding: 5 12 5 12; }
 .combo-box {
     -fx-background-color: -tm-input;
     -fx-border-color: -tm-field-border; -fx-border-radius: 10; -fx-background-radius: 10;
@@ -244,12 +292,12 @@
 .badge-warn { -fx-text-fill: -tm-warn; -fx-background-color: -tm-warn-soft; }
 .badge-danger { -fx-text-fill: -tm-danger; -fx-background-color: -tm-danger-soft; }
 .table-action {
-    -fx-background-color: transparent; -fx-text-fill: -tm-accent; -fx-font-weight: bold; -fx-font-size: 12px;
-    -fx-border-color: -tm-border; -fx-border-radius: 8; -fx-background-radius: 8;
-    -fx-padding: 4 10 4 10; -fx-cursor: hand;
+    -fx-background-color: transparent; -fx-border-color: -tm-border; -fx-border-radius: 8; -fx-background-radius: 8;
+    -fx-padding: 5; -fx-cursor: hand;
 }
+.table-action .icon-line { -fx-stroke: -tm-accent; }
 .table-action:hover { -fx-background-color: -tm-accent-soft; -fx-border-color: -tm-accent; }
-.table-action-danger { -fx-text-fill: -tm-danger; }
+.table-action-danger .icon-line { -fx-stroke: -tm-danger; }
 .table-action-danger:hover { -fx-background-color: -tm-danger-soft; -fx-border-color: -tm-danger; }
 /* Secondary cell text (an empty description, a count of 0), muted in selected rows too. */
 .table-cell.cell-muted, .table-row-cell:selected .table-cell.cell-muted { -fx-text-fill: -tm-muted; }
@@ -265,20 +313,17 @@
 }
 /* Transparent, so that these inner layers do not cover the rounded border of the field. */
 .text-area > .scroll-pane > .viewport, .text-area .content, .text-area:focused .content { -fx-background-color: transparent; }
-.text-area .content { -fx-padding: 6 8 6 8; }
+.text-area .content { -fx-padding: 6 11 6 11; }
 .text-area:focused { -fx-border-color: -tm-accent; }
 /* Declared after :focused so that an invalid field stays red while it has focus. */
 .text-field.invalid, .text-area.invalid, .combo-box.invalid { -fx-border-color: -tm-danger; }
 
 /* ---------- dialogs ---------- */
 .dialog-pane { -fx-background-color: -tm-surface; -fx-padding: 0; }
-.dialog-pane > .header-panel {
-    -fx-background-color: -tm-surface; -fx-padding: 22 24 4 24;
-    -fx-border-color: transparent;
-}
-.dialog-pane > .header-panel > .label { -fx-font-size: 18px; -fx-font-weight: bold; }
-.dialog-pane > .content { -fx-padding: 12 24 8 24; }
-.dialog-pane > .content.label { -fx-text-fill: -tm-muted; -fx-wrap-text: true; }
+.dialog-pane > .alert-header { -fx-padding: 22 24 0 24; }
+.alert-title { -fx-font-size: 18px; -fx-font-weight: bold; }
+/* The message of a question or an error, below its heading and not below the icon. */
+.dialog-pane > .content.label { -fx-text-fill: -tm-muted; -fx-wrap-text: true; -fx-padding: 6 24 8 78; }
 .form-dialog > .content { -fx-padding: 24 24 8 24; }
 .dialog-pane > .button-bar > .container { -fx-padding: 14 24 22 24; }
 .dialog-pane .button-bar .button {
@@ -296,10 +341,6 @@
 }
 .dialog-pane .button-bar .button.neutral-button:hover { -fx-background-color: -tm-hover; }
 
-/* ---------- orders: lines table in the dialogs and the summary with the total ---------- */
+/* ---------- orders: lines table in the dialogs and the total ---------- */
 .table-view.order-items { -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-padding: 1; }
-.order-summary {
-    -fx-background-color: -tm-table-header; -fx-background-radius: 10;
-    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-padding: 12 16 12 16;
-}
-.order-total { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -tm-accent; }
+.order-total { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -tm-accent; }

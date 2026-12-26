@@ -23,6 +23,7 @@ import kg.ecla.techmarket.service.CustomerService;
 import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Flash;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.RowActions;
 import kg.ecla.techmarket.util.TableCells;
 
@@ -34,9 +35,9 @@ import kg.ecla.techmarket.util.TableCells;
  */
 public class CustomersController {
 
-    static final String UNAVAILABLE = "Unavailable";
-    static final String UNAVAILABLE_NOTICE = "Some phone numbers and addresses cannot be shown: they were "
-            + "encrypted by another account or changed outside TechMarket.";
+    /** Keys of {@link Messages}. */
+    static final String UNAVAILABLE = "list.unavailable";
+    static final String UNAVAILABLE_NOTICE = "customers.unavailable";
 
     /** Everything on this page that opens a modal window. Tests replace it, because showAndWait() blocks. */
     interface Dialogs {
@@ -70,6 +71,7 @@ public class CustomersController {
         SortedList<Customer> sorted = new SortedList<>(customers);
         sorted.comparatorProperty().bind(customerTable.comparatorProperty());
         customerTable.setItems(sorted);
+        TableCells.fitHeadings(customerTable);
         RowActions.install(customerTable, actionsColumn, this::edit, this::delete);
         Flash.hideWhenEmpty(statusLabel);
         Flash.hideWhenEmpty(unavailableNotice);
@@ -83,7 +85,7 @@ public class CustomersController {
 
     @FXML
     private void onAdd() {
-        dialogs.editCustomer(null).ifPresent(saved -> afterSave(saved, "added"));
+        dialogs.editCustomer(null).ifPresent(saved -> afterSave(saved, "customers.added"));
     }
 
     @FXML
@@ -92,7 +94,7 @@ public class CustomersController {
     }
 
     void edit(Customer customer) {
-        dialogs.editCustomer(customer).ifPresent(saved -> afterSave(saved, "updated"));
+        dialogs.editCustomer(customer).ifPresent(saved -> afterSave(saved, "customers.updated"));
     }
 
     void delete(Customer customer) {
@@ -104,36 +106,35 @@ public class CustomersController {
             }
             customerService.delete(customer.id());
             reload();
-            Flash.show(statusLabel, "Customer \"" + customer.name() + "\" deleted");
+            Flash.show(statusLabel, Messages.get("customers.deleted", customer.name()));
         } catch (ValidationException e) {
             // Refresh first, so the table behind the message is current (or a vanished customer is gone).
             reload();
             selectCustomer(customer.id());
             dialogs.showError(e.getMessage());
         } catch (DataAccessException e) {
-            dialogs.showError("Could not delete the customer: " + e.getMessage());
+            dialogs.showError(Messages.get("customers.delete.failed", e.getMessage()));
         }
     }
 
-    private void afterSave(Customer saved, String action) {
+    private void afterSave(Customer saved, String messageKey) {
         reload();
         selectCustomer(saved.id());
-        Flash.show(statusLabel, "Customer \"" + saved.name() + "\" " + action);
+        Flash.show(statusLabel, Messages.get(messageKey, saved.name()));
     }
 
     private void reload() {
         boolean searching = !searchField.getText().isBlank();
         try {
             customers.setAll(customerService.search(searchField.getText()));
-            placeholderLabel.setText(searching ? "No customers match your search."
-                    : "No customers yet. Click \"Add customer\" to create the first one.");
+            placeholderLabel.setText(Messages.get(searching ? "customers.noMatch" : "customers.empty"));
         } catch (DataAccessException e) {
             customers.clear();
-            placeholderLabel.setText("Could not load customers: " + e.getMessage());
+            placeholderLabel.setText(Messages.get("customers.notLoaded", e.getMessage()));
         }
         boolean someUnavailable = customers.stream().anyMatch(Customer::sensitiveDataUnavailable);
-        unavailableNotice.setText(someUnavailable ? UNAVAILABLE_NOTICE : "");
-        countLabel.setText(customers.size() == 1 ? "1 customer" : customers.size() + " customers");
+        unavailableNotice.setText(someUnavailable ? Messages.get(UNAVAILABLE_NOTICE) : "");
+        countLabel.setText(Messages.count("count.customers", customers.size()));
         clearSearchLink.setVisible(searching);
         clearSearchLink.setManaged(searching);
     }
@@ -147,6 +148,7 @@ public class CustomersController {
 
     private void configureColumns() {
         nameColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().name()));
+        nameColumn.setCellFactory(column -> TableCells.optionalText());
         phoneColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().phone()));
         phoneColumn.setCellFactory(column -> encryptedValueCell());
         emailColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().email()));
@@ -157,7 +159,8 @@ public class CustomersController {
 
     /** Phone and address: the decrypted value, a dash if there is none, or "Unavailable" if it could not be decrypted. */
     private static TableCell<Customer, String> encryptedValueCell() {
-        return TableCells.optionalText(customer -> customer.sensitiveDataUnavailable() ? UNAVAILABLE : TableCells.DASH);
+        return TableCells.optionalText(
+                customer -> customer.sensitiveDataUnavailable() ? Messages.get(UNAVAILABLE) : TableCells.DASH);
     }
 
     private Window owner() {
@@ -174,8 +177,8 @@ public class CustomersController {
 
         @Override
         public boolean confirmDelete(Customer customer) {
-            return Alerts.confirmDelete(owner(), "Delete customer?",
-                    "\"" + customer.name() + "\" will be permanently removed. This cannot be undone.");
+            return Alerts.confirmDelete(owner(), Messages.get("customers.delete.question"),
+                    Messages.get("list.deleteWarning", customer.name()));
         }
 
         @Override

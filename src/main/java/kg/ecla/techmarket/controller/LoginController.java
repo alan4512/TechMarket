@@ -14,6 +14,7 @@ import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.service.AuthException;
 import kg.ecla.techmarket.service.AuthService;
 import kg.ecla.techmarket.util.Async;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /** Sign-in screen with the 30-second lockout countdown. */
@@ -45,8 +46,7 @@ public class LoginController {
 
     /** Shown when a database from before the one-account rule still has several accounts (none is deleted). */
     static String multipleAccountsWarning(int accounts) {
-        return "This database has " + accounts + " accounts from an earlier version of TechMarket. They were kept "
-                + "and can still sign in, but no new accounts can be created: TechMarket now has one administrator account.";
+        return Messages.get("login.severalAccounts", accounts);
     }
 
     public void setNotice(String notice) {
@@ -64,16 +64,16 @@ public class LoginController {
         String username = usernameField.getText();
         char[] password = passwordField.getText().toCharArray();
         if (username.isBlank() || password.length == 0) {
-            errorLabel.setText("Enter your username and password");
+            errorLabel.setText(Messages.get("login.empty"));
             return;
         }
         loginButton.setDisable(true);
-        loginButton.setText("Signing in…");
+        loginButton.setText(Messages.get("login.busy"));
         Async.run(() -> auth.login(username, password), user -> Navigator.showMain(), this::onLoginFailed);
     }
 
     private void onLoginFailed(Throwable error) {
-        loginButton.setText("Sign in");
+        loginButton.setText(Messages.get("login.button"));
         passwordField.clear();
         if (error instanceof AuthException e) {
             if (e.lockedSeconds() > 0) {
@@ -84,7 +84,7 @@ public class LoginController {
             }
         } else {
             loginButton.setDisable(false);
-            errorLabel.setText("Unexpected error. Please try again.");
+            errorLabel.setText(Messages.get("app.unexpectedError"));
         }
     }
 
@@ -120,8 +120,7 @@ public class LoginController {
     }
 
     private void updateCountdownText() {
-        errorLabel.setText("Too many failed attempts. Try again in "
-                + auth.lockout().remainingSeconds() + " seconds");
+        errorLabel.setText(Messages.get("auth.locked", auth.lockout().remainingSeconds()));
     }
 
     private static void bindVisibility(Label label) {

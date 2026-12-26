@@ -3,10 +3,15 @@ package kg.ecla.techmarket.util;
 import java.math.BigDecimal;
 import java.util.function.Function;
 
+import javafx.application.Platform;
+import javafx.scene.Node;
 import javafx.scene.control.Cell;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumnBase;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
+import javafx.scene.control.skin.TableColumnHeader;
 
 /** Table cell looks shared by the pages: muted secondary text, optional free text on one line, formatted values. */
 public final class TableCells {
@@ -18,6 +23,32 @@ public final class TableCells {
     public static final String DASH = "—";
 
     private TableCells() {
+    }
+
+    /**
+     * Makes every column at least as wide as its heading, so that no heading is cut off: how long they are depends
+     * on the language. The headings exist only once a table is shown, so they are measured then.
+     */
+    public static void fitHeadings(TableView<?>... tables) {
+        for (TableView<?> table : tables) {
+            table.skinProperty().addListener((obs, old, skin) -> Platform.runLater(() -> fitHeadings(table)));
+        }
+    }
+
+    private static <S> void fitHeadings(TableView<S> table) {
+        table.applyCss(); // the headings were just created; their padding belongs to their width
+        for (Node node : table.lookupAll(".column-header")) {
+            if (node instanceof TableColumnHeader header && header.getTableColumn() != null
+                    && header.lookup(".label") instanceof Label heading) {
+                TableColumnBase<?, ?> column = header.getTableColumn();
+                double needed = Math.ceil(heading.prefWidth(-1)
+                        + header.getInsets().getLeft() + header.getInsets().getRight()) + 1;
+                column.setMaxWidth(Math.max(column.getMaxWidth(), needed));
+                column.setMinWidth(Math.max(column.getMinWidth(), needed));
+            }
+        }
+        // A new minimum widens only its own column; this lets the others give way, so that all fit the table again.
+        table.getColumnResizePolicy().call(new TableView.ResizeFeatures<>(table, null, 0.0));
     }
 
     /** Adds or removes the muted style. Cells are reused for other rows, so the style must follow the value. */
@@ -38,6 +69,25 @@ public final class TableCells {
             protected void updateItem(T value, boolean empty) {
                 super.updateItem(value, empty);
                 setText(empty || value == null ? null : format.apply(value));
+            }
+        };
+    }
+
+    /** A coloured badge, for example a green "Completed"; the style class gives it its colour. */
+    public static <S, T> TableCell<S, T> badge(Function<T, String> text, Function<T, String> styleClass) {
+        return new TableCell<>() {
+            private final Label badge = new Label();
+
+            @Override
+            protected void updateItem(T value, boolean empty) {
+                super.updateItem(value, empty);
+                if (empty || value == null) {
+                    setGraphic(null);
+                    return;
+                }
+                badge.setText(text.apply(value));
+                badge.getStyleClass().setAll("badge", styleClass.apply(value));
+                setGraphic(badge);
             }
         };
     }

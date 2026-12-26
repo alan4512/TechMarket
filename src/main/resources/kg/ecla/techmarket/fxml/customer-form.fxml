@@ -1,35 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import kg.ecla.techmarket.util.Icon?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.techmarket.controller.CustomerFormController"
-      styleClass="form" spacing="6" prefWidth="460">
+      styleClass="form" spacing="6" prefWidth="500">
 
-    <Label fx:id="titleLabel" text="Add customer" styleClass="form-title"/>
-    <Label fx:id="formError" styleClass="error-label" wrapText="true"/>
-    <Label fx:id="unavailableNotice" styleClass="warning-label" wrapText="true"/>
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <StackPane styleClass="icon-tile"><Icon symbol="CUSTOMERS"/></StackPane>
+        <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <Label fx:id="titleLabel" text="%customer.add" styleClass="form-title"/>
+            <Label text="%form.required" styleClass="field-hint" wrapText="true" minHeight="-Infinity"/>
+        </VBox>
+    </HBox>
+    <Label fx:id="formError" styleClass="error-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
+    <Label fx:id="unavailableNotice" styleClass="warning-label" wrapText="true" minHeight="-Infinity"/>
 
-    <Label text="Name *" styleClass="field-label"><VBox.margin><Insets top="10"/></VBox.margin></Label>
-    <TextField fx:id="nameField" promptText="e.g. Aigul Bekova"/>
-    <Label fx:id="nameError" styleClass="form-error" wrapText="true"/>
+    <Label text="%customer.name" styleClass="field-label"><VBox.margin><Insets top="10"/></VBox.margin></Label>
+    <TextField fx:id="nameField" promptText="%customer.name.prompt"/>
+    <Label fx:id="nameError" styleClass="form-error" wrapText="true" minHeight="-Infinity"/>
 
-    <Label text="Phone *" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
-    <TextField fx:id="phoneField" promptText="e.g. +996 555 123 456"/>
-    <Label fx:id="phoneError" styleClass="form-error" wrapText="true"/>
+    <Label text="%customer.phone" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <TextField fx:id="phoneField" promptText="%customer.phone.prompt"/>
+    <Label fx:id="phoneError" styleClass="form-error" wrapText="true" minHeight="-Infinity"/>
 
-    <Label text="Email" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
-    <TextField fx:id="emailField" promptText="Optional, e.g. name@example.com"/>
-    <Label fx:id="emailError" styleClass="form-error" wrapText="true"/>
+    <Label text="%customer.email" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <TextField fx:id="emailField" promptText="%customer.email.prompt"/>
+    <Label fx:id="emailError" styleClass="form-error" wrapText="true" minHeight="-Infinity"/>
 
-    <Label text="Address" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
-    <TextArea fx:id="addressField" promptText="Optional, up to 200 characters" prefRowCount="3" wrapText="true"/>
-    <Label fx:id="addressError" styleClass="form-error" wrapText="true"/>
+    <Label text="%customer.address" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+    <TextArea fx:id="addressField" promptText="%form.optionalText" prefRowCount="3" wrapText="true"/>
+    <Label fx:id="addressError" styleClass="form-error" wrapText="true" minHeight="-Infinity"/>
 
-    <Label fx:id="encryptionHint" text="The phone and address are stored encrypted." styleClass="field-hint" wrapText="true">
+    <Label fx:id="encryptionHint" text="%customer.encryptionHint" styleClass="field-hint" wrapText="true" minHeight="-Infinity">
         <VBox.margin><Insets top="4"/></VBox.margin>
     </Label>
 </VBox>

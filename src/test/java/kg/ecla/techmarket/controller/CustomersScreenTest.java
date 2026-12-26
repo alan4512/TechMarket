@@ -46,6 +46,7 @@ import kg.ecla.techmarket.security.PasswordUtil;
 import kg.ecla.techmarket.security.Session;
 import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.service.CustomerService;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /**
@@ -393,7 +394,7 @@ class CustomersScreenTest {
 
         assertEquals(List.of("Bakyt Asanov", "Chris Lee", "Elena Petrova", "Айгуль Бекова"), rowNames());
         assertTrue(visible("#unavailableNotice"));
-        assertEquals(CustomersController.UNAVAILABLE_NOTICE, text("#unavailableNotice"));
+        assertEquals(Messages.get(CustomersController.UNAVAILABLE_NOTICE), text("#unavailableNotice"));
         layOut();
         assertEquals("Unavailable", cellText("Phone", "Elena Petrova"));
         assertEquals("Unavailable", cellText("Address", "Elena Petrova"));

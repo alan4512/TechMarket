@@ -1,39 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Hyperlink?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import kg.ecla.techmarket.util.Icon?>
 
-<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-           fx:controller="kg.ecla.techmarket.controller.LoginController" styleClass="auth-root">
-    <VBox styleClass="auth-card" maxWidth="420" maxHeight="-Infinity" spacing="6">
-        <HBox alignment="CENTER_LEFT" spacing="10">
+<HBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ecla.techmarket.controller.LoginController" styleClass="auth-root">
+    <VBox styleClass="auth-brand" spacing="20" prefWidth="460" minWidth="380">
+        <HBox alignment="CENTER_LEFT" spacing="12">
             <Label text="T" styleClass="logo-mark"/>
             <Label text="TechMarket" styleClass="logo-text"/>
         </HBox>
-        <Label text="Welcome back" styleClass="auth-title"/>
-        <Label text="Sign in to manage your store" styleClass="muted"/>
-        <Label fx:id="noticeLabel" styleClass="notice-label" wrapText="true"/>
-        <Label fx:id="accountsWarning" styleClass="warning-label" wrapText="true"/>
-
-        <Label text="Username" styleClass="field-label"><VBox.margin><Insets top="14"/></VBox.margin></Label>
-        <TextField fx:id="usernameField" promptText="Enter your username"/>
-        <Label text="Password" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
-        <PasswordField fx:id="passwordField" promptText="Enter your password" onAction="#onLogin"/>
-
-        <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"/>
-        <Button fx:id="loginButton" text="Sign in" onAction="#onLogin" defaultButton="true"
-                styleClass="primary-button" maxWidth="Infinity">
-            <VBox.margin><Insets top="12"/></VBox.margin>
-        </Button>
-        <HBox fx:id="registerPrompt" alignment="CENTER" spacing="2">
-            <Label text="No account yet?" styleClass="muted"/>
-            <Hyperlink fx:id="registerLink" text="Create one" onAction="#onRegister"/>
+        <Region VBox.vgrow="ALWAYS"/>
+        <Label text="%app.tagline" styleClass="auth-slogan" wrapText="true" minHeight="-Infinity"/>
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <StackPane styleClass="icon-tile"><Icon symbol="PRODUCTS"/></StackPane>
+            <Label text="%auth.brand.products" wrapText="true" minHeight="-Infinity"/>
         </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <StackPane styleClass="icon-tile"><Icon symbol="CUSTOMERS"/></StackPane>
+            <Label text="%auth.brand.customers" wrapText="true" minHeight="-Infinity"/>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="14">
+            <StackPane styleClass="icon-tile"><Icon symbol="REPORTS"/></StackPane>
+            <Label text="%auth.brand.reports" wrapText="true" minHeight="-Infinity"/>
+        </HBox>
+        <Region VBox.vgrow="ALWAYS"/>
     </VBox>
-</StackPane>
+    <StackPane HBox.hgrow="ALWAYS" styleClass="auth-side">
+        <VBox maxWidth="400" maxHeight="-Infinity" spacing="6">
+            <Label text="%login.title" styleClass="auth-title" wrapText="true" minHeight="-Infinity"/>
+            <Label text="%login.subtitle" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
+            <Label fx:id="noticeLabel" styleClass="notice-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
+            <Label fx:id="accountsWarning" styleClass="warning-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
+
+            <Label text="%auth.username" styleClass="field-label"><VBox.margin><Insets top="14"/></VBox.margin></Label>
+            <TextField fx:id="usernameField" promptText="%login.username.prompt"/>
+            <Label text="%auth.password" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+            <PasswordField fx:id="passwordField" promptText="%login.password.prompt" onAction="#onLogin"/>
+
+            <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
+            <Button fx:id="loginButton" text="%login.button" onAction="#onLogin" defaultButton="true"
+                    styleClass="primary-button" maxWidth="Infinity">
+                <VBox.margin><Insets top="12"/></VBox.margin>
+            </Button>
+            <HBox fx:id="registerPrompt" alignment="CENTER" spacing="2">
+                <Label text="%login.noAccount" styleClass="muted"/>
+                <Hyperlink fx:id="registerLink" text="%login.register" onAction="#onRegister"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+</HBox>

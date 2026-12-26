@@ -46,6 +46,7 @@ import kg.ecla.techmarket.service.CategoryService;
 import kg.ecla.techmarket.service.CustomerService;
 import kg.ecla.techmarket.service.OrderService;
 import kg.ecla.techmarket.service.ProductService;
+import kg.ecla.techmarket.util.Messages;
 
 /** The order details window: what it shows, with the prices stored in the order and the decrypted contact. */
 class OrderDetailsDialogTest {
@@ -255,7 +256,7 @@ class OrderDetailsDialogTest {
         assertTrue(muted(d, "#phoneLabel"));
         assertEquals("elena@example.com", text(d, "#emailLabel"), "the email is not encrypted");
         assertTrue(visible(d, "#unavailableNotice"));
-        assertEquals(OrderDetailsController.UNAVAILABLE_NOTICE, text(d, "#unavailableNotice"));
+        assertEquals(Messages.get(OrderDetailsController.UNAVAILABLE_NOTICE), text(d, "#unavailableNotice"));
 
         List<String> shown = allTexts(d);
         assertTrue(shown.contains("Elena Petrova"), "control: the texts of the window were collected");

@@ -25,6 +25,7 @@ import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Async;
 import kg.ecla.techmarket.util.Flash;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /**
@@ -82,7 +83,7 @@ public class SettingsController {
     @FXML
     private void onCreateBackup() {
         dialogs.chooseTarget(service.suggestedFileName()).map(BackupService::withExtension).ifPresent(target -> {
-            start(backupButton, "Creating the backup…");
+            start(backupButton, Messages.get("settings.backup.busy"));
             Async.run(() -> Files.exists(target), exists -> createBackup(target, exists), this::onFailed);
         });
     }
@@ -90,21 +91,21 @@ public class SettingsController {
     /** The system's save dialog may ask this question too, but not for a name that only now got its ".db". */
     private void createBackup(Path target, boolean exists) {
         if (exists && !dialogs.confirmReplace(target)) {
-            finish("The backup was cancelled. The existing file was not changed.", "notice-label");
+            finish(Messages.get("settings.backup.cancelled"), "notice-label");
             return;
         }
         Async.run(() -> service.createBackup(target, exists), this::onBackupCreated, this::onFailed);
     }
 
     private void onBackupCreated(BackupResult backup) {
-        finish("Backup saved: " + backup.file() + " (" + Format.fileSize(backup.size()) + ")", "notice-label");
+        finish(Messages.get("settings.backup.done", backup.file(), Format.fileSize(backup.size())), "notice-label");
         showLastBackup();
     }
 
     @FXML
     private void onRestoreBackup() {
         dialogs.chooseBackup().ifPresent(file -> {
-            start(restoreButton, "Checking the file…");
+            start(restoreButton, Messages.get("settings.restore.checking"));
             Async.run(() -> service.openBackup(file), this::onBackupChecked, this::onFailed);
         });
     }
@@ -112,40 +113,32 @@ public class SettingsController {
     private void onBackupChecked(StagedBackup backup) {
         if (!dialogs.confirmRestore(backup)) {
             Async.run(Executors.callable(backup::close),
-                    done -> finish("The restore was cancelled. Nothing was changed.", "notice-label"), this::onFailed);
+                    done -> finish(Messages.get("settings.restore.cancelled"), "notice-label"), this::onFailed);
             return;
         }
-        restoreButton.setText("Restoring…");
+        restoreButton.setText(Messages.get("settings.restore.busy"));
         Async.run(() -> service.restore(backup), SettingsController::onRestored, this::onFailed);
     }
 
     /** The service has already ended the session, so there is nothing left to do here but to sign in again. */
     private static void onRestored(Path previousDatabase) {
-        Navigator.showLogin("The backup was restored. Sign in with the username and password that were valid when it "
-                + "was made. The previous data was kept in " + previousDatabase + "; to go back, restore that file.");
+        Navigator.showLogin(Messages.get("settings.restore.done", previousDatabase));
     }
 
     private void onFailed(Throwable error) {
         boolean explained = error instanceof ValidationException || error instanceof DataAccessException;
-        finish(explained ? error.getMessage() : "An unexpected error occurred. Please try again.", "error-label");
+        finish(explained ? error.getMessage() : Messages.get("app.unexpectedError"), "error-label");
     }
 
     /** The question asked before anything is replaced. */
     static String restoreQuestion(StagedBackup backup) {
-        String accounts = backup.accounts().size() == 1
-                ? "the username \"" + backup.accounts().get(0) + "\""
-                : "one of the usernames " + String.join(", ", backup.accounts());
-        return backup.name() + "\n" + amount(backup.products(), "product") + ", "
-                + amount(backup.customers(), "customer") + ", " + amount(backup.orders(), "order") + "\n\n"
-                + "All current data will be replaced with the data from this backup. Everything added after it was "
-                + "made will be gone from TechMarket. The current data is kept in a separate file, so you can go "
-                + "back to it.\n\n"
-                + "You will be signed out. Sign in again with " + accounts + " and the password that was valid when "
-                + "the backup was made. Close all other TechMarket windows first.";
-    }
-
-    private static String amount(int number, String noun) {
-        return number + " " + noun + (number == 1 ? "" : "s");
+        String contents = Messages.get("settings.restore.contents", backup.name(),
+                Messages.count("count.products", backup.products()),
+                Messages.count("count.customers", backup.customers()),
+                Messages.count("count.orders", backup.orders()));
+        String signIn = Messages.get(backup.accounts().size() == 1
+                ? "settings.restore.signIn" : "settings.restore.signInAny", String.join(", ", backup.accounts()));
+        return contents + "\n\n" + Messages.get("settings.restore.replaces") + "\n\n" + signIn;
     }
 
     private void start(Button button, String text) {
@@ -156,16 +149,16 @@ public class SettingsController {
 
     private void finish(String result, String styleClass) {
         busy.set(false);
-        backupButton.setText("Create Backup");
-        restoreButton.setText("Restore Backup");
+        backupButton.setText(Messages.get("settings.backup.button"));
+        restoreButton.setText(Messages.get("settings.restore.button"));
         resultLabel.getStyleClass().setAll("label", styleClass);
         resultLabel.setText(result);
     }
 
     private void showLastBackup() {
         lastBackupLabel.setText(service.lastBackup()
-                .map(b -> "Last backup since TechMarket was started: " + Format.dateTime(b.createdAt()) + ", "
-                        + b.file().getFileName())
+                .map(b -> Messages.get("settings.backup.last",
+                        Format.dateTime(b.createdAt()), b.file().getFileName()))
                 .orElse(""));
     }
 
@@ -178,31 +171,34 @@ public class SettingsController {
     private final class WindowDialogs implements Dialogs {
         @Override
         public Optional<Path> chooseTarget(String suggestedName) {
-            FileChooser chooser = chooser("Create backup");
+            FileChooser chooser = chooser(Messages.get("settings.backup.window"));
             chooser.setInitialFileName(suggestedName);
             return Optional.ofNullable(chooser.showSaveDialog(owner())).map(File::toPath);
         }
 
         @Override
         public boolean confirmReplace(Path existing) {
-            return Alerts.confirmAction(owner(), "Replace the existing file?", "\"" + existing.getFileName()
-                    + "\" already exists. Its content will be replaced with the new backup.", "Replace", "Keep file");
+            return Alerts.confirmAction(owner(), Messages.get("settings.backup.replace.question"),
+                    Messages.get("settings.backup.replace.text", existing.getFileName()),
+                    Messages.get("settings.backup.replace.yes"), Messages.get("settings.backup.replace.no"));
         }
 
         @Override
         public Optional<Path> chooseBackup() {
-            return Optional.ofNullable(chooser("Restore backup").showOpenDialog(owner())).map(File::toPath);
+            return Optional.ofNullable(chooser(Messages.get("settings.restore.window")).showOpenDialog(owner())).map(File::toPath);
         }
 
         @Override
         public boolean confirmRestore(StagedBackup backup) {
-            return Alerts.confirmAction(owner(), "Restore this backup?", restoreQuestion(backup), "Restore", "Cancel");
+            return Alerts.confirmAction(owner(), Messages.get("settings.restore.question"), restoreQuestion(backup),
+                    Messages.get("settings.restore.yes"), Messages.get("button.cancel"));
         }
 
         private FileChooser chooser(String title) {
             FileChooser chooser = new FileChooser();
             chooser.setTitle(title);
-            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("TechMarket backups (*.db)", "*.db"));
+            chooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter(Messages.get("settings.files"), "*.db"));
             return chooser;
         }
     }

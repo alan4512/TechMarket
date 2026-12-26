@@ -32,6 +32,9 @@ import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.Converters;
 import kg.ecla.techmarket.util.FieldErrors;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Icon;
+import kg.ecla.techmarket.util.Messages;
+import kg.ecla.techmarket.util.RowActions;
 import kg.ecla.techmarket.util.TableCells;
 
 /**
@@ -75,6 +78,7 @@ public class OrderFormController {
                 .add(OrderService.ITEMS, itemsTable, itemsError);
         configureItemColumns();
         itemsTable.setItems(items);
+        TableCells.fitHeadings(itemsTable);
         items.addListener((ListChangeListener<OrderItem>) change -> {
             errors.clear(OrderService.ITEMS);
             updateSummary();
@@ -97,11 +101,11 @@ public class OrderFormController {
         try {
             customerBox.getItems().setAll(customers.search(""));
             if (customerBox.getItems().isEmpty()) {
-                customerBox.setPromptText("No customers yet: add one on the Customers page first");
+                customerBox.setPromptText(Messages.get("order.new.noCustomers"));
             }
             reloadProducts();
         } catch (DataAccessException e) {
-            formError.setText("Could not load customers and products: " + e.getMessage());
+            formError.setText(Messages.get("order.new.notLoaded", e.getMessage()));
         }
         Platform.runLater(customerBox::requestFocus);
     }
@@ -145,7 +149,7 @@ public class OrderFormController {
         List<Product> products = productService.search("", null);
         productBox.getItems().setAll(products);
         if (products.isEmpty()) {
-            productBox.setPromptText("No products yet: add them on the Products page first");
+            productBox.setPromptText(Messages.get("order.new.noProducts"));
         }
         Map<Long, Product> byId = products.stream().collect(Collectors.toMap(Product::id, Function.identity()));
         if (selected != null && byId.containsKey(selected.id())) {
@@ -164,15 +168,18 @@ public class OrderFormController {
 
     private void updateSummary() {
         Customer customer = customerBox.getValue();
-        summaryCustomer.setText(customer == null ? "No customer chosen yet" : "Customer: " + customer.name());
+        summaryCustomer.setText(customer == null ? Messages.get("order.summary.noCustomer")
+                : Messages.get("order.summary.customer", customer.name()));
         int units = items.stream().mapToInt(OrderItem::quantity).sum();
-        summaryItems.setText(items.isEmpty() ? "No products yet"
-                : plural(items.size(), "product") + ", " + plural(units, "unit"));
+        summaryItems.setText(items.isEmpty() ? Messages.get("order.summary.noItems")
+                : Messages.get("count.productsAndUnits", Messages.count("count.products", items.size()),
+                        Messages.count("count.units", units)));
         totalLabel.setText(Format.money(OrderItem.totalOf(items)));
     }
 
     private void configureItemColumns() {
         itemProductColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().productName()));
+        itemProductColumn.setCellFactory(column -> TableCells.optionalText());
         itemPriceColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().unitPrice()));
         itemPriceColumn.setCellFactory(column -> TableCells.money());
         itemQuantityColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().quantity()));
@@ -189,20 +196,17 @@ public class OrderFormController {
 
     /** In the product list: name, current price and stock, for example "MacBook Air 13 — $1,199.99 — 3 in stock". */
     static String productText(Product product) {
-        String stock = product.quantity() == 0 ? "out of stock" : product.quantity() + " in stock";
+        String stock = product.quantity() == 0 ? Messages.get("count.outOfStock")
+                : Messages.get("count.inStock", product.quantity());
         return product.name() + " — " + Format.money(product.price()) + " — " + stock;
     }
 
-    private static String plural(int count, String noun) {
-        return count + " " + noun + (count == 1 ? "" : "s");
-    }
-
-    /** "Remove" button in every line. */
+    /** A button to remove the line, in every line. */
     private final class RemoveCell extends TableCell<OrderItem, OrderItem> {
-        private final Button removeButton = new Button("Remove");
+        private final Button removeButton = RowActions.button(Icon.Symbol.DELETE, Messages.get("order.removeItem"),
+                "table-action-danger", "remove-action");
 
         RemoveCell() {
-            removeButton.getStyleClass().addAll("table-action", "table-action-danger", "remove-action");
             removeButton.setOnAction(e -> items.remove(getItem()));
         }
 

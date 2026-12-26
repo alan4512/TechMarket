@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
+import java.util.stream.LongStream;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -25,6 +26,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -32,6 +34,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -358,6 +361,70 @@ class ReportsScreenTest {
         assertEquals(List.of("Jan 2026", "Feb 2026", "Mar 2026"), chartLabels("ordersChart"));
         assertEquals(List.of(1.0, 0.0, 2.0), chartValues("ordersChart"));
         assertEquals("Completed orders per month", text("ordersChartCaption"));
+    }
+
+    @Test
+    void theBarsAndPointsOfTheChartsTellTheirExactValue() throws Exception {
+        someSales();
+        openPage(fixedService());
+        choose(ReportPeriod.ALL_TIME);
+        awaitPeriod(ReportPeriod.ALL_TIME);
+        assertEquals("1 order\nJan 2026", chartTooltips("ordersChart").get(0));
+        assertEquals("2 orders\nMar 2026", chartTooltips("ordersChart").get(2));
+        assertEquals("$0.00\nFeb 2026", chartTooltips("revenueChart").get(1));
+    }
+
+    /** The texts shown while the mouse is over a value; Tooltip.install keeps the tooltip in the node's properties. */
+    @SuppressWarnings("unchecked")
+    private List<String> chartTooltips(String id) throws Exception {
+        return onFx(() -> {
+            XYChart<String, Number> chart = (XYChart<String, Number>) content.lookup("#" + id);
+            return chart.getData().get(0).getData().stream()
+                    .map(value -> ((Tooltip) value.getNode().getProperties().get("javafx.scene.control.Tooltip")).getText())
+                    .toList();
+        });
+    }
+
+    @Test
+    void threeMonthsAreThinBarsAndThirtyDaysStayApart() throws Exception {
+        someSales();
+        openPage(fixedService());
+        awaitPeriod(ReportPeriod.LAST_30_DAYS);
+        List<Double> days = barWidths();
+        assertEquals(30, days.size());
+        assertTrue(days.stream().allMatch(width -> width > 2 && width < 24), "days: " + days);
+
+        choose(ReportPeriod.ALL_TIME);
+        awaitPeriod(ReportPeriod.ALL_TIME);
+        List<Double> months = barWidths();
+        assertEquals(3, months.size());
+        assertTrue(months.stream().allMatch(width -> Math.abs(width - 24) <= 1), "months: " + months);
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<Double> barWidths() throws Exception {
+        for (int i = 0; i < 3; i++) { // the gap between the bars follows from the first layout
+            runFx(() -> {
+                content.getScene().getRoot().applyCss();
+                content.getScene().getRoot().layout();
+            });
+        }
+        return onFx(() -> {
+            XYChart<String, Number> chart = (XYChart<String, Number>) content.lookup("#revenueChart");
+            return chart.getData().get(0).getData().stream()
+                    .map(value -> value.getNode().getLayoutBounds().getWidth()).toList();
+        });
+    }
+
+    @Test
+    void theAxisOfTheOrdersHasOnlyWholeNumbers() throws Exception {
+        assertEquals(List.of("0 to 1 by 1", "0 to 4 by 1", "0 to 6 by 1", "0 to 8 by 2", "0 to 30 by 5", "0 to 150 by 50"),
+                onFx(() -> LongStream.of(0, 3, 5, 6, 28, 140).mapToObj(highest -> {
+                    NumberAxis axis = new NumberAxis();
+                    ReportsController.wholeNumbers(axis, highest);
+                    return Math.round(axis.getLowerBound()) + " to " + Math.round(axis.getUpperBound())
+                            + " by " + Math.round(axis.getTickUnit());
+                }).toList()));
     }
 
     @Test

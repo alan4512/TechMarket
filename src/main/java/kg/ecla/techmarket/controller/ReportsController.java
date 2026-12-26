@@ -32,7 +32,9 @@ import kg.ecla.techmarket.model.TopProduct;
 import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.service.ReportService;
 import kg.ecla.techmarket.util.Async;
+import kg.ecla.techmarket.util.Charts;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.TableCells;
 
 /**
@@ -121,12 +123,12 @@ public class ReportsController {
         lowQuantityColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().quantity())));
         lowMinimumColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().threshold())));
         lowStatusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().status()));
-        lowStatusColumn.setCellFactory(c -> new StockStatusCell());
+        lowStatusColumn.setCellFactory(c -> TableCells.badge(StockStatus::label, ProductsController::badgeStyle));
 
+        Charts.limitBarWidth(revenueChart);
         axisLabels(revenueChart.getYAxis(), value -> Format.moneyWhole(value.doubleValue()));
-        // Order counts are whole numbers: ticks between them (0.5, 1.5) get no label.
-        axisLabels(ordersChart.getYAxis(), value -> value.doubleValue() == Math.rint(value.doubleValue())
-                ? String.valueOf(value.longValue()) : "");
+        axisLabels(ordersChart.getYAxis(), value -> String.valueOf(value.longValue()));
+        TableCells.fitHeadings(productTable, customerTable, categoryTable, lowStockTable);
         refresh();
     }
 
@@ -144,7 +146,7 @@ public class ReportsController {
     private void refresh() {
         ReportPeriod period = periodFilter.getValue();
         long thisLoad = ++generation;
-        rangeLabel.setText("Loading…");
+        rangeLabel.setText(Messages.get("reports.loading"));
         ReportService reports = service;
         Async.run(() -> reports.load(period),
                 report -> {
@@ -161,7 +163,7 @@ public class ReportsController {
 
     private void display(SalesReport report) {
         hideError();
-        rangeLabel.setText(report.from() == null ? "All orders"
+        rangeLabel.setText(report.from() == null ? Messages.get("reports.allOrders")
                 : report.from().equals(report.to()) ? Format.date(report.to())
                 : Format.date(report.from()) + " – " + Format.date(report.to()));
         totalOrdersValue.setText(String.valueOf(report.totalOrders()));
@@ -171,9 +173,10 @@ public class ReportsController {
         unitsSoldValue.setText(String.valueOf(report.unitsSold()));
         averageOrderValue.setText(Format.money(report.averageOrder()));
 
-        String per = report.byMonth() ? "month" : "day";
-        revenueChartCaption.setText("Revenue of completed orders per " + per);
-        ordersChartCaption.setText("Completed orders per " + per);
+        revenueChartCaption.setText(Messages.get(report.byMonth()
+                ? "reports.revenueChart.perMonth" : "reports.revenueChart.perDay"));
+        ordersChartCaption.setText(Messages.get(report.byMonth()
+                ? "reports.ordersChart.perMonth" : "reports.ordersChart.perDay"));
         XYChart.Series<String, Number> revenue = new XYChart.Series<>();
         XYChart.Series<String, Number> orders = new XYChart.Series<>();
         for (SalesPoint point : report.timeline()) {
@@ -183,6 +186,10 @@ public class ReportsController {
         }
         revenueChart.getData().setAll(List.of(revenue));
         ordersChart.getData().setAll(List.of(orders));
+        wholeNumbers((NumberAxis) ordersChart.getYAxis(),
+                report.timeline().stream().mapToLong(SalesPoint::orders).max().orElse(0));
+        Charts.installTooltips(revenueChart, value -> Format.money(value.doubleValue()));
+        Charts.installTooltips(ordersChart, value -> Messages.count("count.orders", value.longValue()));
         showCharts(report.hasSales());
 
         productTable.setItems(FXCollections.observableArrayList(report.topProducts()));
@@ -207,15 +214,15 @@ public class ReportsController {
         lowStockTable.setMinHeight(height);
         lowStockTable.setPrefHeight(height);
         lowStockTable.setItems(FXCollections.observableArrayList(items));
-        lowStockCaption.setText("All products at or below their minimum stock"
-                + (items.size() > MAX_LOW_STOCK_ROWS ? "; scroll inside the table to see all " + items.size() : ""));
+        lowStockCaption.setText(items.size() > MAX_LOW_STOCK_ROWS
+                ? Messages.get("reports.lowStockReport.more", items.size()) : Messages.get("reports.lowStockReport.hint"));
     }
 
     /** Clears every figure, so no number of another period stays on screen next to the error. */
     private void showError(Throwable error) {
-        String reason = error instanceof DataAccessException ? error.getMessage() : "an unexpected error occurred";
-        errorLabel.setText("Could not load the report: " + reason
-                + ". Open the page again or choose another period to retry.");
+        String reason = error instanceof DataAccessException
+                ? error.getMessage() : Messages.get("reports.notLoaded.unexpected");
+        errorLabel.setText(Messages.get("reports.notLoaded", reason));
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);
         rangeLabel.setText("");
@@ -226,22 +233,22 @@ public class ReportsController {
         revenueChart.getData().clear();
         ordersChart.getData().clear();
         showCharts(false);
-        revenueChartEmpty.setText("The report could not be loaded.");
-        ordersChartEmpty.setText("The report could not be loaded.");
+        revenueChartEmpty.setText(Messages.get("reports.notLoaded.short"));
+        ordersChartEmpty.setText(Messages.get("reports.notLoaded.short"));
         productTable.getItems().clear();
         customerTable.getItems().clear();
         categoryTable.getItems().clear();
         showLowStock(List.of());
-        lowStockEmpty.setText("The report could not be loaded.");
+        lowStockEmpty.setText(Messages.get("reports.notLoaded.short"));
         shown = null;
     }
 
     private void hideError() {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
-        revenueChartEmpty.setText("No completed orders in this period.");
-        ordersChartEmpty.setText("No completed orders in this period.");
-        lowStockEmpty.setText("No product is at or below its minimum stock.");
+        revenueChartEmpty.setText(Messages.get("reports.noOrders"));
+        ordersChartEmpty.setText(Messages.get("reports.noOrders"));
+        lowStockEmpty.setText(Messages.get("reports.noLowStock"));
     }
 
     private void showCharts(boolean visible) {
@@ -269,6 +276,18 @@ public class ReportsController {
         column.setCellFactory(c -> TableCells.optionalText());
     }
 
+    /** Orders are counted in whole numbers; the axis would also draw lines for 0.5 and 1.5 by itself. */
+    static void wholeNumbers(NumberAxis axis, long highest) {
+        long step = 1;
+        for (int i = 0; highest / step >= 6; i++) {
+            step = i % 3 == 1 ? step / 2 * 5 : step * 2; // 1, 2, 5, 10, 20, 50…
+        }
+        axis.setAutoRanging(false);
+        axis.setLowerBound(0);
+        axis.setUpperBound((highest / step + 1) * step);
+        axis.setTickUnit(step);
+    }
+
     private static void axisLabels(Axis<Number> axis, Function<Number, String> format) {
         ((NumberAxis) axis).setTickLabelFormatter(new StringConverter<>() {
             @Override public String toString(Number value) { return format.apply(value); }
@@ -278,22 +297,5 @@ public class ReportsController {
 
     private static SimpleStringProperty text(String value) {
         return new SimpleStringProperty(value);
-    }
-
-    /** The same badge as on the Products page: amber "Low stock", red "Out of stock". */
-    private static final class StockStatusCell extends TableCell<LowStockItem, StockStatus> {
-        private final Label badge = new Label();
-
-        @Override
-        protected void updateItem(StockStatus status, boolean empty) {
-            super.updateItem(status, empty);
-            if (empty || status == null) {
-                setGraphic(null);
-                return;
-            }
-            badge.setText(status.label());
-            badge.getStyleClass().setAll("badge", ProductsController.badgeStyle(status));
-            setGraphic(badge);
-        }
     }
 }

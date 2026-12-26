@@ -28,7 +28,7 @@ class MessagesTest {
     private static final Path MAIN = Path.of("src", "main");
     private static final Path ENGLISH = MAIN.resolve("resources/kg/ecla/techmarket/i18n/messages_en.properties");
     /** A text looked up by its complete key, or by the start of its key as in {@code get(messages + ".required")}. */
-    private static final Pattern JAVA_TEXT = Pattern.compile("\"([a-z][A-Za-z0-9]*(?:\\.[A-Za-z0-9]+)+)\"");
+    private static final Pattern JAVA_TEXT = Pattern.compile("\"(?![a-z-]+\\.fxml\")([a-z][A-Za-z0-9]*(?:\\.[A-Za-z0-9]+)+)\"");
     private static final Pattern FXML_TEXT = Pattern.compile("\"%([^\"]+)\"");
 
     @AfterEach

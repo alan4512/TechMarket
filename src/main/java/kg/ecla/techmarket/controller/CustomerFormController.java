@@ -12,12 +12,13 @@ import kg.ecla.techmarket.service.CustomerService;
 import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.FieldErrors;
 import kg.ecla.techmarket.util.Flash;
+import kg.ecla.techmarket.util.Messages;
 
 /** Customer form (name, phone, email, address) shown inside {@link CustomerFormDialog}. */
 public class CustomerFormController {
 
-    static final String UNAVAILABLE_NOTICE = "This customer's phone and address cannot be shown: they were "
-            + "encrypted by another account or changed outside TechMarket. Enter them again to replace them.";
+    /** Key of {@link Messages}. */
+    static final String UNAVAILABLE_NOTICE = "customer.unavailable.edit";
 
     @FXML private Label titleLabel;
     @FXML private Label formError;
@@ -46,12 +47,12 @@ public class CustomerFormController {
 
     /** Turns the form into "Edit customer" with the fields filled from {@code existing} (already decrypted). */
     void edit(Customer existing) {
-        titleLabel.setText("Edit customer");
+        titleLabel.setText(Messages.get("customer.edit"));
         nameField.setText(existing.name());
         phoneField.setText(orEmpty(existing.phone()));
         emailField.setText(orEmpty(existing.email()));
         addressField.setText(orEmpty(existing.address()));
-        unavailableNotice.setText(existing.sensitiveDataUnavailable() ? UNAVAILABLE_NOTICE : "");
+        unavailableNotice.setText(existing.sensitiveDataUnavailable() ? Messages.get(UNAVAILABLE_NOTICE) : "");
         errors.clearAll();
     }
 

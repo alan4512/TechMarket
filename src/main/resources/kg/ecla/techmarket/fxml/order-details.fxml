@@ -1,63 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import kg.ecla.techmarket.util.Icon?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.techmarket.controller.OrderDetailsController"
-      styleClass="form" spacing="8" prefWidth="620">
+      styleClass="form" spacing="14" prefWidth="760">
 
-    <HBox spacing="12" alignment="CENTER_LEFT">
-        <Label fx:id="titleLabel" styleClass="form-title"/>
-        <Label fx:id="statusBadge" styleClass="badge"/>
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <StackPane styleClass="icon-tile"><Icon symbol="ORDERS"/></StackPane>
+        <VBox spacing="2">
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label fx:id="titleLabel" styleClass="form-title"/>
+                <Label fx:id="statusBadge" styleClass="badge"/>
+            </HBox>
+            <Label fx:id="dateLabel" styleClass="muted"/>
+        </VBox>
     </HBox>
-    <Label fx:id="dateLabel" styleClass="muted"/>
-    <Label fx:id="cancelledNotice" styleClass="warning-label" wrapText="true"/>
+    <Label fx:id="cancelledNotice" styleClass="warning-label" wrapText="true" minHeight="-Infinity"/>
 
-    <Label text="Customer" styleClass="card-title"><VBox.margin><Insets top="10"/></VBox.margin></Label>
-    <GridPane hgap="16" vgap="6">
-        <columnConstraints>
-            <ColumnConstraints minWidth="70"/>
-            <ColumnConstraints hgrow="ALWAYS"/>
-        </columnConstraints>
-        <Label text="Name" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <Label fx:id="customerNameLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-        <Label text="Phone" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-        <Label fx:id="phoneLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-        <Label text="Email" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-        <Label fx:id="emailLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-        <Label text="Address" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-        <Label fx:id="addressLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-    </GridPane>
-    <Label fx:id="unavailableNotice" styleClass="warning-label" wrapText="true"/>
+    <HBox spacing="16">
+        <VBox styleClass="panel" spacing="10" HBox.hgrow="ALWAYS">
+            <Label text="%order.details.customer" styleClass="card-title"/>
+            <GridPane hgap="16" vgap="6">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="70"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="%order.details.name" styleClass="tiny-muted" minWidth="-Infinity" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <Label fx:id="customerNameLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <Label text="%column.phone" styleClass="tiny-muted" minWidth="-Infinity" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <Label fx:id="phoneLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                <Label text="%column.email" styleClass="tiny-muted" minWidth="-Infinity" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                <Label fx:id="emailLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                <Label text="%column.address" styleClass="tiny-muted" minWidth="-Infinity" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                <Label fx:id="addressLabel" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+            </GridPane>
+        </VBox>
+        <VBox styleClass="panel" spacing="8" prefWidth="250">
+            <Label text="%order.summary" styleClass="card-title"/>
+            <Label fx:id="itemsSummary" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="%column.total" styleClass="tiny-muted"/>
+            <Label fx:id="totalLabel" styleClass="order-total" minWidth="-Infinity"/>
+            <Label text="%order.details.prices" styleClass="field-hint" wrapText="true" minHeight="-Infinity"/>
+        </VBox>
+    </HBox>
+    <Label fx:id="unavailableNotice" styleClass="warning-label" wrapText="true" minHeight="-Infinity"/>
 
-    <Label text="Products" styleClass="card-title"><VBox.margin><Insets top="10"/></VBox.margin></Label>
     <TableView fx:id="itemsTable" prefHeight="210" styleClass="order-items">
         <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/></columnResizePolicy>
         <columns>
-            <TableColumn fx:id="productColumn" text="Product" sortable="false" prefWidth="250"/>
-            <TableColumn fx:id="quantityColumn" text="Quantity" sortable="false" prefWidth="80"/>
-            <TableColumn fx:id="priceColumn" text="Unit price" sortable="false" prefWidth="110"/>
-            <TableColumn fx:id="subtotalColumn" text="Subtotal" sortable="false" prefWidth="110"/>
+            <TableColumn fx:id="productColumn" text="%column.product" sortable="false" prefWidth="320" minWidth="180"/>
+            <TableColumn fx:id="quantityColumn" text="%column.quantity" sortable="false" prefWidth="100" minWidth="90" maxWidth="130" styleClass="numeric"/>
+            <TableColumn fx:id="priceColumn" text="%column.unitPrice" sortable="false" prefWidth="130" minWidth="115" maxWidth="150" styleClass="numeric"/>
+            <TableColumn fx:id="subtotalColumn" text="%column.subtotal" sortable="false" prefWidth="130" minWidth="115" maxWidth="150" styleClass="numeric"/>
         </columns>
     </TableView>
-
-    <HBox styleClass="order-summary" spacing="12" alignment="CENTER_LEFT">
-        <VBox.margin><Insets top="4"/></VBox.margin>
-        <VBox spacing="2">
-            <Label text="Prices as charged when the order was created" styleClass="field-label"/>
-            <Label fx:id="itemsSummary" styleClass="muted"/>
-        </VBox>
-        <Region HBox.hgrow="ALWAYS"/>
-        <VBox spacing="0" alignment="CENTER_RIGHT">
-            <Label text="Total" styleClass="tiny-muted"/>
-            <Label fx:id="totalLabel" styleClass="order-total"/>
-        </VBox>
-    </HBox>
 </VBox>

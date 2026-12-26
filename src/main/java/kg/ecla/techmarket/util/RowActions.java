@@ -5,16 +5,18 @@ import java.util.function.Consumer;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 
 /**
- * Edit and delete for the rows of a table, the same way on every page: "Edit" and "Delete" buttons in
+ * Edit and delete for the rows of a table, the same way on every page: buttons for "Edit" and "Delete" in
  * the actions column, double-click or Enter to edit the row, the Delete key to delete it.
  */
 public final class RowActions {
@@ -59,18 +61,30 @@ public final class RowActions {
         return row;
     }
 
+    /**
+     * A button in a table row. It shows only its icon, because the width of a text depends on the language; the
+     * text is in the tooltip, and screen readers get it as well.
+     */
+    public static Button button(Icon.Symbol symbol, String text, String... styleClasses) {
+        Button button = new Button(text, new Icon(symbol));
+        button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        button.setTooltip(new Tooltip(text));
+        button.getStyleClass().add("table-action");
+        button.getStyleClass().addAll(styleClasses);
+        return button;
+    }
+
     /** "Edit" and "Delete" buttons in every row. */
     private static final class ActionsCell<T> extends TableCell<T, T> {
         private final HBox buttons;
 
         ActionsCell(Consumer<T> onEdit, Consumer<T> onDelete) {
-            Button editButton = new Button(Messages.get("button.edit"));
-            editButton.getStyleClass().addAll("table-action", "edit-action");
+            Button editButton = button(Icon.Symbol.EDIT, Messages.get("button.edit"), "edit-action");
             editButton.setOnAction(e -> onEdit.accept(getItem()));
-            Button deleteButton = new Button(Messages.get("button.delete"));
-            deleteButton.getStyleClass().addAll("table-action", "table-action-danger", "delete-action");
+            Button deleteButton = button(Icon.Symbol.DELETE, Messages.get("button.delete"),
+                    "table-action-danger", "delete-action");
             deleteButton.setOnAction(e -> onDelete.accept(getItem()));
-            buttons = new HBox(8, editButton, deleteButton);
+            buttons = new HBox(6, editButton, deleteButton);
             buttons.setAlignment(Pos.CENTER_LEFT);
         }
 

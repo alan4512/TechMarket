@@ -17,6 +17,7 @@ import kg.ecla.techmarket.service.ProductService;
 import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.Converters;
 import kg.ecla.techmarket.util.FieldErrors;
+import kg.ecla.techmarket.util.Messages;
 
 /** The add / edit product form shown inside {@link ProductFormDialog}. */
 public class ProductFormController {
@@ -61,10 +62,10 @@ public class ProductFormController {
         this.loaded = existing;
         reloadCategories();
         if (existing == null) {
-            titleLabel.setText("Add product");
+            titleLabel.setText(Messages.get("product.add"));
             minStockField.setText(String.valueOf(ProductService.DEFAULT_MIN_STOCK));
         } else {
-            titleLabel.setText("Edit product");
+            titleLabel.setText(Messages.get("product.edit"));
             nameField.setText(existing.name());
             selectCategory(existing.categoryId());
             priceField.setText(existing.price().toPlainString());

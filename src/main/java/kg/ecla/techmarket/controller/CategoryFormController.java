@@ -10,6 +10,7 @@ import kg.ecla.techmarket.model.Category;
 import kg.ecla.techmarket.service.CategoryService;
 import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.FieldErrors;
+import kg.ecla.techmarket.util.Messages;
 
 /** Category form (name and optional description) shown inside {@link CategoryFormDialog}. */
 public class CategoryFormController {
@@ -33,7 +34,7 @@ public class CategoryFormController {
 
     /** Turns the form into "Edit category" with the fields filled from {@code existing}. */
     void edit(Category existing) {
-        titleLabel.setText("Edit category");
+        titleLabel.setText(Messages.get("category.edit"));
         nameField.setText(existing.name());
         descriptionField.setText(existing.description() == null ? "" : existing.description());
         errors.clearAll();

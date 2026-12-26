@@ -12,3 +12,5 @@ target/
 *.log
 lib/
 out/
+dist/
+tools/

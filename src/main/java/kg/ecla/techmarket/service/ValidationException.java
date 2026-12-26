@@ -2,6 +2,8 @@ package kg.ecla.techmarket.service;
 
 import java.util.Map;
 
+import kg.ecla.techmarket.util.Messages;
+
 /**
  * User input or a business rule was rejected. Either carries one message per form field
  * ({@link #fieldErrors()}) or a single general message. All messages are safe to show in the UI.
@@ -16,7 +18,7 @@ public class ValidationException extends Exception {
     }
 
     public ValidationException(Map<String, String> fieldErrors) {
-        super("Please correct the highlighted fields");
+        super(Messages.get("error.fields"));
         this.fieldErrors = Map.copyOf(fieldErrors);
     }
 

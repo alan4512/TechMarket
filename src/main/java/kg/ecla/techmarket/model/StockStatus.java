@@ -1,19 +1,22 @@
 package kg.ecla.techmarket.model;
 
+import kg.ecla.techmarket.util.Messages;
+
 /** Stock level of a product, derived from its quantity and minimum stock. */
 public enum StockStatus {
-    IN_STOCK("In stock"),
-    LOW_STOCK("Low stock"),
-    OUT_OF_STOCK("Out of stock");
+    IN_STOCK("stock.in"),
+    LOW_STOCK("stock.low"),
+    OUT_OF_STOCK("stock.out");
 
-    private final String label;
+    private final String labelKey;
 
-    StockStatus(String label) {
-        this.label = label;
+    StockStatus(String labelKey) {
+        this.labelKey = labelKey;
     }
 
+    /** The name to show, in the current language. */
     public String label() {
-        return label;
+        return Messages.get(labelKey);
     }
 
     /** Out of stock at 0, low stock at or below the minimum, otherwise in stock. */

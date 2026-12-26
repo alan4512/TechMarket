@@ -44,6 +44,7 @@ import kg.ecla.techmarket.model.OrderStatus;
 import kg.ecla.techmarket.model.Product;
 import kg.ecla.techmarket.model.ProductInput;
 import kg.ecla.techmarket.security.PasswordUtil;
+import kg.ecla.techmarket.util.Messages;
 
 /** The order rules, on a temporary database with real DAOs. */
 class OrderServiceTest {
@@ -282,7 +283,7 @@ class OrderServiceTest {
         assertEquals(5, stock(laptop), "not 7");
         assertEquals(10, stock(mouse), "not 13");
 
-        assertEquals(OrderService.NO_LONGER_EXISTS,
+        assertEquals(Messages.get(OrderService.NO_LONGER_EXISTS),
                 assertThrows(ValidationException.class, () -> orders.cancel(999)).getMessage());
     }
 
@@ -390,7 +391,7 @@ class OrderServiceTest {
         assertEquals(aigul, details.customer(), "phone and address decrypted with the session key");
         assertEquals("+996 555 123 456", details.customer().phone());
         assertEquals(lines(laptop, 2, mouse, 3), details.items());
-        assertEquals(OrderService.NO_LONGER_EXISTS,
+        assertEquals(Messages.get(OrderService.NO_LONGER_EXISTS),
                 assertThrows(ValidationException.class, () -> orders.details(999)).getMessage());
     }
 

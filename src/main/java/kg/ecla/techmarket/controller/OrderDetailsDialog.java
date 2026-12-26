@@ -9,13 +9,13 @@ import javafx.scene.control.DialogPane;
 import javafx.stage.Window;
 
 import kg.ecla.techmarket.model.OrderDetails;
+import kg.ecla.techmarket.util.FormDialog;
 import kg.ecla.techmarket.util.Navigator;
 
 /** Modal, read-only window with the details of one order and a "Close" button. */
 public final class OrderDetailsDialog {
 
-    /** An English text: the built-in ButtonType.CLOSE would follow the Windows language. */
-    public static final ButtonType CLOSE = new ButtonType("Close", ButtonData.CANCEL_CLOSE);
+    public static final ButtonType CLOSE = new ButtonType("button.close", ButtonData.CANCEL_CLOSE);
 
     private final Dialog<Void> dialog = new Dialog<>();
 
@@ -29,10 +29,10 @@ public final class OrderDetailsDialog {
             dialog.initOwner(owner);
         }
         DialogPane pane = dialog.getDialogPane();
-        pane.getStylesheets().add(Navigator.stylesheet());
+        Navigator.applyTheme(pane);
         pane.getStyleClass().add("form-dialog");
         pane.setContent(content);
-        pane.getButtonTypes().setAll(CLOSE);
+        FormDialog.setButtons(pane, CLOSE);
     }
 
     public void showAndWait() {

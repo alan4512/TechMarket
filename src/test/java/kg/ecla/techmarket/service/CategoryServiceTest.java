@@ -21,6 +21,7 @@ import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.model.Category;
 import kg.ecla.techmarket.model.CategorySummary;
 import kg.ecla.techmarket.model.Product;
+import kg.ecla.techmarket.util.Messages;
 
 class CategoryServiceTest {
 
@@ -111,7 +112,8 @@ class CategoryServiceTest {
     void updatingACategoryThatWasDeletedIsReported() throws ValidationException {
         Category c = service.create("Laptops", null);
         service.delete(c.id());
-        assertEquals(CategoryService.NO_LONGER_EXISTS, generalError(() -> service.update(c.id(), "Notebooks", null)));
+        assertEquals(Messages.get(CategoryService.NO_LONGER_EXISTS),
+                generalError(() -> service.update(c.id(), "Notebooks", null)));
         assertTrue(service.findAll().isEmpty());
     }
 
@@ -150,8 +152,8 @@ class CategoryServiceTest {
 
     @Test
     void deletingACategoryThatNoLongerExistsIsReported() {
-        assertEquals(CategoryService.NO_LONGER_EXISTS, generalError(() -> service.checkCanDelete(999)));
-        assertEquals(CategoryService.NO_LONGER_EXISTS, generalError(() -> service.delete(999)));
+        assertEquals(Messages.get(CategoryService.NO_LONGER_EXISTS), generalError(() -> service.checkCanDelete(999)));
+        assertEquals(Messages.get(CategoryService.NO_LONGER_EXISTS), generalError(() -> service.delete(999)));
     }
 
     @Test

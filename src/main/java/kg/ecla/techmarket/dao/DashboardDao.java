@@ -13,6 +13,7 @@ import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.model.LowStockItem;
 import kg.ecla.techmarket.model.MonthlySales;
 import kg.ecla.techmarket.model.RecentOrder;
+import kg.ecla.techmarket.util.Messages;
 
 /** Read-only aggregate queries for the dashboard. Cancelled orders never count as sales. */
 public class DashboardDao {
@@ -49,7 +50,7 @@ public class DashboardDao {
         try (Connection c = database.getConnection()) {
             return lowStock(c, limit);
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot load low-stock products", e);
+            throw new DataAccessException(Messages.get("db.dashboard.lowStock"), e);
         }
     }
 
@@ -85,7 +86,7 @@ public class DashboardDao {
                 }
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot load recent orders", e);
+            throw new DataAccessException(Messages.get("db.dashboard.recentOrders"), e);
         }
         return orders;
     }
@@ -103,7 +104,7 @@ public class DashboardDao {
                 }
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot load monthly sales", e);
+            throw new DataAccessException(Messages.get("db.dashboard.monthlySales"), e);
         }
         Collections.reverse(sales);
         return sales;
@@ -115,7 +116,7 @@ public class DashboardDao {
              ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getDouble(1) : 0;
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot run aggregate query", e);
+            throw new DataAccessException(Messages.get("db.dashboard.totals"), e);
         }
     }
 }

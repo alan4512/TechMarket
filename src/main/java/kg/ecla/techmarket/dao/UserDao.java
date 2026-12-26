@@ -14,6 +14,7 @@ import kg.ecla.techmarket.db.DataAccessException;
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.db.Transactions;
 import kg.ecla.techmarket.model.User;
+import kg.ecla.techmarket.util.Messages;
 
 /** SQL access for the users table. TechMarket has a single administrator account. */
 public class UserDao {
@@ -28,7 +29,7 @@ public class UserDao {
         try (Connection c = database.getConnection()) {
             return anyUserExists(c);
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot check users", e);
+            throw new DataAccessException(Messages.get("db.users.check"), e);
         }
     }
 
@@ -39,7 +40,7 @@ public class UserDao {
              ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getInt(1) : 0;
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot count users", e);
+            throw new DataAccessException(Messages.get("db.users.count"), e);
         }
     }
 
@@ -53,7 +54,7 @@ public class UserDao {
                 names.add(rs.getString(1));
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot load the account names", e);
+            throw new DataAccessException(Messages.get("db.users.names"), e);
         }
         return names;
     }
@@ -67,7 +68,7 @@ public class UserDao {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot load user", e);
+            throw new DataAccessException(Messages.get("db.user.load"), e);
         }
     }
 
@@ -91,7 +92,7 @@ public class UserDao {
                 return insert(tx, user);
             });
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot create user", e);
+            throw new DataAccessException(Messages.get("db.user.create"), e);
         }
     }
 

@@ -2,13 +2,14 @@ package kg.ecla.techmarket;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.security.Session;
 import kg.ecla.techmarket.service.AppContext;
+import kg.ecla.techmarket.util.Alerts;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /** JavaFX application entry point. */
@@ -19,11 +20,11 @@ public class App extends Application {
         try {
             AppContext.initialize(new Database(Database.defaultPath()));
         } catch (RuntimeException e) {
-            new Alert(Alert.AlertType.ERROR, "Cannot open the database:\n" + e.getMessage()).showAndWait();
+            Alerts.error(null, Messages.get("app.databaseUnavailable", e.getMessage()));
             return;
         }
         Scene scene = new Scene(new StackPane(), 1240, 780);
-        scene.getStylesheets().add(Navigator.stylesheet());
+        Navigator.applyTheme(scene);
         Navigator.init(scene);
         Navigator.showStart();
 

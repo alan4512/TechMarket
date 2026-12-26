@@ -64,10 +64,10 @@ public final class RowActions {
         private final HBox buttons;
 
         ActionsCell(Consumer<T> onEdit, Consumer<T> onDelete) {
-            Button editButton = new Button("Edit");
+            Button editButton = new Button(Messages.get("button.edit"));
             editButton.getStyleClass().addAll("table-action", "edit-action");
             editButton.setOnAction(e -> onEdit.accept(getItem()));
-            Button deleteButton = new Button("Delete");
+            Button deleteButton = new Button(Messages.get("button.delete"));
             deleteButton.getStyleClass().addAll("table-action", "table-action-danger", "delete-action");
             deleteButton.setOnAction(e -> onDelete.accept(getItem()));
             buttons = new HBox(8, editButton, deleteButton);

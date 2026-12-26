@@ -49,6 +49,7 @@ import kg.ecla.techmarket.model.Customer;
 import kg.ecla.techmarket.model.CustomerInput;
 import kg.ecla.techmarket.security.LoginLockout;
 import kg.ecla.techmarket.security.Session;
+import kg.ecla.techmarket.util.Messages;
 
 /**
  * Backup and restore with real files. Every database is created in a temporary folder: {@code data/} stands for the
@@ -643,7 +644,7 @@ class BackupServiceTest {
                 "SELECT name FROM sqlite_schema WHERE name IN ('idx_orders_date', 'users_single_admin') ORDER BY name"));
         SQLException e = assertThrows(SQLException.class, () -> execute(store.file, "INSERT INTO users "
                 + "(username, password_hash, password_salt, iterations, key_salt, created_at) VALUES ('x', 'x', 'x', 1, 'x', 'x')"));
-        assertTrue(e.getMessage().contains(AuthService.REGISTRATION_CLOSED), e.getMessage());
+        assertTrue(e.getMessage().contains(Messages.get(AuthService.REGISTRATION_CLOSED)), e.getMessage());
     }
 
     @Test

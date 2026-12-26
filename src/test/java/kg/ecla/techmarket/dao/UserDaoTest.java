@@ -29,6 +29,7 @@ import kg.ecla.techmarket.db.OldDatabases;
 import kg.ecla.techmarket.model.User;
 import kg.ecla.techmarket.security.PasswordUtil;
 import kg.ecla.techmarket.service.AuthService;
+import kg.ecla.techmarket.util.Messages;
 
 /** The one-account rule in the DAO (transaction) and in SQLite itself (trigger). */
 class UserDaoTest {
@@ -150,7 +151,7 @@ class UserDaoTest {
         for (String sql : attempts) {
             for (String name : List.of("clerk", "admin")) {
                 SQLException e = assertThrows(SQLException.class, () -> executeDirectly(sql, name), sql);
-                assertTrue(e.getMessage().contains(AuthService.REGISTRATION_CLOSED), e.getMessage());
+                assertTrue(e.getMessage().contains(Messages.get(AuthService.REGISTRATION_CLOSED)), e.getMessage());
             }
         }
         assertEquals(before, rows(), "the administrator's row is unchanged and no row was added");
@@ -222,7 +223,8 @@ class UserDaoTest {
                         + "'2026-12-25')", "admin-" + Thread.currentThread().threadId());
                 return "created";
             } catch (SQLException e) {
-                return e.getMessage().contains(AuthService.REGISTRATION_CLOSED) ? "refused" : "error: " + e.getMessage();
+                return e.getMessage().contains(Messages.get(AuthService.REGISTRATION_CLOSED))
+                        ? "refused" : "error: " + e.getMessage();
             }
         });
         assertEquals(1, outcomes.stream().filter("created"::equals).count(), outcomes.toString());

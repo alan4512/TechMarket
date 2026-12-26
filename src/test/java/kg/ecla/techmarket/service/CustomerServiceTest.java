@@ -26,6 +26,7 @@ import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.model.Customer;
 import kg.ecla.techmarket.model.CustomerInput;
 import kg.ecla.techmarket.security.PasswordUtil;
+import kg.ecla.techmarket.util.Messages;
 
 class CustomerServiceTest {
 
@@ -172,7 +173,7 @@ class CustomerServiceTest {
     void updatingACustomerThatWasDeletedIsReported() throws ValidationException {
         Customer c = add("Aigul", PHONE, null, null);
         service.delete(c.id());
-        assertEquals(CustomerService.NO_LONGER_EXISTS,
+        assertEquals(Messages.get(CustomerService.NO_LONGER_EXISTS),
                 generalError(() -> service.save(c.id(), new CustomerInput("Aigul", PHONE, null, null))));
         assertTrue(service.search("").isEmpty(), "the update did not create a new row");
     }
@@ -208,8 +209,8 @@ class CustomerServiceTest {
 
     @Test
     void deletingACustomerThatNoLongerExistsIsReported() {
-        assertEquals(CustomerService.NO_LONGER_EXISTS, generalError(() -> service.checkCanDelete(999)));
-        assertEquals(CustomerService.NO_LONGER_EXISTS, generalError(() -> service.delete(999)));
+        assertEquals(Messages.get(CustomerService.NO_LONGER_EXISTS), generalError(() -> service.checkCanDelete(999)));
+        assertEquals(Messages.get(CustomerService.NO_LONGER_EXISTS), generalError(() -> service.delete(999)));
     }
 
     @Test

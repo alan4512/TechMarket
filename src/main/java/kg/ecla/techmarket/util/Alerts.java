@@ -9,15 +9,12 @@ import javafx.stage.Window;
 /** Styled confirmation and error alerts. */
 public final class Alerts {
 
-    private static final ButtonType DELETE = new ButtonType("Delete", ButtonData.OK_DONE);
-    private static final ButtonType OK = new ButtonType("OK", ButtonData.OK_DONE);
-
     private Alerts() {
     }
 
     /** @return true only if the user clicked "Delete" */
     public static boolean confirmDelete(Window owner, String title, String message) {
-        return deleteConfirmation(owner, title, message).showAndWait().filter(DELETE::equals).isPresent();
+        return isConfirmed(deleteConfirmation(owner, title, message));
     }
 
     /**
@@ -25,14 +22,16 @@ public final class Alerts {
      * so pressing Enter by accident does not delete anything.
      */
     public static Alert deleteConfirmation(Window owner, String title, String message) {
-        return dangerConfirmation(owner, title, message, DELETE, FormDialog.CANCEL);
+        return actionConfirmation(owner, title, message, Messages.get("button.delete"), Messages.get("button.cancel"));
     }
 
     /** @return true only if the user clicked the action button, for example "Cancel order" */
     public static boolean confirmAction(Window owner, String title, String message, String actionText, String keepText) {
-        return actionConfirmation(owner, title, message, actionText, keepText).showAndWait()
-                .filter(button -> button.getButtonData() == ButtonData.OK_DONE)
-                .isPresent();
+        return isConfirmed(actionConfirmation(owner, title, message, actionText, keepText));
+    }
+
+    private static boolean isConfirmed(Alert question) {
+        return question.showAndWait().filter(button -> button.getButtonData() == ButtonData.OK_DONE).isPresent();
     }
 
     /**
@@ -40,11 +39,8 @@ public final class Alerts {
      * the other one ({@code keepText}, for example "Keep order") is the default.
      */
     public static Alert actionConfirmation(Window owner, String title, String message, String actionText, String keepText) {
-        return dangerConfirmation(owner, title, message, new ButtonType(actionText, ButtonData.OK_DONE),
-                new ButtonType(keepText, ButtonData.CANCEL_CLOSE));
-    }
-
-    private static Alert dangerConfirmation(Window owner, String title, String message, ButtonType action, ButtonType keep) {
+        ButtonType action = new ButtonType(actionText, ButtonData.OK_DONE);
+        ButtonType keep = new ButtonType(keepText, ButtonData.CANCEL_CLOSE);
         Alert alert = styled(new Alert(Alert.AlertType.CONFIRMATION, message, action, keep), owner);
         alert.setTitle(title);
         alert.setHeaderText(title);
@@ -58,9 +54,10 @@ public final class Alerts {
     }
 
     public static void error(Window owner, String message) {
-        Alert alert = styled(new Alert(Alert.AlertType.ERROR, message, OK), owner);
+        Alert alert = styled(new Alert(Alert.AlertType.ERROR, message,
+                new ButtonType(Messages.get("button.ok"), ButtonData.OK_DONE)), owner);
         alert.setTitle("TechMarket");
-        alert.setHeaderText("This action could not be completed");
+        alert.setHeaderText(Messages.get("error.actionFailed"));
         alert.showAndWait();
     }
 
@@ -69,7 +66,7 @@ public final class Alerts {
             alert.initOwner(owner);
         }
         alert.setGraphic(null);
-        alert.getDialogPane().getStylesheets().add(Navigator.stylesheet());
+        Navigator.applyTheme(alert.getDialogPane());
         return alert;
     }
 }

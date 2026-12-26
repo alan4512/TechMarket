@@ -16,6 +16,7 @@ import kg.ecla.techmarket.db.Transactions;
 import kg.ecla.techmarket.model.Order;
 import kg.ecla.techmarket.model.OrderItem;
 import kg.ecla.techmarket.model.OrderStatus;
+import kg.ecla.techmarket.util.Messages;
 
 /**
  * SQL access for orders and their lines (order_items).
@@ -65,7 +66,7 @@ public class OrderDao {
                 }
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot search orders", e);
+            throw SqlErrors.translate(Messages.get("db.orders.search"), e);
         }
         return orders;
     }
@@ -78,7 +79,7 @@ public class OrderDao {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot load order", e);
+            throw SqlErrors.translate(Messages.get("db.order.load"), e);
         }
     }
 
@@ -97,7 +98,7 @@ public class OrderDao {
                 }
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot load order items", e);
+            throw SqlErrors.translate(Messages.get("db.order.items"), e);
         }
         return items;
     }
@@ -130,7 +131,7 @@ public class OrderDao {
                 return orderId;
             });
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot create order", e);
+            throw SqlErrors.translate(Messages.get("db.order.create"), e);
         }
     }
 
@@ -157,7 +158,7 @@ public class OrderDao {
                 return null;
             });
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot cancel order", e);
+            throw SqlErrors.translate(Messages.get("db.order.cancel"), e);
         }
     }
 

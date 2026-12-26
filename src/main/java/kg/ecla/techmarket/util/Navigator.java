@@ -5,9 +5,11 @@ import java.io.UncheckedIOException;
 import java.net.URL;
 import java.util.Objects;
 
+import javafx.application.ColorScheme;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.DialogPane;
 
 import kg.ecla.techmarket.controller.LoginController;
 import kg.ecla.techmarket.service.AppContext;
@@ -23,9 +25,21 @@ public final class Navigator {
     private Navigator() {
     }
 
-    /** URL of the application stylesheet. Dialogs have their own scene, so they add it explicitly. */
+    /** URL of the application stylesheet. */
     public static String stylesheet() {
         return Objects.requireNonNull(Navigator.class.getResource(STYLESHEET), "app.css not found").toExternalForm();
+    }
+
+    /** The colours of the app for the main window, with a dark title bar where Windows supports it. */
+    public static void applyTheme(Scene window) {
+        window.getStylesheets().add(stylesheet());
+        window.getPreferences().setColorScheme(ColorScheme.DARK);
+    }
+
+    /** The same for a dialog, which has its own window. */
+    public static void applyTheme(DialogPane dialog) {
+        dialog.getStylesheets().add(stylesheet());
+        dialog.getScene().getPreferences().setColorScheme(ColorScheme.DARK);
     }
 
     public static void init(Scene appScene) {
@@ -55,7 +69,7 @@ public final class Navigator {
      */
     public static void showRegister() {
         if (AppContext.auth().hasUsers()) {
-            showLogin(null).showError(AuthService.REGISTRATION_CLOSED);
+            showLogin(null).showError(Messages.get(AuthService.REGISTRATION_CLOSED));
             return;
         }
         scene.setRoot(load(loader("register.fxml")));
@@ -65,10 +79,11 @@ public final class Navigator {
         scene.setRoot(load(loader("main.fxml")));
     }
 
+    /** Loads a screen; its {@code %key} texts come from {@link Messages} in the current language. */
     public static FXMLLoader loader(String fxmlName) {
         URL url = Objects.requireNonNull(Navigator.class.getResource(FXML_BASE + fxmlName),
                 fxmlName + " not found");
-        return new FXMLLoader(url);
+        return new FXMLLoader(url, Messages.bundle());
     }
 
     public static Parent load(FXMLLoader loader) {

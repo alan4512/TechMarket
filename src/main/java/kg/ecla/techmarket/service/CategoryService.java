@@ -8,6 +8,7 @@ import kg.ecla.techmarket.dao.CategoryDao;
 import kg.ecla.techmarket.db.ConstraintViolationException;
 import kg.ecla.techmarket.model.Category;
 import kg.ecla.techmarket.model.CategorySummary;
+import kg.ecla.techmarket.util.Messages;
 
 /**
  * Category rules: a unique name of 2-50 characters (compared case-insensitively in any alphabet), an
@@ -19,8 +20,9 @@ public class CategoryService {
     public static final String DESCRIPTION = "description";
     static final int MAX_NAME_LENGTH = 50;
     static final int MAX_DESCRIPTION_LENGTH = 200;
-    private static final String DUPLICATE_NAME = "A category with this name already exists";
-    static final String NO_LONGER_EXISTS = "This category no longer exists. It may have been deleted.";
+    /** Keys of the messages. */
+    private static final String DUPLICATE_NAME = "category.name.taken";
+    static final String NO_LONGER_EXISTS = "category.gone";
 
     private final CategoryDao dao;
 
@@ -60,7 +62,7 @@ public class CategoryService {
         Category category = findDeletable(id);
         try {
             if (!dao.delete(id)) {
-                throw new ValidationException(NO_LONGER_EXISTS);
+                throw new ValidationException(Messages.get(NO_LONGER_EXISTS));
             }
         } catch (ConstraintViolationException e) {
             // The foreign key (ON DELETE RESTRICT) is the safety net if a product was added after our check.
@@ -73,10 +75,7 @@ public class CategoryService {
 
     /** The message shown when someone tries to delete a category that still holds products. */
     static String inUseMessage(String categoryName, int productCount) {
-        String start = "\"" + categoryName + "\" cannot be deleted because it contains ";
-        return productCount == 1
-                ? start + "1 product. Move it to another category or delete it first."
-                : start + productCount + " products. Move them to another category or delete them first.";
+        return Messages.count("category.inUse", productCount, categoryName);
     }
 
     private Category save(Long id, String name, String description) throws ValidationException {
@@ -85,7 +84,7 @@ public class CategoryService {
         Map<String, String> errors = new LinkedHashMap<>();
         validateName(cleanName, id == null ? 0 : id, errors);
         if (cleanDescription.length() > MAX_DESCRIPTION_LENGTH) {
-            errors.put(DESCRIPTION, "Description must be at most " + MAX_DESCRIPTION_LENGTH + " characters");
+            errors.put(DESCRIPTION, Messages.get("category.description.tooLong", MAX_DESCRIPTION_LENGTH));
         }
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
@@ -97,20 +96,20 @@ public class CategoryService {
                 return new Category(dao.insert(category), category.name(), category.description());
             }
             if (!dao.update(category)) {
-                throw new ValidationException(NO_LONGER_EXISTS);
+                throw new ValidationException(Messages.get(NO_LONGER_EXISTS));
             }
             return category;
         } catch (ConstraintViolationException e) {
             // The UNIQUE constraint is the safety net if the name was taken after our check.
             if (e.type() == ConstraintViolationException.Type.UNIQUE) {
-                throw new ValidationException(Map.of(NAME, DUPLICATE_NAME));
+                throw new ValidationException(Map.of(NAME, Messages.get(DUPLICATE_NAME)));
             }
             throw e;
         }
     }
 
     private Category findDeletable(long id) throws ValidationException {
-        Category category = dao.findById(id).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+        Category category = dao.findById(id).orElseThrow(() -> new ValidationException(Messages.get(NO_LONGER_EXISTS)));
         int productCount = dao.countProducts(id);
         if (productCount > 0) {
             throw new ValidationException(inUseMessage(category.name(), productCount));
@@ -120,13 +119,13 @@ public class CategoryService {
 
     private void validateName(String name, long excludeId, Map<String, String> errors) {
         if (name.isEmpty()) {
-            errors.put(NAME, "Category name is required");
+            errors.put(NAME, Messages.get("category.name.required"));
         } else if (name.length() < 2) {
-            errors.put(NAME, "Name must be at least 2 characters");
+            errors.put(NAME, Messages.get("name.tooShort"));
         } else if (name.length() > MAX_NAME_LENGTH) {
-            errors.put(NAME, "Name must be at most " + MAX_NAME_LENGTH + " characters");
+            errors.put(NAME, Messages.get("name.tooLong", MAX_NAME_LENGTH));
         } else if (dao.existsByName(name, excludeId)) {
-            errors.put(NAME, DUPLICATE_NAME);
+            errors.put(NAME, Messages.get(DUPLICATE_NAME));
         }
     }
 

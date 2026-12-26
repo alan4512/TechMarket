@@ -15,6 +15,8 @@ import java.util.Set;
 import org.sqlite.SQLiteErrorCode;
 import org.sqlite.SQLiteException;
 
+import kg.ecla.techmarket.util.Messages;
+
 /**
  * Owns the SQLite file location, hands out connections and creates the schema.
  * The database lives in the user's home directory, never in the install directory.
@@ -224,12 +226,12 @@ public final class Database {
         try {
             Files.createDirectories(file.getParent());
         } catch (IOException e) {
-            throw new DataAccessException("Cannot create data folder " + file.getParent(), e);
+            throw new DataAccessException(Messages.get("db.folder", file.getParent()), e);
         }
         try (Connection c = getConnection()) {
             createSchema(c);
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot initialise database schema", e);
+            throw new DataAccessException(Messages.get("db.schema"), e);
         }
     }
 

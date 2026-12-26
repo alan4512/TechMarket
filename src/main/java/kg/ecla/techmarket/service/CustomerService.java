@@ -10,6 +10,7 @@ import kg.ecla.techmarket.dao.CustomerDao;
 import kg.ecla.techmarket.db.ConstraintViolationException;
 import kg.ecla.techmarket.model.Customer;
 import kg.ecla.techmarket.model.CustomerInput;
+import kg.ecla.techmarket.util.Messages;
 
 /**
  * Customer rules:
@@ -35,7 +36,8 @@ public class CustomerService {
     static final int MAX_PHONE_DIGITS = 15;
     static final int MAX_EMAIL_LENGTH = 100;
     static final int MAX_ADDRESS_LENGTH = 200;
-    static final String NO_LONGER_EXISTS = "This customer no longer exists. It may have been deleted.";
+    /** Key of the message. */
+    static final String NO_LONGER_EXISTS = "customer.gone";
     private static final Pattern PHONE_CHARACTERS = Pattern.compile("\\+?[0-9 ()-]+");
     private static final Pattern EMAIL_FORMAT = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
 
@@ -74,9 +76,9 @@ public class CustomerService {
         } else if (dao.update(customer)) {
             savedId = id;
         } else {
-            throw new ValidationException(NO_LONGER_EXISTS);
+            throw new ValidationException(Messages.get(NO_LONGER_EXISTS));
         }
-        return dao.findById(savedId).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+        return dao.findById(savedId).orElseThrow(() -> new ValidationException(Messages.get(NO_LONGER_EXISTS)));
     }
 
     /**
@@ -93,7 +95,7 @@ public class CustomerService {
         Customer customer = findDeletable(id);
         try {
             if (!dao.delete(id)) {
-                throw new ValidationException(NO_LONGER_EXISTS);
+                throw new ValidationException(Messages.get(NO_LONGER_EXISTS));
             }
         } catch (ConstraintViolationException e) {
             // The foreign key (ON DELETE RESTRICT) is the safety net if an order was added after our check.
@@ -106,13 +108,11 @@ public class CustomerService {
 
     /** The message shown when someone tries to delete a customer who has orders. */
     static String inUseMessage(String customerName, int orderCount) {
-        String start = "\"" + customerName + "\" cannot be deleted because this customer has ";
-        String orders = orderCount == 1 ? "1 order" : orderCount + " orders";
-        return start + orders + ". Customers with orders are kept for the sales history.";
+        return Messages.count("customer.inUse", orderCount, customerName);
     }
 
     private Customer findDeletable(long id) throws ValidationException {
-        Customer customer = dao.findById(id).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+        Customer customer = dao.findById(id).orElseThrow(() -> new ValidationException(Messages.get(NO_LONGER_EXISTS)));
         int orderCount = dao.countOrders(id);
         if (orderCount > 0) {
             throw new ValidationException(inUseMessage(customer.name(), orderCount));
@@ -123,11 +123,11 @@ public class CustomerService {
     private static String validateName(String raw, Map<String, String> errors) {
         String name = trim(raw);
         if (name.isEmpty()) {
-            errors.put(NAME, "Customer name is required");
+            errors.put(NAME, Messages.get("customer.name.required"));
         } else if (name.length() < 2) {
-            errors.put(NAME, "Name must be at least 2 characters");
+            errors.put(NAME, Messages.get("name.tooShort"));
         } else if (name.length() > MAX_NAME_LENGTH) {
-            errors.put(NAME, "Name must be at most " + MAX_NAME_LENGTH + " characters");
+            errors.put(NAME, Messages.get("name.tooLong", MAX_NAME_LENGTH));
         }
         return name;
     }
@@ -135,13 +135,13 @@ public class CustomerService {
     private static String validatePhone(String raw, Map<String, String> errors) {
         String phone = trim(raw);
         if (phone.isEmpty()) {
-            errors.put(PHONE, "Phone is required");
+            errors.put(PHONE, Messages.get("customer.phone.required"));
         } else if (!PHONE_CHARACTERS.matcher(phone).matches()) {
-            errors.put(PHONE, "Use only digits, spaces, brackets, hyphens and a + at the start");
+            errors.put(PHONE, Messages.get("customer.phone.characters"));
         } else {
             long digits = phone.chars().filter(ch -> ch >= '0' && ch <= '9').count();
             if (digits < MIN_PHONE_DIGITS || digits > MAX_PHONE_DIGITS) {
-                errors.put(PHONE, "Phone must have " + MIN_PHONE_DIGITS + " to " + MAX_PHONE_DIGITS + " digits");
+                errors.put(PHONE, Messages.get("customer.phone.digits", MIN_PHONE_DIGITS, MAX_PHONE_DIGITS));
             }
         }
         return phone;
@@ -154,9 +154,9 @@ public class CustomerService {
             return null;
         }
         if (email.length() > MAX_EMAIL_LENGTH) {
-            errors.put(EMAIL, "Email must be at most " + MAX_EMAIL_LENGTH + " characters");
+            errors.put(EMAIL, Messages.get("customer.email.tooLong", MAX_EMAIL_LENGTH));
         } else if (!EMAIL_FORMAT.matcher(email).matches()) {
-            errors.put(EMAIL, "Enter a valid email, for example name@example.com");
+            errors.put(EMAIL, Messages.get("customer.email.invalid"));
         }
         return email;
     }
@@ -168,7 +168,7 @@ public class CustomerService {
             return null;
         }
         if (address.length() > MAX_ADDRESS_LENGTH) {
-            errors.put(ADDRESS, "Address must be at most " + MAX_ADDRESS_LENGTH + " characters");
+            errors.put(ADDRESS, Messages.get("customer.address.tooLong", MAX_ADDRESS_LENGTH));
         }
         return address;
     }

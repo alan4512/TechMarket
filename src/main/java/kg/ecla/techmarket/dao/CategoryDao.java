@@ -13,6 +13,7 @@ import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.db.SqlErrors;
 import kg.ecla.techmarket.model.Category;
 import kg.ecla.techmarket.model.CategorySummary;
+import kg.ecla.techmarket.util.Messages;
 
 /** SQL access for the categories table, including how many products each category holds. */
 public class CategoryDao {
@@ -34,7 +35,7 @@ public class CategoryDao {
                 categories.add(map(rs));
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot load categories", e);
+            throw SqlErrors.translate(Messages.get("db.categories.load"), e);
         }
         return categories;
     }
@@ -58,7 +59,7 @@ public class CategoryDao {
                 }
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot search categories", e);
+            throw SqlErrors.translate(Messages.get("db.categories.search"), e);
         }
         return summaries;
     }
@@ -71,7 +72,7 @@ public class CategoryDao {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot load category", e);
+            throw SqlErrors.translate(Messages.get("db.category.load"), e);
         }
     }
 
@@ -84,7 +85,7 @@ public class CategoryDao {
                 return rs.next() ? rs.getInt(1) : 0;
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot count the products of the category", e);
+            throw SqlErrors.translate(Messages.get("db.category.countProducts"), e);
         }
     }
 
@@ -98,7 +99,7 @@ public class CategoryDao {
                 return rs.next() && rs.getInt(1) == 1;
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot check category name", e);
+            throw SqlErrors.translate(Messages.get("db.category.checkName"), e);
         }
     }
 
@@ -114,7 +115,7 @@ public class CategoryDao {
                 return keys.next() ? keys.getLong(1) : -1;
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot create category", e);
+            throw SqlErrors.translate(Messages.get("db.category.create"), e);
         }
     }
 
@@ -127,7 +128,7 @@ public class CategoryDao {
             ps.setLong(3, category.id());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot update category", e);
+            throw SqlErrors.translate(Messages.get("db.category.update"), e);
         }
     }
 
@@ -141,7 +142,7 @@ public class CategoryDao {
             ps.setLong(1, id);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot delete category", e);
+            throw SqlErrors.translate(Messages.get("db.category.delete"), e);
         }
     }
 

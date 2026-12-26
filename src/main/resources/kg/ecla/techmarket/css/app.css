@@ -1,42 +1,66 @@
-/* TechMarket light theme.
-   Palette: bg #F7F8FA, surface #FFFFFF, text #172033, muted #718096, accent #2563EB,
-   border #E5E7EB, success #16A34A, danger #DC2626.
-   Dialogs have their own scene whose root is outside the dialog pane, so the colour
-   variables are declared on .dialog-pane as well. */
+/* TechMarket "Dark Enterprise" theme.
+   Every colour of the app is defined in this first block; the rules below use only these variables.
+   Orange is light, so text on it is dark (-tm-on-accent): white on orange would be hard to read (2.4:1).
+   Dialogs have their own scene whose root is outside the dialog pane, so the variables are declared on
+   .dialog-pane as well. */
 .root, .dialog-pane {
-    -tm-bg: #F7F8FA;
-    -tm-surface: #FFFFFF;
-    -tm-text: #172033;
-    -tm-muted: #718096;
-    -tm-accent: #2563EB;
-    -tm-accent-hover: #1D4ED8;
-    -tm-accent-soft: #EFF4FF;
-    -tm-border: #E5E7EB;
-    -tm-success: #16A34A;
-    -tm-danger: #DC2626;
-    -tm-warn: #D97706;
+    -tm-bg: #121212;
+    -tm-sidebar: #191919;
+    -tm-surface: #202020;
+    -tm-input: #292929;
+    -tm-hover: #333333;
+    -tm-table-header: #262626;
+    -tm-text: #F5F5F5;
+    -tm-muted: #A3A3A3;
+    -tm-accent: #FF8A00;
+    -tm-accent-hover: #FFA133;
+    -tm-accent-soft: #3D2C17;
+    -tm-accent-disabled: #8A5A1F;
+    -tm-on-accent: #121212;
+    -tm-border: #3A3A3A;
+    -tm-field-border: #7A7A7A;
+    -tm-thumb: #5A5A5A;
+    -tm-success: #4ADE80;
+    -tm-success-soft: #17321F;
+    -tm-warn: #FACC15;
+    -tm-warn-soft: #3A3212;
+    -tm-danger: #F87171;
+    -tm-danger-soft: #3F1F1F;
+    -tm-danger-fill: #DC2626;
+    -tm-danger-fill-hover: #B91C1C;
+    -tm-on-danger: #FFFFFF;
+    -tm-shadow: rgba(0,0,0,0.45);
+    -tm-glow: rgba(255,138,0,0.22);
+
+    /* The default JavaFX theme (Modena) derives the colours of everything not styled below from these. */
+    -fx-base: -tm-surface;
+    -fx-background: -tm-surface;
+    -fx-control-inner-background: -tm-input;
+    -fx-control-inner-background-alt: -tm-input;
+    -fx-accent: -tm-accent;
+    -fx-focus-color: -tm-accent;
+    -fx-faint-focus-color: transparent;
+    -fx-selection-bar-text: -tm-on-accent;
+    -fx-selection-bar-non-focused: -tm-accent-soft;
 
     -fx-font-family: "Segoe UI", "Inter", sans-serif;
     -fx-font-size: 14px;
     -fx-text-fill: -tm-text;
-    -fx-accent: -tm-accent;
-    -fx-focus-color: -tm-accent;
-    -fx-faint-focus-color: transparent;
 }
 
-/* Labels get their colour from -fx-background by default; inside transparent containers that
-   turns white, so set it explicitly. Specific classes below override it. */
+/* Set explicitly: by default a label derives its colour from the background it is on. Specific classes below
+   override it. */
 .label { -fx-text-fill: -tm-text; }
 
 /* ---------- layout ---------- */
 .app-root, .auth-root, .content-host { -fx-background-color: -tm-bg; }
 .top-bar {
-    -fx-background-color: -tm-surface;
+    -fx-background-color: -tm-sidebar;
     -fx-padding: 12 24 12 24;
     -fx-border-color: transparent transparent -tm-border transparent;
 }
 .sidebar {
-    -fx-background-color: -tm-surface;
+    -fx-background-color: -tm-sidebar;
     -fx-padding: 20 14 20 14;
     -fx-border-color: transparent -tm-border transparent transparent;
 }
@@ -52,7 +76,7 @@
 .card-title { -fx-font-size: 16px; -fx-font-weight: bold; }
 .logo-text { -fx-font-size: 18px; -fx-font-weight: bold; }
 .logo-mark {
-    -fx-background-color: -tm-accent; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 18px;
+    -fx-background-color: -tm-accent; -fx-text-fill: -tm-on-accent; -fx-font-weight: bold; -fx-font-size: 18px;
     -fx-background-radius: 10; -fx-min-width: 38; -fx-min-height: 38; -fx-alignment: center;
 }
 
@@ -63,10 +87,10 @@
     -fx-border-color: -tm-border;
     -fx-border-radius: 14;
     -fx-padding: 20;
-    -fx-effect: dropshadow(gaussian, rgba(16,24,40,0.06), 12, 0, 0, 2);
+    -fx-effect: dropshadow(gaussian, -tm-shadow, 12, 0, 0, 2);
 }
 .stat-card { -fx-padding: 18 20 18 20; }
-.stat-card:hover { -fx-effect: dropshadow(gaussian, rgba(37,99,235,0.14), 16, 0, 0, 4); }
+.stat-card:hover { -fx-effect: dropshadow(gaussian, -tm-glow, 16, 0, 0, 4); }
 .stat-caption { -fx-text-fill: -tm-muted; -fx-font-size: 13px; }
 .stat-value { -fx-font-size: 28px; -fx-font-weight: bold; }
 .stat-value-accent { -fx-text-fill: -tm-accent; }
@@ -79,37 +103,39 @@
     -fx-border-color: -tm-border;
     -fx-border-radius: 16;
     -fx-padding: 36;
-    -fx-effect: dropshadow(gaussian, rgba(16,24,40,0.10), 28, 0, 0, 8);
+    -fx-effect: dropshadow(gaussian, -tm-shadow, 28, 0, 0, 8);
 }
 .auth-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-padding: 16 0 0 0; }
 .error-label {
-    -fx-text-fill: -tm-danger; -fx-background-color: #FEF2F2; -fx-background-radius: 8;
+    -fx-text-fill: -tm-danger; -fx-background-color: -tm-danger-soft; -fx-background-radius: 8;
     -fx-padding: 8 12 8 12; -fx-font-size: 13px; -fx-max-width: infinity;
 }
 .notice-label {
-    -fx-text-fill: -tm-success; -fx-background-color: #F0FDF4; -fx-background-radius: 8;
+    -fx-text-fill: -tm-success; -fx-background-color: -tm-success-soft; -fx-background-radius: 8;
     -fx-padding: 8 12 8 12; -fx-font-size: 13px; -fx-max-width: infinity;
 }
 .warning-label {
-    -fx-text-fill: #B45309; -fx-background-color: #FEF3C7; -fx-background-radius: 8;
+    -fx-text-fill: -tm-warn; -fx-background-color: -tm-warn-soft; -fx-background-radius: 8;
     -fx-padding: 8 12 8 12; -fx-font-size: 13px; -fx-max-width: infinity;
 }
 
 /* ---------- inputs & buttons ---------- */
+.text-input { -fx-text-fill: -tm-text; }
+.text-input:focused { -fx-highlight-text-fill: -tm-on-accent; }
 .text-field, .password-field {
-    -fx-background-color: -tm-surface;
-    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-background-color: -tm-input;
+    -fx-border-color: -tm-field-border; -fx-border-radius: 10; -fx-background-radius: 10;
     -fx-padding: 10 12 10 12;
-    -fx-prompt-text-fill: #A0AEC0;
+    -fx-prompt-text-fill: -tm-muted;
 }
-.text-field:focused, .password-field:focused { -fx-border-color: -tm-accent; -fx-effect: dropshadow(gaussian, rgba(37,99,235,0.18), 6, 0, 0, 0); }
+.text-field:focused, .password-field:focused { -fx-border-color: -tm-accent; -fx-effect: dropshadow(gaussian, -tm-glow, 6, 0, 0, 0); }
 
 .primary-button {
-    -fx-background-color: -tm-accent; -fx-text-fill: white; -fx-font-weight: bold;
+    -fx-background-color: -tm-accent; -fx-text-fill: -tm-on-accent; -fx-font-weight: bold;
     -fx-background-radius: 10; -fx-padding: 11 18 11 18; -fx-cursor: hand;
 }
 .primary-button:hover { -fx-background-color: -tm-accent-hover; }
-.primary-button:disabled { -fx-background-color: #93B4F5; -fx-opacity: 1; }
+.primary-button:disabled { -fx-background-color: -tm-accent-disabled; -fx-opacity: 1; }
 .hyperlink { -fx-text-fill: -tm-accent; -fx-font-weight: bold; }
 
 /* ---------- sidebar navigation ---------- */
@@ -117,19 +143,19 @@
     -fx-background-color: transparent; -fx-text-fill: -tm-muted; -fx-font-weight: bold;
     -fx-background-radius: 10; -fx-padding: 11 14 11 14; -fx-alignment: center-left; -fx-cursor: hand;
 }
-.nav-button:hover { -fx-background-color: #F3F4F6; -fx-text-fill: -tm-text; }
+.nav-button:hover { -fx-background-color: -tm-hover; -fx-text-fill: -tm-text; }
 .nav-button:selected { -fx-background-color: -tm-accent-soft; -fx-text-fill: -tm-accent; }
 .logout-button {
     -fx-background-color: transparent; -fx-text-fill: -tm-danger; -fx-font-weight: bold;
     -fx-background-radius: 10; -fx-padding: 11 14 11 14; -fx-alignment: center-left; -fx-cursor: hand;
     -fx-border-color: -tm-border; -fx-border-radius: 10;
 }
-.logout-button:hover { -fx-background-color: #FEF2F2; }
+.logout-button:hover { -fx-background-color: -tm-danger-soft; }
 
 /* ---------- user chip ---------- */
 .user-chip { -fx-padding: 4 12 4 6; -fx-background-radius: 24; -fx-border-color: -tm-border; -fx-border-radius: 24; }
 .avatar {
-    -fx-background-color: -tm-accent; -fx-text-fill: white; -fx-font-weight: bold;
+    -fx-background-color: -tm-accent; -fx-text-fill: -tm-on-accent; -fx-font-weight: bold;
     -fx-background-radius: 20; -fx-min-width: 32; -fx-min-height: 32; -fx-alignment: center;
 }
 .user-name { -fx-font-weight: bold; }
@@ -141,60 +167,72 @@
 }
 .table-view .column-header-background { -fx-background-color: transparent; }
 .table-view .column-header, .table-view .filler {
-    -fx-background-color: #F9FAFB; -fx-size: 40;
+    -fx-background-color: -tm-table-header; -fx-size: 40;
     -fx-border-color: transparent transparent -tm-border transparent;
 }
 .table-view .column-header .label { -fx-text-fill: -tm-muted; -fx-font-weight: bold; -fx-font-size: 12px; -fx-alignment: center-left; }
-.table-row-cell { -fx-background-color: transparent; -fx-cell-size: 42; -fx-border-color: transparent transparent #F1F2F4 transparent; }
-.table-row-cell:hover { -fx-background-color: #F9FAFB; }
+.table-row-cell { -fx-background-color: transparent; -fx-cell-size: 42; -fx-border-color: transparent transparent -tm-border transparent; }
+.table-row-cell:hover { -fx-background-color: -tm-hover; }
 .table-row-cell:empty, .table-row-cell:empty:hover { -fx-background-color: transparent; -fx-border-color: transparent; }
 .table-row-cell:selected { -fx-background-color: -tm-accent-soft; }
 /* No vertical cell borders, also not in selected rows (the default theme adds them there). */
 .table-cell { -fx-text-fill: -tm-text; -fx-alignment: center-left; -fx-padding: 0 8 0 8; -fx-border-color: transparent; }
-.table-row-cell:selected .table-cell { -fx-text-fill: -tm-text; }
+/* The selection colour would swallow the normal outline of the row actions and the colour of a badge. */
+.table-row-cell:selected .table-cell { -fx-text-fill: -tm-text; -tm-border: -tm-field-border; }
+.table-row-cell:selected .badge { -fx-background-color: -tm-surface; }
 .table-view:focused { -fx-background-color: transparent; }
 
 /* ---------- charts ---------- */
 .chart-plot-background { -fx-background-color: transparent; }
 .chart-vertical-grid-lines { -fx-stroke: transparent; }
-.chart-horizontal-grid-lines { -fx-stroke: #EEF0F3; }
-.axis { -fx-tick-label-fill: -tm-muted; }
+.chart-horizontal-grid-lines { -fx-stroke: -tm-border; }
+.axis { AXIS_COLOR: -tm-field-border; -fx-tick-label-fill: -tm-muted; }
 .axis-tick-mark, .axis-minor-tick-mark { -fx-stroke: transparent; }
 .chart-bar { -fx-bar-fill: -tm-accent; -fx-background-radius: 6 6 0 0; }
 .chart-bar:hover { -fx-bar-fill: -tm-accent-hover; }
 .report-line-chart .chart-series-line { -fx-stroke: -tm-accent; -fx-stroke-width: 2.5px; }
-.report-line-chart .chart-line-symbol { -fx-background-color: -tm-accent, white; -fx-background-radius: 5; -fx-padding: 4; }
+.report-line-chart .chart-line-symbol { -fx-background-color: -tm-accent, -tm-surface; -fx-background-radius: 5; -fx-padding: 4; }
 
 /* ---------- scrollbars ---------- */
 .scroll-bar { -fx-background-color: transparent; }
-.scroll-bar .thumb { -fx-background-color: #D1D5DB; -fx-background-radius: 6; }
+.scroll-bar .thumb { -fx-background-color: -tm-thumb; -fx-background-radius: 6; }
+.scroll-bar .thumb:hover, .scroll-bar .thumb:pressed { -fx-background-color: -tm-muted; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; }
 .scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-padding: 0; -fx-shape: ""; }
 
+/* ---------- pop-ups that JavaFX creates itself: tooltips and the menu of text fields ---------- */
+.tooltip {
+    -fx-background-color: -tm-hover; -fx-text-fill: -tm-text; -fx-font-size: 12px;
+    -fx-background-radius: 6; -fx-border-color: -tm-field-border; -fx-border-radius: 6; -fx-padding: 6 10 6 10;
+}
+.context-menu { -fx-background-color: -tm-input; -fx-border-color: -tm-field-border; -fx-padding: 4; }
+.context-menu .menu-item:focused { -fx-background-color: -tm-accent-soft; }
+.context-menu .menu-item > .label, .context-menu .menu-item:focused > .label { -fx-text-fill: -tm-text; }
+
 /* ---------- secondary buttons ---------- */
 .secondary-button {
-    -fx-background-color: -tm-surface; -fx-text-fill: -tm-text; -fx-font-weight: bold;
-    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-background-color: -tm-input; -fx-text-fill: -tm-text; -fx-font-weight: bold;
+    -fx-border-color: -tm-field-border; -fx-border-radius: 10; -fx-background-radius: 10;
     -fx-padding: 10 14 10 14; -fx-cursor: hand;
 }
-.secondary-button:hover { -fx-background-color: #F3F4F6; }
+.secondary-button:hover { -fx-background-color: -tm-hover; }
 
 /* ---------- search & combo boxes ---------- */
 .search-field { -fx-padding: 10 12 10 38; }
 .search-icon { -fx-fill: -tm-muted; }
 .combo-box {
-    -fx-background-color: -tm-surface;
-    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-background-color: -tm-input;
+    -fx-border-color: -tm-field-border; -fx-border-radius: 10; -fx-background-radius: 10;
     -fx-padding: 3 4 3 4;
 }
-.combo-box:hover { -fx-border-color: #CBD5E1; }
+.combo-box:hover { -fx-border-color: -tm-muted; }
 .combo-box:focused { -fx-border-color: -tm-accent; }
 .combo-box .list-cell { -fx-background-color: transparent; -fx-text-fill: -tm-text; -fx-padding: 6 8 6 8; }
 .combo-box .arrow { -fx-background-color: -tm-muted; }
 .combo-box-popup .list-view {
     -fx-background-color: -tm-surface; -fx-background-radius: 10;
     -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-padding: 4;
-    -fx-effect: dropshadow(gaussian, rgba(16,24,40,0.12), 16, 0, 0, 4);
+    -fx-effect: dropshadow(gaussian, -tm-shadow, 16, 0, 0, 4);
 }
 .combo-box-popup .list-view .list-cell { -fx-padding: 8 10 8 10; -fx-background-radius: 6; }
 .combo-box-popup .list-view .list-cell:hover,
@@ -202,17 +240,17 @@
 
 /* ---------- table extras: status badges and row actions ---------- */
 .badge { -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 3 10 3 10; -fx-background-radius: 999; }
-.badge-success { -fx-text-fill: #15803D; -fx-background-color: #DCFCE7; }
-.badge-warn { -fx-text-fill: #B45309; -fx-background-color: #FEF3C7; }
-.badge-danger { -fx-text-fill: #B91C1C; -fx-background-color: #FEE2E2; }
+.badge-success { -fx-text-fill: -tm-success; -fx-background-color: -tm-success-soft; }
+.badge-warn { -fx-text-fill: -tm-warn; -fx-background-color: -tm-warn-soft; }
+.badge-danger { -fx-text-fill: -tm-danger; -fx-background-color: -tm-danger-soft; }
 .table-action {
     -fx-background-color: transparent; -fx-text-fill: -tm-accent; -fx-font-weight: bold; -fx-font-size: 12px;
     -fx-border-color: -tm-border; -fx-border-radius: 8; -fx-background-radius: 8;
     -fx-padding: 4 10 4 10; -fx-cursor: hand;
 }
-.table-action:hover { -fx-background-color: -tm-accent-soft; -fx-border-color: #BFD3FE; }
+.table-action:hover { -fx-background-color: -tm-accent-soft; -fx-border-color: -tm-accent; }
 .table-action-danger { -fx-text-fill: -tm-danger; }
-.table-action-danger:hover { -fx-background-color: #FEF2F2; -fx-border-color: #FECACA; }
+.table-action-danger:hover { -fx-background-color: -tm-danger-soft; -fx-border-color: -tm-danger; }
 /* Secondary cell text (an empty description, a count of 0), muted in selected rows too. */
 .table-cell.cell-muted, .table-row-cell:selected .table-cell.cell-muted { -fx-text-fill: -tm-muted; }
 
@@ -221,11 +259,13 @@
 .field-hint { -fx-text-fill: -tm-muted; -fx-font-size: 12px; }
 .form-error { -fx-text-fill: -tm-danger; -fx-font-size: 12px; }
 .text-area {
-    -fx-background-color: -tm-surface;
-    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-background-radius: 10;
-    -fx-prompt-text-fill: #A0AEC0;
+    -fx-background-color: -tm-input;
+    -fx-border-color: -tm-field-border; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-prompt-text-fill: -tm-muted;
 }
-.text-area .content { -fx-background-color: -tm-surface; -fx-background-radius: 10; -fx-padding: 6 8 6 8; }
+/* Transparent, so that these inner layers do not cover the rounded border of the field. */
+.text-area > .scroll-pane > .viewport, .text-area .content, .text-area:focused .content { -fx-background-color: transparent; }
+.text-area .content { -fx-padding: 6 8 6 8; }
 .text-area:focused { -fx-border-color: -tm-accent; }
 /* Declared after :focused so that an invalid field stays red while it has focus. */
 .text-field.invalid, .text-area.invalid, .combo-box.invalid { -fx-border-color: -tm-danger; }
@@ -242,24 +282,24 @@
 .form-dialog > .content { -fx-padding: 24 24 8 24; }
 .dialog-pane > .button-bar > .container { -fx-padding: 14 24 22 24; }
 .dialog-pane .button-bar .button {
-    -fx-background-color: -tm-surface; -fx-text-fill: -tm-text; -fx-font-weight: bold;
-    -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-background-color: -tm-input; -fx-text-fill: -tm-text; -fx-font-weight: bold;
+    -fx-border-color: -tm-field-border; -fx-border-radius: 10; -fx-background-radius: 10;
     -fx-padding: 9 18 9 18; -fx-cursor: hand;
 }
-.dialog-pane .button-bar .button:hover { -fx-background-color: #F3F4F6; }
-.dialog-pane .button-bar .button:default { -fx-background-color: -tm-accent; -fx-text-fill: white; -fx-border-color: -tm-accent; }
+.dialog-pane .button-bar .button:hover { -fx-background-color: -tm-hover; }
+.dialog-pane .button-bar .button:default { -fx-background-color: -tm-accent; -fx-text-fill: -tm-on-accent; -fx-border-color: -tm-accent; }
 .dialog-pane .button-bar .button:default:hover { -fx-background-color: -tm-accent-hover; }
-.dialog-pane .button-bar .button.danger-button { -fx-background-color: -tm-danger; -fx-text-fill: white; -fx-border-color: -tm-danger; }
-.dialog-pane .button-bar .button.danger-button:hover { -fx-background-color: #B91C1C; }
+.dialog-pane .button-bar .button.danger-button { -fx-background-color: -tm-danger-fill; -fx-text-fill: -tm-on-danger; -fx-border-color: -tm-danger-fill; }
+.dialog-pane .button-bar .button.danger-button:hover { -fx-background-color: -tm-danger-fill-hover; }
 .dialog-pane .button-bar .button.neutral-button {
-    -fx-background-color: -tm-surface; -fx-text-fill: -tm-text; -fx-border-color: -tm-border;
+    -fx-background-color: -tm-input; -fx-text-fill: -tm-text; -fx-border-color: -tm-field-border;
 }
-.dialog-pane .button-bar .button.neutral-button:hover { -fx-background-color: #F3F4F6; }
+.dialog-pane .button-bar .button.neutral-button:hover { -fx-background-color: -tm-hover; }
 
 /* ---------- orders: lines table in the dialogs and the summary with the total ---------- */
 .table-view.order-items { -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-padding: 1; }
 .order-summary {
-    -fx-background-color: #F9FAFB; -fx-background-radius: 10;
+    -fx-background-color: -tm-table-header; -fx-background-radius: 10;
     -fx-border-color: -tm-border; -fx-border-radius: 10; -fx-padding: 12 16 12 16;
 }
 .order-total { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -tm-accent; }

@@ -30,7 +30,9 @@ import kg.ecla.techmarket.db.OldDatabases;
 import kg.ecla.techmarket.security.Session;
 import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.service.AuthService;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
+import kg.ecla.techmarket.util.PseudoLanguage;
 
 /** The first-run registration and the login screen with the one-administrator rule, on a temporary database. */
 class AuthScreensTest {
@@ -120,7 +122,7 @@ class AuthScreensTest {
 
     /** The registration form is closed: message shown, every input and the button disabled, way back offered. */
     private static void assertRegistrationClosed(Parent page) throws Exception {
-        assertEquals(AuthService.REGISTRATION_CLOSED, text(page, "#errorLabel"));
+        assertEquals(Messages.get(AuthService.REGISTRATION_CLOSED), text(page, "#errorLabel"));
         for (String id : List.of("#usernameField", "#passwordField", "#confirmField", "#registerButton")) {
             assertTrue(onFx(() -> page.lookup(id).isDisabled()), id + " must be disabled");
         }
@@ -165,12 +167,12 @@ class AuthScreensTest {
         runFx(() -> ((Hyperlink) scene.getRoot().lookup("#registerLink")).fire());
         Parent afterLink = root();
         assertTrue(isLoginScreen(afterLink), "still the login screen");
-        assertEquals(AuthService.REGISTRATION_CLOSED, text(afterLink, "#errorLabel"));
+        assertEquals(Messages.get(AuthService.REGISTRATION_CLOSED), text(afterLink, "#errorLabel"));
 
         runFx(Navigator::showRegister);
         Parent afterNavigator = root();
         assertTrue(isLoginScreen(afterNavigator));
-        assertEquals(AuthService.REGISTRATION_CLOSED, text(afterNavigator, "#errorLabel"));
+        assertEquals(Messages.get(AuthService.REGISTRATION_CLOSED), text(afterNavigator, "#errorLabel"));
         assertEquals(1, AppContext.auth().accountCount());
     }
 
@@ -199,6 +201,10 @@ class AuthScreensTest {
 
     @Test
     void twoWindowsRegisteringAtOnceOnTheFirstRunCreateOneAccount() throws Exception {
+        twoWindowsRegisteringAtOnceCreateOneAccount();
+    }
+
+    private void twoWindowsRegisteringAtOnceCreateOneAccount() throws Exception {
         // Two registration screens, as in two windows of the app started on the same new database.
         Parent first = onFx(() -> Navigator.load(Navigator.loader("register.fxml")));
         Parent second = onFx(() -> Navigator.load(Navigator.loader("register.fxml")));
@@ -218,6 +224,17 @@ class AuthScreensTest {
         assertRegistrationClosed(firstRefused ? first : second);
         String created = firstRefused ? "boss" : "admin";
         assertEquals("Account created. Sign in as \"" + created + "\".", text(root(), "#noticeLabel"));
+    }
+
+    /** The refusal is recognised by its type, not by its English text. */
+    @Test
+    void theSecondWindowIsRefusedInAnotherLanguageToo() throws Exception {
+        PseudoLanguage.use();
+        try {
+            twoWindowsRegisteringAtOnceCreateOneAccount();
+        } finally {
+            PseudoLanguage.backToEnglish();
+        }
     }
 
     @Test

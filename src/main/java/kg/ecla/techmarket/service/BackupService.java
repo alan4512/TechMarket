@@ -28,6 +28,7 @@ import kg.ecla.techmarket.db.DatabaseValidator;
 import kg.ecla.techmarket.db.InvalidDatabaseException;
 import kg.ecla.techmarket.db.SqlErrors;
 import kg.ecla.techmarket.model.BackupResult;
+import kg.ecla.techmarket.util.Messages;
 
 /**
  * Backup and restore of the whole database.
@@ -50,10 +51,9 @@ public class BackupService {
     /** SQLite may keep the latest records, or the undo data of an interrupted write, in these files. */
     private static final List<String> COMPANIONS = List.of("-wal", "-journal");
 
-    private static final String IN_USE = "The database is in use. Close other TechMarket windows and other programs "
-            + "that use it, then try again. Nothing was changed.";
-    private static final String NOT_RESTORED = "The backup could not be restored. The current data was not changed. "
-            + "Check that the disk has free space and try again.";
+    /** Keys of messages. */
+    private static final String IN_USE = "backup.inUse";
+    private static final String NOT_RESTORED = "backup.restore.failed";
 
     private final Database database;
     private final AuthService auth;
@@ -99,8 +99,7 @@ public class BackupService {
         Path target = withExtension(chosen).toAbsolutePath();
         try (TemporaryDatabase copy = new TemporaryDatabase(dataFolder())) {
             if (isCurrentDatabase(target)) {
-                throw new ValidationException(
-                        "TechMarket is working with this file. Choose another name or folder for the backup.");
+                throw new ValidationException(Messages.get("backup.create.currentFile"));
             }
             DatabaseCopy.toSingleFile(database, copy.file());
             DatabaseValidator.validate(copy.file());
@@ -108,16 +107,13 @@ public class BackupService {
             lastBackup = new BackupResult(target, Files.size(target), LocalDateTime.now(clock));
             return lastBackup;
         } catch (InvalidDatabaseException e) {
-            throw new ValidationException("The backup was not saved, because the copy of the current database "
-                    + "did not pass the check. " + e.reason().text());
+            throw new ValidationException(Messages.get("backup.create.checkFailed", e.reason().text()));
         } catch (FileAlreadyExistsException e) {
-            throw new ValidationException("A file with this name already exists. It was not changed.");
+            throw new ValidationException(Messages.get("backup.create.fileExists"));
         } catch (IOException e) {
-            throw new DataAccessException("The backup could not be saved. Check that the folder still exists, "
-                    + "that you may write to it and that there is enough free space.", e);
+            throw new DataAccessException(Messages.get("backup.create.notWritten"), e);
         } catch (SQLException e) {
-            throw new DataAccessException("The backup was not created, because the database could not be read. "
-                    + "Try again in a moment.", e);
+            throw new DataAccessException(Messages.get("backup.create.notRead"), e);
         }
     }
 
@@ -132,7 +128,7 @@ public class BackupService {
         StagedBackup result = null;
         try {
             if (isCurrentDatabase(chosen)) {
-                throw new ValidationException("TechMarket is working with this file already. Choose a backup.");
+                throw new ValidationException(Messages.get("backup.open.currentFile"));
             }
             copy = new TemporaryDatabase(dataFolder());
             copyWithCompanions(chosen, copy.file());
@@ -146,11 +142,9 @@ public class BackupService {
                     counts.countRows("products"), counts.countRows("customers"), counts.countRows("orders"));
             return result;
         } catch (InvalidDatabaseException e) {
-            throw new ValidationException("This file cannot be restored. " + e.reason().text()
-                    + " Nothing was changed.");
+            throw new ValidationException(Messages.get("backup.open.refused", e.reason().text()));
         } catch (IOException | SQLException | DataAccessException e) {
-            throw new DataAccessException("The file could not be read or copied. Check that it still exists and that "
-                    + "the disk has free space. Nothing was changed.", e);
+            throw new DataAccessException(Messages.get("backup.open.notRead"), e);
         } finally {
             if (copy != null && result == null) {
                 copy.close();
@@ -188,12 +182,11 @@ public class BackupService {
                 return previous;
             });
         } catch (InvalidDatabaseException | NoSuchFileException e) {
-            throw new ValidationException("The checked copy of the backup is no longer there. Choose the backup again. "
-                    + "Nothing was changed.");
+            throw new ValidationException(Messages.get("backup.restore.copyGone"));
         } catch (SQLException e) {
-            throw new DataAccessException(SqlErrors.isBusy(e) ? IN_USE : NOT_RESTORED, e);
+            throw new DataAccessException(Messages.get(SqlErrors.isBusy(e) ? IN_USE : NOT_RESTORED), e);
         } catch (IOException e) {
-            throw new DataAccessException(NOT_RESTORED, e);
+            throw new DataAccessException(Messages.get(NOT_RESTORED), e);
         }
     }
 

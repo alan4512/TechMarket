@@ -12,6 +12,7 @@ import kg.ecla.techmarket.dao.ProductDao;
 import kg.ecla.techmarket.db.ConstraintViolationException;
 import kg.ecla.techmarket.model.Product;
 import kg.ecla.techmarket.model.ProductInput;
+import kg.ecla.techmarket.util.Messages;
 
 /** Product rules: validation of the form input, create/update/delete and search. */
 public class ProductService {
@@ -30,7 +31,8 @@ public class ProductService {
     static final BigInteger MAX_COUNT = BigInteger.valueOf(1_000_000);
     private static final Pattern DECIMAL = Pattern.compile("-?\\d+(\\.\\d+)?");
     private static final Pattern INTEGER = Pattern.compile("-?\\d+");
-    private static final String NO_LONGER_EXISTS = "This product no longer exists. It may have been deleted.";
+    /** Key of the message. */
+    private static final String NO_LONGER_EXISTS = "product.gone";
 
     private final ProductDao dao;
 
@@ -49,7 +51,7 @@ public class ProductService {
      * @throws ValidationException if it no longer exists
      */
     public Product find(long id) throws ValidationException {
-        return dao.findById(id).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+        return dao.findById(id).orElseThrow(() -> new ValidationException(Messages.get(NO_LONGER_EXISTS)));
     }
 
     /**
@@ -66,11 +68,11 @@ public class ProductService {
         Map<String, String> errors = new LinkedHashMap<>();
         String name = validateName(input.name(), id, errors);
         if (input.categoryId() == null) {
-            errors.put(CATEGORY, "Choose a category");
+            errors.put(CATEGORY, Messages.get("product.category.required"));
         }
         BigDecimal price = parsePrice(input.price(), errors);
-        Integer quantity = parseCount(input.quantity(), QUANTITY, "Quantity", errors);
-        Integer minStock = parseCount(input.minStock(), MIN_STOCK, "Minimum stock", errors);
+        Integer quantity = parseCount(input.quantity(), QUANTITY, "product.quantity", errors);
+        Integer minStock = parseCount(input.minStock(), MIN_STOCK, "product.minStock", errors);
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
         }
@@ -78,10 +80,10 @@ public class ProductService {
                 quantity, minStock, LocalDate.now().toString());
         try {
             long savedId = id == null ? dao.insert(product) : updateExisting(product, loaded.quantity());
-            return dao.findById(savedId).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+            return dao.findById(savedId).orElseThrow(() -> new ValidationException(Messages.get(NO_LONGER_EXISTS)));
         } catch (ConstraintViolationException e) {
             if (e.type() == ConstraintViolationException.Type.FOREIGN_KEY) {
-                throw new ValidationException(Map.of(CATEGORY, "The selected category no longer exists"));
+                throw new ValidationException(Map.of(CATEGORY, Messages.get("product.category.gone")));
             }
             throw e;
         }
@@ -93,7 +95,7 @@ public class ProductService {
             dao.delete(id);
         } catch (ConstraintViolationException e) {
             if (e.type() == ConstraintViolationException.Type.FOREIGN_KEY) {
-                throw new ValidationException("This product is part of existing orders, so it cannot be deleted.");
+                throw new ValidationException(Messages.get("product.inUse"));
             }
             throw e;
         }
@@ -102,7 +104,7 @@ public class ProductService {
     private long updateExisting(Product product, int loadedQuantity) throws ValidationException {
         try {
             if (!dao.update(product, loadedQuantity)) {
-                throw new ValidationException(NO_LONGER_EXISTS);
+                throw new ValidationException(Messages.get(NO_LONGER_EXISTS));
             }
         } catch (ProductDao.StockChangedException e) {
             throw stockChanged(e, product.quantity());
@@ -114,26 +116,23 @@ public class ProductService {
     private static StockChangedException stockChanged(ProductDao.StockChangedException e, int entered) {
         int was = e.loadedQuantity();
         int now = e.current().quantity();
-        String explanation = "The stock changed from " + was + " to " + now + " while this form was open, "
-                + "for example because of an order. Nothing was saved. "
-                + (entered == was
-                        ? "The quantity now shows the current stock; click Save again to save your changes with it."
-                        : "The quantity now shows the current stock instead of the " + entered
-                                + " you entered; check it and click Save again.");
+        String explanation = entered == was
+                ? Messages.get("product.stockChanged.quantityKept", was, now)
+                : Messages.get("product.stockChanged.quantityEntered", was, now, entered);
         return new StockChangedException(Map.of(STOCK_CHANGED, explanation,
-                QUANTITY, "Changed from " + was + " to " + now + " meanwhile"), e.current());
+                QUANTITY, Messages.get("product.quantity.changed", was, now)), e.current());
     }
 
     private String validateName(String raw, Long id, Map<String, String> errors) {
         String name = raw == null ? "" : raw.trim();
         if (name.isEmpty()) {
-            errors.put(NAME, "Product name is required");
+            errors.put(NAME, Messages.get("product.name.required"));
         } else if (name.length() < 2) {
-            errors.put(NAME, "Name must be at least 2 characters");
+            errors.put(NAME, Messages.get("name.tooShort"));
         } else if (name.length() > MAX_NAME_LENGTH) {
-            errors.put(NAME, "Name must be at most " + MAX_NAME_LENGTH + " characters");
+            errors.put(NAME, Messages.get("name.tooLong", MAX_NAME_LENGTH));
         } else if (dao.existsByName(name, id == null ? 0 : id)) {
-            errors.put(NAME, "A product with this name already exists");
+            errors.put(NAME, Messages.get("product.name.taken"));
         }
         return name;
     }
@@ -144,17 +143,17 @@ public class ProductService {
         String problem = null;
         BigDecimal price = null;
         if (text.isEmpty()) {
-            problem = "Price is required";
+            problem = Messages.get("product.price.required");
         } else if (!DECIMAL.matcher(text).matches()) {
-            problem = "Price must be a number, for example 1199.99";
+            problem = Messages.get("product.price.notNumber");
         } else {
             price = new BigDecimal(text);
             if (price.signum() <= 0) {
-                problem = "Price must be greater than 0";
+                problem = Messages.get("product.price.notPositive");
             } else if (price.stripTrailingZeros().scale() > 2) {
-                problem = "Price can have at most 2 decimal places";
+                problem = Messages.get("product.price.tooPrecise");
             } else if (price.compareTo(MAX_PRICE) > 0) {
-                problem = "Price cannot exceed 1,000,000";
+                problem = Messages.get("product.price.tooHigh");
             }
         }
         if (problem != null) {
@@ -164,20 +163,25 @@ public class ProductService {
         return price.setScale(2);
     }
 
-    /** A whole number from 0 to 1,000,000; BigInteger avoids overflow on very long input. */
-    static Integer parseCount(String raw, String field, String label, Map<String, String> errors) {
+    /**
+     * A whole number from 0 to 1,000,000; BigInteger avoids overflow on very long input.
+     *
+     * @param messages start of the keys of the messages, which exist for each field: in most languages the
+     *                 rest of the sentence depends on the name of the field
+     */
+    static Integer parseCount(String raw, String field, String messages, Map<String, String> errors) {
         String text = raw == null ? "" : raw.trim();
         String problem = null;
         if (text.isEmpty()) {
-            problem = label + " is required";
+            problem = Messages.get(messages + ".required");
         } else if (!INTEGER.matcher(text).matches()) {
-            problem = label + " must be a whole number";
+            problem = Messages.get(messages + ".notWhole");
         } else {
             BigInteger value = new BigInteger(text);
             if (value.signum() < 0) {
-                problem = label + " cannot be negative";
+                problem = Messages.get(messages + ".negative");
             } else if (value.compareTo(MAX_COUNT) > 0) {
-                problem = label + " cannot exceed 1,000,000";
+                problem = Messages.get(messages + ".tooHigh");
             } else {
                 return value.intValue();
             }

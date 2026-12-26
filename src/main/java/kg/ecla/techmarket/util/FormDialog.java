@@ -22,9 +22,9 @@ import kg.ecla.techmarket.service.ValidationException;
  */
 public final class FormDialog {
 
-    /** English button texts (the built-in ButtonType.CANCEL would follow the Windows language). */
-    public static final ButtonType SAVE = new ButtonType("Save", ButtonData.OK_DONE);
-    public static final ButtonType CANCEL = new ButtonType("Cancel", ButtonData.CANCEL_CLOSE);
+    /** The text is a key of {@link Messages}; {@link #setButtons} shows it in the language of the app. */
+    public static final ButtonType SAVE = new ButtonType("button.save", ButtonData.OK_DONE);
+    public static final ButtonType CANCEL = new ButtonType("button.cancel", ButtonData.CANCEL_CLOSE);
 
     @FunctionalInterface
     public interface SaveAction<T> {
@@ -49,10 +49,10 @@ public final class FormDialog {
             dialog.initOwner(owner);
         }
         DialogPane pane = dialog.getDialogPane();
-        pane.getStylesheets().add(Navigator.stylesheet());
+        Navigator.applyTheme(pane);
         pane.getStyleClass().add("form-dialog");
         pane.setContent(form);
-        pane.getButtonTypes().setAll(saveButtonType, CANCEL);
+        setButtons(pane, saveButtonType, CANCEL);
 
         AtomicReference<T> saved = new AtomicReference<>();
         Button saveButton = (Button) pane.lookupButton(saveButtonType);
@@ -64,13 +64,24 @@ public final class FormDialog {
                 growToFitContent(pane);
                 event.consume();
             } catch (RuntimeException e) {
-                showErrors.accept(new ValidationException("Could not save: " + e.getMessage()));
+                showErrors.accept(new ValidationException(Messages.get("error.notSaved", e.getMessage())));
                 growToFitContent(pane);
                 event.consume();
             }
         });
         dialog.setResultConverter(button -> button == saveButtonType ? saved.get() : null);
         return dialog;
+    }
+
+    /**
+     * Gives a dialog its buttons. The text of each type is a key of {@link Messages}: the types are constants,
+     * while the text must follow the language of the app (that of JavaFX's own types follows Windows).
+     */
+    public static void setButtons(DialogPane pane, ButtonType... types) {
+        pane.getButtonTypes().setAll(types);
+        for (ButtonType type : types) {
+            ((Button) pane.lookupButton(type)).setText(Messages.get(type.getText()));
+        }
     }
 
     /** Error messages make the form taller; resize the window so the Save/Cancel buttons stay visible. */

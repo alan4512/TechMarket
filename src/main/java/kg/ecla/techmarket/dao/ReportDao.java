@@ -19,6 +19,7 @@ import kg.ecla.techmarket.model.SalesPoint;
 import kg.ecla.techmarket.model.TopCategory;
 import kg.ecla.techmarket.model.TopCustomer;
 import kg.ecla.techmarket.model.TopProduct;
+import kg.ecla.techmarket.util.Messages;
 
 /**
  * Read-only sales and inventory queries for the Reports page.
@@ -118,7 +119,7 @@ public class ReportDao {
                     topProducts(tx, start, end, topLimit), topCategories(tx, start, end, topLimit),
                     topCustomers(tx, start, end, topLimit), inventory(tx)));
         } catch (SQLException e) {
-            throw new DataAccessException("Cannot load the sales report", e);
+            throw new DataAccessException(Messages.get("db.report.load"), e);
         }
     }
 

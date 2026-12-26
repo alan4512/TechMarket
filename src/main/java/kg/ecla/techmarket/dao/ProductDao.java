@@ -13,6 +13,7 @@ import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.db.SqlErrors;
 import kg.ecla.techmarket.db.Transactions;
 import kg.ecla.techmarket.model.Product;
+import kg.ecla.techmarket.util.Messages;
 
 /** SQL access for the products table. Every query joins categories to get the category name. */
 public class ProductDao {
@@ -47,7 +48,7 @@ public class ProductDao {
                 }
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot search products", e);
+            throw SqlErrors.translate(Messages.get("db.products.search"), e);
         }
         return products;
     }
@@ -56,7 +57,7 @@ public class ProductDao {
         try (Connection c = database.getConnection()) {
             return find(c, id);
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot load product", e);
+            throw SqlErrors.translate(Messages.get("db.product.load"), e);
         }
     }
 
@@ -70,7 +71,7 @@ public class ProductDao {
                 return rs.next() && rs.getInt(1) == 1;
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot check product name", e);
+            throw SqlErrors.translate(Messages.get("db.product.checkName"), e);
         }
     }
 
@@ -87,7 +88,7 @@ public class ProductDao {
                 return keys.next() ? keys.getLong(1) : -1;
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot create product", e);
+            throw SqlErrors.translate(Messages.get("db.product.create"), e);
         }
     }
 
@@ -122,7 +123,7 @@ public class ProductDao {
                 throw new StockChangedException(loadedQuantity, current);
             });
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot update product", e);
+            throw SqlErrors.translate(Messages.get("db.product.update"), e);
         }
     }
 
@@ -136,7 +137,7 @@ public class ProductDao {
             ps.setLong(1, id);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot delete product", e);
+            throw SqlErrors.translate(Messages.get("db.product.delete"), e);
         }
     }
 

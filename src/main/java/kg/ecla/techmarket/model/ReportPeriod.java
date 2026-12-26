@@ -1,25 +1,28 @@
 package kg.ecla.techmarket.model;
 
+import kg.ecla.techmarket.util.Messages;
+
 /** The date filters of the Reports page. Every period but ALL_TIME ends today; days are the computer's local days. */
 public enum ReportPeriod {
-    TODAY("Today"),
-    LAST_7_DAYS("Last 7 days"),
-    LAST_30_DAYS("Last 30 days"),
-    THIS_MONTH("This month"),
-    ALL_TIME("All time");
+    TODAY("period.today"),
+    LAST_7_DAYS("period.last7Days"),
+    LAST_30_DAYS("period.last30Days"),
+    THIS_MONTH("period.thisMonth"),
+    ALL_TIME("period.allTime");
 
-    private final String label;
+    private final String labelKey;
 
-    ReportPeriod(String label) {
-        this.label = label;
+    ReportPeriod(String labelKey) {
+        this.labelKey = labelKey;
     }
 
+    /** The name to show, in the current language. */
     public String label() {
-        return label;
+        return Messages.get(labelKey);
     }
 
     @Override
     public String toString() {
-        return label;
+        return label();
     }
 }

@@ -22,7 +22,7 @@ import kg.ecla.techmarket.util.Navigator;
  */
 public final class OrderFormDialog {
 
-    public static final ButtonType CREATE = new ButtonType("Create order", ButtonData.OK_DONE);
+    public static final ButtonType CREATE = new ButtonType("button.createOrder", ButtonData.OK_DONE);
 
     private final Dialog<Order> dialog;
     private final OrderFormController form;

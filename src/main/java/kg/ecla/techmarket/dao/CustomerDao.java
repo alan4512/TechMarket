@@ -16,6 +16,7 @@ import kg.ecla.techmarket.db.SqlErrors;
 import kg.ecla.techmarket.model.Customer;
 import kg.ecla.techmarket.security.Crypto;
 import kg.ecla.techmarket.security.CryptoException;
+import kg.ecla.techmarket.util.Messages;
 
 /**
  * SQL access for the customers table. The phone and address are encrypted here, right before they are
@@ -61,7 +62,7 @@ public class CustomerDao {
                 }
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot search customers", e);
+            throw SqlErrors.translate(Messages.get("db.customers.search"), e);
         }
         return customers;
     }
@@ -75,7 +76,7 @@ public class CustomerDao {
                 return rs.next() ? Optional.of(map(rs, key)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot load customer", e);
+            throw SqlErrors.translate(Messages.get("db.customer.load"), e);
         }
     }
 
@@ -88,7 +89,7 @@ public class CustomerDao {
                 return rs.next() ? rs.getInt(1) : 0;
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot count the orders of the customer", e);
+            throw SqlErrors.translate(Messages.get("db.customer.countOrders"), e);
         }
     }
 
@@ -108,7 +109,7 @@ public class CustomerDao {
                 return keys.next() ? keys.getLong(1) : -1;
             }
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot create customer", e);
+            throw SqlErrors.translate(Messages.get("db.customer.create"), e);
         }
     }
 
@@ -127,7 +128,7 @@ public class CustomerDao {
             ps.setLong(5, customer.id());
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot update customer", e);
+            throw SqlErrors.translate(Messages.get("db.customer.update"), e);
         }
     }
 
@@ -141,7 +142,7 @@ public class CustomerDao {
             ps.setLong(1, id);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw SqlErrors.translate("Cannot delete customer", e);
+            throw SqlErrors.translate(Messages.get("db.customer.delete"), e);
         }
     }
 
@@ -150,7 +151,7 @@ public class CustomerDao {
             return sessionKey.get();
         } catch (IllegalStateException e) {
             // Never fall back to storing or showing anything unencrypted.
-            throw new DataAccessException("Customer data is encrypted and nobody is signed in", e);
+            throw new DataAccessException(Messages.get("db.customer.signedOut"), e);
         }
     }
 
@@ -161,7 +162,7 @@ public class CustomerDao {
         try {
             return Crypto.encrypt(plainText, key);
         } catch (CryptoException e) {
-            throw new DataAccessException("Cannot encrypt customer data", e);
+            throw new DataAccessException(Messages.get("db.customer.encrypt"), e);
         }
     }
 

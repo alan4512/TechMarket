@@ -10,6 +10,7 @@ import kg.ecla.techmarket.model.User;
 import kg.ecla.techmarket.security.LoginLockout;
 import kg.ecla.techmarket.security.PasswordUtil;
 import kg.ecla.techmarket.security.Session;
+import kg.ecla.techmarket.util.Messages;
 
 /**
  * Registration, login and logout rules. Passwords are handled as char[] and wiped after use.
@@ -18,9 +19,9 @@ import kg.ecla.techmarket.security.Session;
 public class AuthService {
 
     public static final int MIN_PASSWORD_LENGTH = 8;
-    public static final String INVALID_CREDENTIALS = "Invalid username or password";
-    /** The same text is the error message of the SQLite trigger that enforces the rule. */
-    public static final String REGISTRATION_CLOSED = "An administrator account already exists. Registration is disabled.";
+    /** Keys of messages. */
+    public static final String INVALID_CREDENTIALS = "auth.invalidCredentials";
+    public static final String REGISTRATION_CLOSED = "auth.registrationClosed";
     private static final Pattern USERNAME = Pattern.compile("[A-Za-z0-9._-]{3,30}");
 
     private final UserDao userDao;
@@ -46,14 +47,17 @@ public class AuthService {
     }
 
     /**
-     * Creates the administrator account. Refused with {@link #REGISTRATION_CLOSED} once any account exists.
+     * Creates the administrator account. Refused once any account exists.
      * This first check gives a quick answer; the DAO repeats it inside a write transaction and a trigger in
      * SQLite enforces it, so even two app windows registering at the same moment cannot create two accounts.
+     *
+     * @throws RegistrationClosedException if an account already exists
+     * @throws AuthException               if the username or the password is not accepted
      */
     public void register(String username, char[] password, char[] confirm) throws AuthException {
         try {
             if (hasUsers()) {
-                throw new AuthException(REGISTRATION_CLOSED);
+                throw new RegistrationClosedException();
             }
             String name = username == null ? "" : username.trim();
             validateRegistration(name, password, confirm);
@@ -64,7 +68,7 @@ public class AuthService {
             userDao.insertFirstUser(new User(0, name, hash, passwordSalt, PasswordUtil.ITERATIONS, keySalt,
                     LocalDate.now().toString()));
         } catch (UserDao.RegistrationClosedException e) {
-            throw new AuthException(REGISTRATION_CLOSED);
+            throw new RegistrationClosedException();
         } finally {
             wipe(password, confirm);
         }
@@ -72,13 +76,13 @@ public class AuthService {
 
     private static void validateRegistration(String name, char[] password, char[] confirm) throws AuthException {
         if (!USERNAME.matcher(name).matches()) {
-            throw new AuthException("Username must be 3-30 characters: letters, digits, '.', '_' or '-'");
+            throw new AuthException(Messages.get("auth.usernameInvalid"));
         }
         if (password.length < MIN_PASSWORD_LENGTH) {
-            throw new AuthException("Password must be at least " + MIN_PASSWORD_LENGTH + " characters");
+            throw new AuthException(Messages.get("auth.passwordTooShort", MIN_PASSWORD_LENGTH));
         }
         if (!Arrays.equals(password, confirm)) {
-            throw new AuthException("Passwords do not match");
+            throw new AuthException(Messages.get("auth.passwordsDiffer"));
         }
     }
 
@@ -116,12 +120,12 @@ public class AuthService {
 
     private AuthException failedAttempt() {
         lockout.recordFailure();
-        return lockout.isLocked() ? lockedException() : new AuthException(INVALID_CREDENTIALS);
+        return lockout.isLocked() ? lockedException() : new AuthException(Messages.get(INVALID_CREDENTIALS));
     }
 
     private AuthException lockedException() {
         long seconds = lockout.remainingSeconds();
-        return new AuthException("Too many failed attempts. Try again in " + seconds + " seconds", seconds);
+        return new AuthException(Messages.get("auth.locked", seconds), seconds);
     }
 
     private static void wipe(char[]... arrays) {
@@ -129,6 +133,13 @@ public class AuthService {
             if (a != null) {
                 Arrays.fill(a, '\0');
             }
+        }
+    }
+
+    /** The administrator account exists already, so no other one can be registered. */
+    public static final class RegistrationClosedException extends AuthException {
+        RegistrationClosedException() {
+            super(Messages.get(REGISTRATION_CLOSED));
         }
     }
 }

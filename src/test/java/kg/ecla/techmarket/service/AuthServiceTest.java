@@ -29,6 +29,7 @@ import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.db.OldDatabases;
 import kg.ecla.techmarket.security.LoginLockout;
 import kg.ecla.techmarket.security.Session;
+import kg.ecla.techmarket.util.Messages;
 
 class AuthServiceTest {
 
@@ -93,10 +94,10 @@ class AuthServiceTest {
         auth.register("admin", pw("password1"), pw("password1"));
         for (String name : List.of("clerk", "ADMIN", "admin")) {
             AuthException e = assertThrows(AuthException.class, () -> auth.register(name, pw("password2"), pw("password2")));
-            assertEquals(AuthService.REGISTRATION_CLOSED, e.getMessage());
+            assertEquals(Messages.get(AuthService.REGISTRATION_CLOSED), e.getMessage());
         }
         // Closed comes first: invalid input gets the same answer, not a validation message.
-        assertEquals(AuthService.REGISTRATION_CLOSED, assertThrows(AuthException.class,
+        assertEquals(Messages.get(AuthService.REGISTRATION_CLOSED), assertThrows(AuthException.class,
                 () -> auth.register("x", pw("short"), pw("other"))).getMessage());
         assertEquals(1, auth.accountCount());
 
@@ -140,7 +141,7 @@ class AuthServiceTest {
                 outcomes.add(future.get(60, TimeUnit.SECONDS));
             }
             assertEquals(1, outcomes.stream().filter("created"::equals).count(), outcomes.toString());
-            assertEquals(copies - 1, outcomes.stream().filter(AuthService.REGISTRATION_CLOSED::equals).count(),
+            assertEquals(copies - 1, outcomes.stream().filter(Messages.get(AuthService.REGISTRATION_CLOSED)::equals).count(),
                     outcomes.toString());
             assertEquals(1, auth.accountCount());
         } finally {
@@ -157,7 +158,7 @@ class AuthServiceTest {
         AuthService afterRestart = new AuthService(new UserDao(reopened), new LoginLockout());
 
         assertTrue(afterRestart.hasUsers());
-        assertEquals(AuthService.REGISTRATION_CLOSED, assertThrows(AuthException.class,
+        assertEquals(Messages.get(AuthService.REGISTRATION_CLOSED), assertThrows(AuthException.class,
                 () -> afterRestart.register("clerk", pw("password2"), pw("password2"))).getMessage());
         afterRestart.login("admin", pw("password1"));
         assertTrue(Session.isActive());
@@ -170,7 +171,7 @@ class AuthServiceTest {
         auth.logout();
         assertFalse(Session.isActive());
         assertTrue(auth.hasUsers());
-        assertEquals(AuthService.REGISTRATION_CLOSED, assertThrows(AuthException.class,
+        assertEquals(Messages.get(AuthService.REGISTRATION_CLOSED), assertThrows(AuthException.class,
                 () -> auth.register("clerk", pw("password2"), pw("password2"))).getMessage());
         assertEquals(1, auth.accountCount());
     }
@@ -186,7 +187,7 @@ class AuthServiceTest {
         auth.logout();
         auth.login("admin", pw("password1"));
         assertEquals("admin", Session.user().username());
-        assertEquals(AuthService.REGISTRATION_CLOSED, assertThrows(AuthException.class,
+        assertEquals(Messages.get(AuthService.REGISTRATION_CLOSED), assertThrows(AuthException.class,
                 () -> auth.register("third", pw("password3"), pw("password3"))).getMessage());
         assertEquals(2, auth.accountCount());
     }
@@ -198,8 +199,8 @@ class AuthServiceTest {
                 .getMessage();
         String unknownUser = assertThrows(AuthException.class, () -> auth.login("ghost", pw("password1")))
                 .getMessage();
-        assertEquals(AuthService.INVALID_CREDENTIALS, wrongPassword);
-        assertEquals(AuthService.INVALID_CREDENTIALS, unknownUser);
+        assertEquals(Messages.get(AuthService.INVALID_CREDENTIALS), wrongPassword);
+        assertEquals(Messages.get(AuthService.INVALID_CREDENTIALS), unknownUser);
     }
 
     @Test

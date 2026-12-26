@@ -18,6 +18,7 @@ import kg.ecla.techmarket.model.OrderItem;
 import kg.ecla.techmarket.model.OrderStatus;
 import kg.ecla.techmarket.model.Product;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Messages;
 
 /**
  * Order rules:
@@ -40,7 +41,8 @@ public class OrderService {
     /** Key of the messages about the order's lines as a whole. */
     public static final String ITEMS = "items";
 
-    static final String NO_LONGER_EXISTS = "This order no longer exists. It may have been deleted.";
+    /** Key of the message. */
+    static final String NO_LONGER_EXISTS = "order.gone";
     /** "12" or "#12"; at most 18 digits, so that it always fits in a long. */
     private static final Pattern ORDER_NUMBER = Pattern.compile("#?(\\d{1,18})");
 
@@ -74,19 +76,19 @@ public class OrderService {
      */
     public OrderItem newItem(Product product, String quantityText, List<OrderItem> itemsSoFar) throws ValidationException {
         Map<String, String> errors = new LinkedHashMap<>();
-        Integer quantity = ProductService.parseCount(quantityText, QUANTITY, "Quantity", errors);
+        Integer quantity = ProductService.parseCount(quantityText, QUANTITY, "product.quantity", errors);
         if (quantity != null && quantity == 0) {
-            errors.put(QUANTITY, "Quantity must be at least 1");
+            errors.put(QUANTITY, Messages.get("order.quantity.tooLow"));
             quantity = null;
         }
         if (product == null) {
-            errors.put(PRODUCT, "Choose a product");
+            errors.put(PRODUCT, Messages.get("order.product.required"));
         } else if (itemsSoFar.stream().anyMatch(item -> item.productId() == product.id())) {
-            errors.put(PRODUCT, "This product is already in the order. Remove its line to change the quantity.");
+            errors.put(PRODUCT, Messages.get("order.product.duplicate"));
         } else if (product.quantity() == 0) {
-            errors.put(PRODUCT, "This product is out of stock");
+            errors.put(PRODUCT, Messages.get("order.product.outOfStock"));
         } else if (quantity != null && quantity > product.quantity()) {
-            errors.put(QUANTITY, "Only " + product.quantity() + " in stock");
+            errors.put(QUANTITY, Messages.get("order.quantity.notInStock", product.quantity()));
         }
         if (!errors.isEmpty()) {
             throw new ValidationException(errors);
@@ -104,7 +106,7 @@ public class OrderService {
     public Order create(Long customerId, List<OrderItem> items) throws ValidationException {
         Map<String, String> errors = new LinkedHashMap<>();
         if (customerId == null) {
-            errors.put(CUSTOMER, "Choose a customer");
+            errors.put(CUSTOMER, Messages.get("order.customer.required"));
         }
         String itemsProblem = checkItems(items);
         if (itemsProblem != null) {
@@ -117,18 +119,17 @@ public class OrderService {
         try {
             id = dao.create(customerId, List.copyOf(items), LocalDate.now().toString());
         } catch (OrderDao.CustomerNotFoundException e) {
-            throw new ValidationException(Map.of(CUSTOMER, "This customer no longer exists. Choose another customer."));
+            throw new ValidationException(Map.of(CUSTOMER, Messages.get("order.customer.gone")));
         } catch (OrderDao.ProductNotFoundException e) {
             throw new ValidationException(Map.of(ITEMS,
-                    quoted(e.item()) + " no longer exists. Remove it from the order."));
+                    Messages.get("order.item.gone", e.item().productName())));
         } catch (OrderDao.PriceChangedException e) {
-            throw new ValidationException(Map.of(ITEMS, "The price of " + quoted(e.item()) + " has changed from "
-                    + Format.money(e.item().unitPrice()) + " to " + Format.money(e.currentPrice())
-                    + ". Check the order and save it again."));
+            throw new ValidationException(Map.of(ITEMS, Messages.get("order.item.priceChanged",
+                    e.item().productName(), Format.money(e.item().unitPrice()), Format.money(e.currentPrice()))));
         } catch (OrderDao.InsufficientStockException e) {
             throw new ValidationException(Map.of(ITEMS, stockMessage(e.item(), e.available())));
         }
-        return dao.findById(id).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+        return dao.findById(id).orElseThrow(() -> new ValidationException(Messages.get(NO_LONGER_EXISTS)));
     }
 
     /**
@@ -141,15 +142,13 @@ public class OrderService {
         try {
             dao.cancel(orderId);
         } catch (OrderDao.AlreadyCancelledException e) {
-            throw new ValidationException("Order #" + orderId + " is already cancelled. "
-                    + "Its products were returned to stock when it was cancelled.");
+            throw new ValidationException(Messages.get("order.alreadyCancelled", orderId));
         } catch (OrderDao.OrderNotFoundException e) {
-            throw new ValidationException(NO_LONGER_EXISTS);
+            throw new ValidationException(Messages.get(NO_LONGER_EXISTS));
         } catch (OrderDao.ProductNotFoundException e) {
-            throw new ValidationException("A product of order #" + orderId + " no longer exists, so its stock "
-                    + "cannot be returned. The order was not cancelled.");
+            throw new ValidationException(Messages.get("order.cancelProductGone", orderId));
         }
-        return dao.findById(orderId).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+        return dao.findById(orderId).orElseThrow(() -> new ValidationException(Messages.get(NO_LONGER_EXISTS)));
     }
 
     /**
@@ -159,31 +158,31 @@ public class OrderService {
      * @throws ValidationException if the order no longer exists
      */
     public OrderDetails details(long orderId) throws ValidationException {
-        Order order = dao.findById(orderId).orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+        Order order = dao.findById(orderId).orElseThrow(() -> new ValidationException(Messages.get(NO_LONGER_EXISTS)));
         Customer customer = customers.findById(order.customerId())
-                .orElseThrow(() -> new ValidationException(NO_LONGER_EXISTS));
+                .orElseThrow(() -> new ValidationException(Messages.get(NO_LONGER_EXISTS)));
         return new OrderDetails(order, customer, dao.findItems(orderId));
     }
 
     /** @return what is wrong with the lines, or null if nothing */
     private static String checkItems(List<OrderItem> items) {
         if (items == null || items.isEmpty()) {
-            return "Add at least one product to the order";
+            return Messages.get("order.items.required");
         }
         Set<Long> products = new HashSet<>();
         for (OrderItem item : items) {
             if (item == null || item.productName() == null || item.unitPrice() == null
                     || item.unitPrice().signum() < 0) {
-                return "The order contains an invalid line. Remove it and add the product again.";
+                return Messages.get("order.items.invalid");
             }
             if (item.quantity() < 1) {
-                return "The quantity of " + quoted(item) + " must be at least 1";
+                return Messages.get("order.item.quantityTooLow", item.productName());
             }
             if (item.quantity() > ProductService.MAX_COUNT.intValue()) {
-                return "The quantity of " + quoted(item) + " cannot exceed 1,000,000";
+                return Messages.get("order.item.quantityTooHigh", item.productName());
             }
             if (!products.add(item.productId())) {
-                return quoted(item) + " is in the order more than once. Use one line per product.";
+                return Messages.get("order.item.duplicate", item.productName());
             }
         }
         return null;
@@ -191,13 +190,8 @@ public class OrderService {
 
     private static String stockMessage(OrderItem item, int available) {
         if (available == 0) {
-            return quoted(item) + " is out of stock. Remove it from the order.";
+            return Messages.get("order.item.outOfStock", item.productName());
         }
-        return "Not enough stock for " + quoted(item) + ": " + available + " available, "
-                + item.quantity() + " in the order.";
-    }
-
-    private static String quoted(OrderItem item) {
-        return "\"" + item.productName() + "\"";
+        return Messages.get("order.item.notEnough", item.productName(), available, item.quantity());
     }
 }

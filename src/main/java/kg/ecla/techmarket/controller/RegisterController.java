@@ -11,6 +11,7 @@ import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.service.AuthException;
 import kg.ecla.techmarket.service.AuthService;
 import kg.ecla.techmarket.util.Async;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /** First-run screen that creates the administrator account. Closed once any account exists. */
@@ -43,7 +44,7 @@ public class RegisterController {
 
     /** Disables the form, explains why, and offers the way back to sign in. */
     private void closeRegistration() {
-        errorLabel.setText(AuthService.REGISTRATION_CLOSED);
+        errorLabel.setText(Messages.get(AuthService.REGISTRATION_CLOSED));
         usernameField.setDisable(true);
         passwordField.setDisable(true);
         confirmField.setDisable(true);
@@ -68,7 +69,7 @@ public class RegisterController {
     }
 
     private void onFailed(Throwable error) {
-        if (error instanceof AuthException && AuthService.REGISTRATION_CLOSED.equals(error.getMessage())) {
+        if (error instanceof AuthService.RegistrationClosedException) {
             // For example, another window of the app created the administrator account a moment earlier.
             closeRegistration();
             return;

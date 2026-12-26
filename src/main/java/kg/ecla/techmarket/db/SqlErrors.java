@@ -21,6 +21,13 @@ public final class SqlErrors {
         return constraintType(e) == ConstraintViolationException.Type.UNIQUE;
     }
 
+    /** True if the database stayed locked by another connection or program, so SQLite did nothing at all. */
+    public static boolean isBusy(SQLException e) {
+        // The last byte is the main code; SQLITE_BUSY_SNAPSHOT and others only add a detail to it.
+        return e instanceof SQLiteException sqlite
+                && (sqlite.getResultCode().code & 0xFF) == SQLiteErrorCode.SQLITE_BUSY.code;
+    }
+
     /** @return the kind of constraint that failed, or null if the error is not a constraint failure */
     static ConstraintViolationException.Type constraintType(SQLException e) {
         if (!(e instanceof SQLiteException sqlite)) {

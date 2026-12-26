@@ -5,6 +5,7 @@ import kg.ecla.techmarket.dao.CustomerDao;
 import kg.ecla.techmarket.dao.DashboardDao;
 import kg.ecla.techmarket.dao.OrderDao;
 import kg.ecla.techmarket.dao.ProductDao;
+import kg.ecla.techmarket.dao.ReportDao;
 import kg.ecla.techmarket.dao.UserDao;
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.security.LoginLockout;
@@ -20,6 +21,8 @@ public final class AppContext {
     private static ProductService productService;
     private static CustomerService customerService;
     private static OrderService orderService;
+    private static ReportService reportService;
+    private static BackupService backupService;
 
     private AppContext() {
     }
@@ -36,6 +39,8 @@ public final class AppContext {
         customerService = new CustomerService(customerDao);
         // Orders read their customer's phone and address through the same DAO, so with the same session key.
         orderService = new OrderService(new OrderDao(db), customerDao);
+        reportService = new ReportService(new ReportDao(db));
+        backupService = new BackupService(db, authService);
     }
 
     public static Database database() {
@@ -64,5 +69,13 @@ public final class AppContext {
 
     public static OrderService orders() {
         return orderService;
+    }
+
+    public static ReportService reports() {
+        return reportService;
+    }
+
+    public static BackupService backups() {
+        return backupService;
     }
 }

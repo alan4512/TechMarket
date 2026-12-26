@@ -29,7 +29,20 @@ public final class Transactions {
      * @throws RuntimeException thrown by {@code work}, for example a rule that refuses the change; rolled back first
      */
     public static <T> T immediate(Connection connection, Work<T> work) throws SQLException {
-        execute(connection, "BEGIN IMMEDIATE");
+        return run(connection, "BEGIN IMMEDIATE", work);
+    }
+
+    /**
+     * Runs several reads as one snapshot: a plain (deferred) BEGIN takes SQLite's shared lock at the first SELECT
+     * and keeps it until COMMIT, so no other connection can commit a change between the reads. It takes no write
+     * lock; a writer waits for the reads to end (up to the busy timeout).
+     */
+    public static <T> T read(Connection connection, Work<T> work) throws SQLException {
+        return run(connection, "BEGIN", work);
+    }
+
+    private static <T> T run(Connection connection, String begin, Work<T> work) throws SQLException {
+        execute(connection, begin);
         try {
             T result = work.run(connection);
             execute(connection, "COMMIT");

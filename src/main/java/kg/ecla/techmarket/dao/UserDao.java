@@ -5,7 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
 
 import kg.ecla.techmarket.db.DataAccessException;
@@ -39,6 +41,21 @@ public class UserDao {
         } catch (SQLException e) {
             throw new DataAccessException("Cannot count users", e);
         }
+    }
+
+    /** The names of all accounts, the oldest first. */
+    public List<String> usernames() {
+        List<String> names = new ArrayList<>();
+        try (Connection c = database.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT username FROM users ORDER BY id");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                names.add(rs.getString(1));
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Cannot load the account names", e);
+        }
+        return names;
     }
 
     public Optional<User> findByUsername(String username) {

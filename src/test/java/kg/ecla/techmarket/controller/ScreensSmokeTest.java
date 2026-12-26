@@ -11,6 +11,7 @@ import java.util.List;
 
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableView;
@@ -60,7 +61,7 @@ class ScreensSmokeTest {
     }
 
     @Test
-    void authDashboardProductsCategoriesCustomersAndOrdersScreensLoad() throws Exception {
+    void authDashboardProductsCategoriesCustomersOrdersReportsAndSettingsScreensLoad() throws Exception {
         Parent first = onFx(() -> { Navigator.showStart(); return scene.getRoot(); });
         assertNotNull(first.lookup("#confirmField"), "first run must open registration");
 
@@ -78,13 +79,13 @@ class ScreensSmokeTest {
         String lowStock = "";
         while (System.currentTimeMillis() < deadline && !"1".equals(products)) {
             Thread.sleep(100);
-            products = onFx(() -> dashboardLabel(main, "#productsValue").getText());
-            lowStock = onFx(() -> dashboardLabel(main, "#lowStockValue").getText());
+            products = onFx(() -> pageNode(main, "#productsValue", Label.class).getText());
+            lowStock = onFx(() -> pageNode(main, "#lowStockValue", Label.class).getText());
         }
         assertEquals("1", products);
         assertEquals("1", lowStock);
 
-        // The sidebar opens the real Products module, not the placeholder page.
+        // The sidebar opens the real Products module.
         Parent productsPage = onFx(() -> {
             ((ToggleButton) main.lookup("#navProducts")).fire();
             return (Parent) ((StackPane) main.lookup("#contentHost")).getChildren().get(0);
@@ -125,6 +126,30 @@ class ScreensSmokeTest {
         assertNotNull(orderTable, "Orders page must contain the order table");
         assertEquals(order, onFx(() -> orderTable.getItems().get(0)));
 
+        // Reports: the sidebar opens the real Reports page, which counts that order as a sale of the last 30 days.
+        onFx(() -> {
+            ((ToggleButton) main.lookup("#navReports")).fire();
+            return null;
+        });
+        deadline = System.currentTimeMillis() + 10_000;
+        String completed = "";
+        String revenue = "";
+        while (System.currentTimeMillis() < deadline && !"1".equals(completed)) {
+            Thread.sleep(100);
+            completed = onFx(() -> pageNode(main, "#completedOrdersValue", Label.class).getText());
+            revenue = onFx(() -> pageNode(main, "#revenueValue", Label.class).getText());
+        }
+        assertEquals("1", completed);
+        assertEquals("$99.50", revenue);
+
+        // Settings: the sidebar opens the real page with its two actions.
+        onFx(() -> {
+            ((ToggleButton) main.lookup("#navSettings")).fire();
+            return null;
+        });
+        assertEquals("Create Backup", onFx(() -> pageNode(main, "#backupButton", Button.class).getText()));
+        assertEquals("Restore Backup", onFx(() -> pageNode(main, "#restoreButton", Button.class).getText()));
+
         // Back on the dashboard, the new customer and the order are counted.
         onFx(() -> {
             ((ToggleButton) main.lookup("#navDashboard")).fire();
@@ -135,17 +160,20 @@ class ScreensSmokeTest {
         String orders = "";
         while (System.currentTimeMillis() < deadline && !("1".equals(customers) && "1".equals(orders))) {
             Thread.sleep(100);
-            customers = onFx(() -> dashboardLabel(main, "#customersValue").getText());
-            orders = onFx(() -> dashboardLabel(main, "#ordersValue").getText());
+            customers = onFx(() -> pageNode(main, "#customersValue", Label.class).getText());
+            orders = onFx(() -> pageNode(main, "#ordersValue", Label.class).getText());
         }
         assertEquals("1", customers);
         assertEquals("1", orders);
     }
 
-    /** The dashboard is a ScrollPane; its content is only in the scene graph after skinning, so read it directly. */
-    private static Label dashboardLabel(Parent main, String id) {
+    /**
+     * The dashboard, Reports and Settings pages are ScrollPanes; their content is only in the scene graph after
+     * skinning, so read it directly.
+     */
+    private static <T> T pageNode(Parent main, String id, Class<T> type) {
         StackPane host = (StackPane) main.lookup("#contentHost");
         ScrollPane page = (ScrollPane) host.getChildren().get(0);
-        return (Label) page.getContent().lookup(id);
+        return type.cast(page.getContent().lookup(id));
     }
 }

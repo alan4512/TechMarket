@@ -3,9 +3,9 @@
 This file records how AI assistance was used to build TechMarket, as the capstone brief requires: the prompts, the changes that were accepted, the suggestions that were rejected, and how the work was verified.
 
 - **Assistant:** Claude Code (VS Code extension) on Windows 11. The assistant read and wrote the project files and ran commands (Maven, javac/java, git) on the student's computer.
-- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5: the student switched models with `/model opus` during Stage 2.
+- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5 until 2026-12-26 02:45, and Claude Opus 5.6 since then: for the end of the Stage 8 verification and all of Stage 9. The student switched models with `/model opus`, first during Stage 2 and again on 2026-12-26 at 02:41.
 - **Sources for this log:** the Claude Code session transcript and `git log`. All times are local (UTC+6). The prompts are summarised; short quotes are marked.
-- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 is not committed: Prompt 11 asks to wait for the student's permission. Commit dates are the real times of the commits; none were backdated.
+- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 and the Prompt 12 fix were committed together as `5b274da` on 2026-12-26 at 02:16, with the student's permission (Prompt 13), and not pushed. Stage 8 and Stage 9 stayed uncommitted, as Prompts 14 and 16 required, until Prompt 17 allowed one local commit for both ("Complete Reports and Backup/Restore modules", the commit that adds this sentence); Prompt 17 forbids a push. Commit dates are the real times of the commits; none were backdated.
 - **Data safety:** the assistant never used the student's real database (`~/.techmarket/techmarket.db`). Every test and test run that needed a database used a temporary database file (JUnit temporary folders or scratch files outside the project).
 
 The brief splits the work into 8 phases. The student's prompts did not follow that order exactly, so this log is organised by prompt ("stages") and notes which brief phases each stage covers.
@@ -47,6 +47,14 @@ The brief splits the work into 8 phases. The student's prompts did not follow th
 | 2026-12-26 | Stage 7 finished and added to this file; not committed (waiting for the student's permission) |
 | 2026-12-26 00:20 | Prompt 12: Stage 7 review — protect the stock from the product form, strengthen the test of the stock UPDATE (English) |
 | 2026-12-26 | The Prompt 12 fix finished and added to this file; not committed (waiting for the student's permission) |
+| 2026-12-26 02:15 | Prompt 13: one local commit for Stage 7 and Prompt 12, no push (English) |
+| 2026-12-26 02:16 | Commit `5b274da` (Stage 7 and the Prompt 12 fix); not pushed |
+| 2026-12-26 02:21 | Prompt 14: Reports module (English) |
+| 2026-12-26 02:41 | Prompt 15: finish the Stage 8 verification and this section; no new feature, no commit (English) |
+| 2026-12-26 | Stage 8 finished and added to this file; not committed (Prompt 14 forbids a commit) |
+| 2026-12-26 15:18 | Prompt 16: Backup & Restore (English) |
+| 2026-12-26 | Stage 9 finished and added to this file; not committed (Prompt 16 forbids a commit) |
+| 2026-12-26 17:00 | Prompt 17: one local commit for Stage 8 and Stage 9, no push (English) |
 
 ---
 
@@ -759,7 +767,7 @@ What was done:
   - `git diff` and `git status`, with no unrelated files changed.
 - **Git:** no commit, push, rebase, reset or rewritten history; wait for permission. Do not start Stage 8 before the student has reviewed the report.
 
-**Commits:** none. Stage 7 is uncommitted, waiting for the student's permission.
+**Commits:** none during Stage 7. Stage 7 and the Prompt 12 fix were committed later, together, as `5b274da` (Prompt 13; see Stage 8).
 
 **What the assistant did**
 - **Studied the project first:**
@@ -1019,7 +1027,7 @@ The checks were run three times, because of errors in the assistant's script (se
 - **Verification:** the full Maven suite and `scripts/build.ps1` again; temporary databases only; this log with the real results.
 - **Rules:** no change to unrelated modules; no commit, no push; do not add `t --count HEAD`; wait for the review.
 
-**Commits:** none; still waiting for the student's permission.
+**Commits:** none at the time; committed later together with Stage 7 as `5b274da` (Prompt 13).
 
 **What the assistant found.** The Products page passed the table's row to the form, the form kept only the product's id, and `ProductDao.update` wrote the form's absolute quantity with `WHERE id = ?` alone.
 
@@ -1095,17 +1103,350 @@ The checks were run three times, because of errors in the assistant's script (se
 
 ---
 
+## Stage 8 — Reports module (part of brief Phase 5)
+
+**Prompt 13** (in English; 2026-12-26 02:15), after the student's review of Prompt 12: create exactly one local commit for Stage 7 and Prompt 12 with the message "Implement Orders module and protect concurrent stock updates". First check that `HEAD` and `origin/main` are both `2c4584a`, review the staged files, exclude `t --count HEAD`, temporary databases, screenshots, logs, scratch files and build output, and run the tests again if any source file changed after the last 253-test run. No push, no amend, no destructive commands.
+
+**What the assistant did for Prompt 13:**
+- It confirmed that `HEAD` and `origin/main` were both `2c4584a`.
+- It compared `src` and `pom.xml` byte for byte with the clean copy in which the 253 tests had passed. They were identical; only this file had changed after that run, so the tests were not run again.
+- It staged `AI_LOG.md` and `src` by name: 42 files, 21 modified and 21 new. No other file was staged.
+- It committed `5b274da` at 02:16 with the student's message plus a short description and the `Co-Authored-By` line. It did not push. `t --count HEAD` stayed untracked.
+- That commit contains this file as it was before the commit, so its Stage 7 parts still said "not committed". This stage corrects those lines.
+
+**Prompt 14** (Claude Opus 5.5; in English; 2026-12-26 02:21). Replace the Reports placeholder with a working Reports module. Its requirements:
+- **Constraints:** keep the layered architecture and the existing conventions and design; no new dependencies unless absolutely necessary; do not touch the real database; no commit, no push; leave `t --count HEAD` and unrelated files alone; read this log and the relevant source files first.
+- **Summary cards:** total orders, completed orders, cancelled orders, revenue from completed orders only, units sold from completed orders only, and the average completed order value. Cancelled orders never count as revenue or units. Use the existing schema and status values; no duplicate columns or unnecessary tables.
+- **Date filters:** Today, Last 7 days, Last 30 days, This month, All time. The filter updates every figure and chart; empty results must not cause errors.
+- **Sales analysis:** revenue over time, number of orders over time, the top 5 products by quantity, the top 5 customers by completed-order spending; only completed orders count; JOINs where appropriate; PreparedStatement for every query.
+- **UI:** the existing light design; JavaFX charts; currency formatting and empty-state messages; refresh when the page opens and when the filter changes; no long database work on the JavaFX thread; no charts with fake or hard-coded data.
+- **Architecture:** SQL in the DAO, rules and calculations in the service, controllers only for the UI; try-with-resources; no encrypted customer data in reports; no SQL injection; graceful database errors; no N+1 queries; cancelled orders excluded consistently.
+- **Tests** on temporary databases that check real SQL results: an empty database, completed, cancelled and mixed orders, date filtering, revenue, units, average, the top 5 products and customers, orders with several lines, and orders outside the range.
+- **This log:** a Stage 8 section with the features, files, queries and calculations, tests and results, limitations, and the manual checks that were not made.
+- **Validation:** the full Maven suite, the build script, every FXML file loading, the earlier modules' tests, the real database untouched, and `git status`. Quote: "If a requirement cannot be implemented safely with the existing schema, explain the issue instead of inventing a workaround."
+
+**Prompt 15** (in English; 2026-12-26 02:41), sent while the mutation checks were running: wait for them and report which mutations survived, run the full suite in a clean copy and the build script again, check that all 15 FXML files are covered, and finish this section with the real results. No new feature, no commit, no push.
+
+**Commits:** none during the stage (Prompts 14 and 15 forbid a commit and a push). Committed later together with Stage 9 (Prompt 17).
+
+**What the assistant found before writing code**
+- The schema already holds everything the reports need: `orders.status` is `PENDING`, `COMPLETED` or `CANCELLED` (a CHECK constraint), `orders.order_date` is `YYYY-MM-DD` text written by `LocalDate.now().toString()`, `orders.total` is stored when the order is created, and each `order_items` row keeps its `unit_price`. No column or table was added.
+- The app saves every new order as `COMPLETED` and never creates `PENDING`. The reports therefore count only `COMPLETED` as sales. A `PENDING` row, which only another program could write, appears only in "Total orders".
+- The Dashboard (Stage 2) counts revenue as `status <> 'CANCELLED'`, which would include a `PENDING` row. The Dashboard was not changed (Prompt 14: no unrelated changes); the difference matters only for such a row. See "Known limitations".
+- `OrderDao.create` already takes the order date as a parameter, so tests can create real orders on chosen days through the same transaction the app uses.
+
+**What the assistant built (9 new application files, 5 changed ones, no schema change)**
+- `model/ReportPeriod` (the five filters), `model/SalesReport` (everything the page shows), `model/SalesPoint` (one day or month of the timeline), `model/TopProduct`, `model/TopCustomer`. `TopCustomer.toString()` prints only the id, like `Order`, so a customer's name cannot reach a log through it.
+- `dao/ReportDao`: five read-only queries, all with PreparedStatement and try-with-resources, all run on one connection inside one read transaction (`Transactions.read`, new, see below):
+  - counts and revenue: one query over `orders` with conditional sums (`SUM(CASE WHEN o.status = ? …)`), so the three counts and the revenue come from one pass;
+  - units sold: `order_items JOIN orders`, completed orders only;
+  - the timeline: completed orders grouped by `substr(order_date, 1, 10)` (day) or `substr(order_date, 1, 7)` (month), with the length bound as a parameter;
+  - the top products: `order_items JOIN orders JOIN products`, grouped by product, ordered by units, then revenue, then name, then id, `LIMIT ?`;
+  - the top customers: `orders JOIN customers`, grouped by customer, ordered by money spent, then the number of orders, then name, then id, `LIMIT ?`. Only `customers.id` and `customers.name` are selected; the encrypted phone and address columns are never read, so a report needs no key.
+  - Every query takes the same range, `(? IS NULL OR o.order_date >= ?) AND (? IS NULL OR o.order_date < ?)`: the first day included, the day after the last excluded, and a null bound for "all time". ISO dates sort as text in date order, so this is a plain text comparison.
+  - The statuses are bound from `OrderStatus.COMPLETED.name()` and `OrderStatus.CANCELLED.name()`; no value is concatenated into SQL.
+  - Money is added up in whole cents, `CAST(ROUND(x * 100) AS INTEGER)`, and turned into `BigDecimal` with 2 decimals, because SQLite stores the amounts as REAL: adding 0.10 three times as doubles gives 0.30000000000000004.
+  - The number of queries is fixed (five per load), whatever the number of orders, products or customers; there is no query per row.
+- `service/ReportService`: the rules.
+  - Every period except All time ends today and includes today: Today; Last 7 days = today and the 6 days before; Last 30 days = today and the 29 days before; This month = the 1st of the month to today; All time = no limit (so it also counts an order dated after today, which the app never creates).
+  - "Today" comes from a `Clock`, the computer's clock and time zone by default, the same days as the dates of new orders. Tests pass a fixed clock.
+  - Average order value = revenue / completed orders, rounded half-up to the cent; 0.00 when there is no completed order (no division by zero).
+  - The timeline gets one point for every day of the period, or for every month from the first to the last month with sales in "All time"; days and months without sales get zero, so the chart axis has no gaps.
+- `controller/ReportsController` and `fxml/reports.fxml`: the page, in the Dashboard's style (cards, `stat-value`, the same chart styles).
+  - The filter (a ComboBox; it starts at Last 30 days) and the dates it covers, for example "Feb 14, 2026 – Mar 15, 2026".
+  - Six cards in two rows; a bar chart of revenue and a line chart of completed orders per day (per month for All time); two tables for the top 5 products (rank, product, units, revenue) and customers (rank, customer, orders, spent).
+  - "No completed orders in this period." instead of the charts when there are no sales, and a placeholder text in each empty table.
+  - The report is read on a worker thread with the existing `Async`, when the page opens (Main loads the page again each time it is chosen) and when the filter changes. A counter drops a result that arrives after a newer filter was chosen, so a slow earlier load cannot overwrite it.
+  - A database error is shown in the page's error banner ("Could not load the report: … Open the page again or choose another period to retry."), and every card, chart and table is cleared, so no figure of another period is left next to the error.
+- Changed: `MainController` (the Reports button opens `reports.fxml` instead of the placeholder), `AppContext` (creates the `ReportService`), `Transactions` (new `read`, see below), `Format` (two date formats: "Mar 9" and "Mar 9, 2026"), and `app.css` (the line chart in the accent color; 2 lines).
+- `Transactions.read(connection, work)` runs the work between a plain `BEGIN` and `COMMIT`. In SQLite a deferred transaction takes the shared lock at its first SELECT and keeps it until COMMIT, so no other connection can commit between the five queries; the cards, charts and lists describe the same moment. It takes no write lock. `immediate` and `read` now share one private method; the behavior of `immediate` did not change (the Stage 7 tests pass).
+
+**Tests: 35 new in three new classes, one test extended, and one new test helper**
+- `dao/SalesData` (test helper): creates products, customers and orders in a temporary database. Orders are created and cancelled through the real `OrderDao`, so they are stored exactly as the app stores them. Only a `PENDING` order is inserted by hand. Each customer gets placeholder text in the encrypted columns, which a report must never read.
+- `ReportDaoTest` (15, the SQL itself):
+  - an empty database: zeros, empty lists, no error;
+  - sums exact to the cent (3 × 0.10 = 0.30), and an amount whose double lies just below the cent (1.15);
+  - a cancelled order: counted as cancelled, absent from revenue, units, the timeline and both rankings;
+  - only cancelled orders; a `PENDING` order (in the total count only);
+  - the first day of the range included and the end day excluded; orders outside the range absent from every figure, the counts included; a range open on one side;
+  - grouping by day and by month;
+  - the product ranking across orders and lines, equal units broken by revenue, at most 5;
+  - the customer ranking, equal spending broken by the number of orders, at most 5;
+  - the limit bound as a parameter;
+  - a later order and a cancellation seen by the next load (the read lock is released);
+  - a database error turned into `DataAccessException`.
+- `ReportServiceTest` (13, the rules on a real database, today fixed at 2026-03-15):
+  - an empty database for all five periods, with the right number of zero points;
+  - one order on each side of every period boundary, so each filter must take exactly its orders: Today, Last 7 days, Last 30 days, This month and All time each have their own expected counts, revenue, units and average;
+  - the first and last day of each period; "This month" and "Last 7 days" on the 1st of a month;
+  - cancelled orders excluded from every sales figure; only cancelled orders; a cancellation changing the next report;
+  - orders with several lines;
+  - the average rounded half-up (0.05 / 2 = 0.03, where half-even would give 0.02);
+  - the daily and monthly timelines with zero days and months;
+  - the top lists of a period; at most five entries while the figures still count every order.
+- `ReportsScreenTest` (7, the real page on the JavaFX thread, no window):
+  - an empty database: zeros, the empty-state text instead of the charts, empty tables;
+  - the cards of three periods, changed by the filter, and the dates shown;
+  - the chart labels and values for 7 days and for all time;
+  - the ranks, units and money in the table cells;
+  - a database error: the banner, "—" on every card, the charts and tables cleared;
+  - a slow load for an earlier filter that finishes last does not replace the newer one;
+  - the five filters and the default.
+- `ScreensSmokeTest` (extended): after creating an order, the sidebar's Reports button opens the real page, which shows 1 completed order and $99.50; then the Settings button shows the placeholder page, now used only by Settings, so every FXML file of the app is loaded by some test (see "Verification").
+
+**Mutation checks.** Each check broke one rule on purpose in a scratch copy, never in the project, ran the three new test classes, and put the file back. Without a mutation, all tests passed. The first run (34 tests) caught 18 of 19; R7 survived. After a test was added for it, R7 was run again (35 tests) and caught, so all 19 are caught now. The other 18 were not run again; only that test was added in between.
+
+| Mutation | Failing tests |
+|---|---|
+| R1: every order counted in the revenue card | 9 |
+| R2: every order counted in the units sold | 9 |
+| R3: the end day included in the range | 5 |
+| R4: the first day left out of the range | 13 |
+| R5: products ranked by revenue instead of units | 4 |
+| R6: equal spending ranked by fewer orders first | 1 |
+| R7: no rounding to whole cents (`total * 100` cut off) | first 0 (survived), then 1 with the new test |
+| R8: every order counted in the timeline | 8 |
+| R9: every order counted in the customer ranking | 7 |
+| S1: Last 7 days covers 8 days | 8 |
+| S2: This month starts one day early | 4 |
+| S3: the average rounded half-even | 3 |
+| S4: days and months without sales left out of the timeline | 5 |
+| S5: today left out of the range | 14 |
+| S6: Last 30 days covers 31 days | 4 |
+| C1: an outdated result is not dropped | 3 |
+| C2: the cards are not cleared after a database error | 1 |
+| C3: empty charts shown instead of the empty-state text | 1 |
+| C4: the product table is not cleared after a database error | 1 |
+
+There was no mutation for the status condition of the product ranking or for `Transactions.read`.
+
+**AI errors and problems found**
+- The first test draft did not compile (a missing cast to `ScrollPane`), and its product-ranking test was needlessly complicated. Both were fixed before the first successful run.
+- The survivor R7 showed that no test amount needed the rounding: 3 × 0.10 comes out right without it. The new test uses 1.15, whose double times 100 is 114.99999999999999; without the rounding the report shows 1.14.
+- A comment in `ReportDao` and the draft of this section claimed that the date condition can use the index `idx_orders_date`. `EXPLAIN QUERY PLAN` on an in-memory scratch database showed a full scan of `orders`. The comment was corrected; the query was kept (see "Known limitations").
+- The mutation script's last comparison said that its copy differed from the project. The only difference was `ScreensSmokeTest`, which had been extended in the project after the copy was made; the mutation runs do not use that class.
+
+**Verification**
+- Full Maven suite in a new clean copy of the final sources: **288 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS**. Maven compiled the 84 main and 34 test files itself. The suite had 253 tests before this stage. The run used three test JVMs side by side (`-DforkCount=3`) to save time; `pom.xml` was not changed.
+- The tests of authentication, Products, Categories, Customers and Orders are part of that run and pass.
+- `scripts/build.ps1`: "Build OK", exit code 0, 125 class files and 15 FXML files.
+- All 15 FXML files are loaded by the tests. `ScreensSmokeTest` loads 10 through the real navigation: register, login, main, dashboard, products, categories, customers, orders, reports and module-placeholder. The other 5 are dialogs, which the smoke test does not open; each is loaded by its own test class: category-form, customer-form, product-form, order-form and order-details.
+- The real database was not opened. Its modification time is still 2026-12-25 00:04:56 (only this file property was read).
+- `HEAD` is still `5b274da` and `origin/main` is still `2c4584a`. Nothing was committed or pushed. `t --count HEAD` is untouched and untracked.
+
+**Not verified (no manual GUI check was made)**
+- The app was not started, and nobody has looked at the Reports page on a screen. The tests load the real page without a window: they check texts, values and visibility, not the look.
+- So these are open: the layout at different window sizes, the colors, whether the day labels of a 30-day chart are readable, and how the page feels with real data.
+- Speed with a large number of orders was not measured.
+
+**Known limitations**
+- The date condition allows an open bound with `? IS NULL OR …`, so SQLite scans all orders instead of using the date index. The work is off the JavaFX thread, and a small store has few orders; with very many, separate queries for "All time" and for a date range would be faster.
+- The Dashboard's revenue counts everything except `CANCELLED`, the Reports only `COMPLETED`. The two differ only if another program writes a `PENDING` order.
+- Reports use the date an order was created; the schema stores no cancellation date. Cancelling an old order therefore changes the report of the period in which it was created.
+- An order date that is not `YYYY-MM-DD`, which only another program could write, can make "All time" fail with the page's error message.
+- No test proves with a second connection that the five queries see one snapshot; this rests on how SQLite transactions work. While a report is being read, a save waits briefly.
+- A page that stays open does not refresh by itself: a sale made in another copy of the app, or a new day, appears when the page is opened again or the filter is changed.
+- Reports cannot be exported or printed, and there is no custom date range; Prompt 14 did not ask for them.
+
+---
+
+## Stage 9 — Settings: backup and restore (brief Phase 6)
+
+**Prompt 16** (Claude Opus 5.6; in English; 2026-12-26 15:18). Implement a complete and reliable Backup & Restore in the Settings section. Its requirements:
+- **Order of work:** inspect the code first, explain the plan briefly, then implement it. If a safe replacement is difficult in this architecture, explain the problem before choosing a solution.
+- **Backup:** a "Create Backup" button; a FileChooser; a default name with the date, the time and `.db`; no overwriting without confirmation; a consistent file, also in WAL mode (no plain copy of the live file, SQLite's online backup preferred); a clear success or error message.
+- **Restore:** a "Restore Backup" button; a FileChooser; a confirmation that can be cancelled safely. Before anything is replaced: a valid SQLite file, `PRAGMA integrity_check`, the expected tables and schema, a compatible version. A staged copy, no open connections, safe handling of WAL and SHM files, the original kept if anything fails, never a partly restored state.
+- **After a restore:** the session and the encryption key cleared, the login screen, a new sign-in.
+- **Data safety:** the real database must not be touched; temporary databases for tests; no change to existing records or migrations; encryption and authentication stay as they are; no passwords, keys or private data in logs or messages.
+- **UI:** the existing design; the last result; meaningful errors; buttons disabled while an operation runs; no file or database work on the JavaFX thread.
+- **Architecture:** no backup logic in the controller, no unnecessary dependencies, try-with-resources, no technical details in messages.
+- **Tests:** 6 backup cases and 10 restore cases (all listed in the table under "Tests").
+- **Validation and limits:** the full suite, the build script, every FXML file, compiler warnings, the working tree, the real database unchanged; no commit, no push, no other stage.
+
+**Commits:** none during the stage (Prompt 16 forbids a commit and a push). Prompt 17 (2026-12-26 17:00) then allowed one local commit for Stage 8 and Stage 9, without a push. Before it, the full suite in a new clean copy (372 tests, 0 failures, 0 errors, 0 skipped) and `scripts/build.ps1` ("Build OK") were run again.
+
+**What the assistant found before writing code**
+- Every DAO call opens its own short connection from the one `Database` object in `AppContext`. There is no long-lived connection to close, but a worker thread (a report, a search) can have one open at the moment of a restore, and `Database` did not know which connections were open.
+- The JDBC driver already offers SQLite's online backup, so no dependency was needed. Experiments with scratch databases showed two traps: a failed copy is reported only as a return code, not as an exception, and the driver's `restore()` answered OK in a case in which nothing had been restored. The app therefore uses only the driver's `backup()` and always checks the code.
+- TechMarket keeps its database in SQLite's default journal mode, but any SQLite tool can switch the file to WAL mode for good. In an experiment, a plain copy of such a file lost the latest record; the online backup did not.
+- No version ever set `PRAGMA user_version`, so every TechMarket database has version 0. The six table definitions are the same in every committed version of `Database.java`; only the one-account trigger came later (Stage 6). So the current version can stay 0 and no database has to be changed. The first version that changes a table must raise the number.
+- Only Settings still used the placeholder page.
+
+**Main decision: the content of the database file is replaced, not the file itself.** The assistant explained this plan to the student before writing code. Prompt 16 prefers to stage the backup, validate it and then replace the active database. The app does that, but its last step copies the checked file *into* the current database with SQLite's online backup, in one SQLite transaction, instead of swapping two files. The reasons:
+- On Windows a file that SQLite has open, for example in a second TechMarket window, cannot be replaced.
+- A `-wal` or `-journal` file left over from the old database would be applied to the new file and could damage it.
+- A swap takes several steps. A crash between them would leave no database, and the app would create an empty one at its next start.
+- With one transaction, SQLite itself makes sure that the file has either the old or the new content, and it looks after its own `-wal`, `-shm` and `-journal` files.
+
+**What the assistant built (9 new application files, 7 changed, 2 removed; no schema change, no new dependency)**
+- `service/BackupService`: the steps of a backup and of a restore, and the messages for the user. `service/StagedBackup` is a checked backup that waits for the user's answer; `service/TemporaryDatabase` is a temporary file that is deleted together with everything SQLite may put next to it.
+- `db/DatabaseCopy` copies a whole database, `db/DatabaseValidator` checks a file, `db/InvalidDatabaseException` says why a file is refused (one sentence for the user; the technical detail stays in the exception). `model/BackupResult` is the file, its size and the time.
+- `controller/SettingsController` and `fxml/settings.fxml`: two cards, Backup and Restore, each with a short description and one button; the last backup since the app was started; the result of the last operation below the cards, green or red. The controller only asks and shows. Every file and database operation runs on a worker thread through the existing `Async`. While one runs, both buttons and the whole menu, Logout included, are disabled.
+- Changed: `Database` (remembers the connections it hands out; new method `exclusively`, see "How a restore works"; `SCHEMA_VERSION`; the SQL that creates the tables moved into its own method without a change, so that the validator can run it in memory), `SqlErrors` (`isBusy`), `UserDao` (`usernames`: names only), `AppContext` (creates the service), `Format` (a date with the time, a file size), `MainController` and `main.fxml` (Settings opens the real page; the menu can be locked).
+- Removed: `ModulePlaceholderController` and `module-placeholder.fxml`, because no page uses them any more. Both are committed in Git without local changes, so they can be brought back.
+
+**How a backup works**
+1. The user chooses a folder and a name in the system's save dialog; `techmarket-backup-<date>_<time>.db` is suggested, and a name without `.db` gets it. If the file exists, the app asks before replacing it. The current database is refused as a target.
+2. SQLite's online backup copies all pages in one step into a temporary file in the data folder. That is one moment of the database with committed records only, in every journal mode. The copy itself is set to the normal journal mode, so one file is enough.
+3. The copy goes through the same check as a file that is to be restored, so a damaged database never replaces an older, good backup.
+4. The checked copy is written next to the target under another name, forced to the disk and then renamed. If writing fails, an existing backup is still intact. Without permission to replace, the rename fails if the name is taken.
+
+**How a restore works**
+1. The chosen file is copied into the data folder, together with a `-wal` or `-journal` file next to it. All checks run on this private copy. Neither the chosen file nor the current database is touched, and exactly what was checked is restored later.
+2. The checks run (see the next table). The first problem ends the restore with its reason and "Nothing was changed."
+3. The copy gets what the app adds at every start if an older version lacks it, for example the one-account trigger.
+4. A question names the file, its number of products, customers and orders, and the username to sign in with. It says that all current data will be replaced, that the current data is kept in a separate file, that the user will be signed out, and that other TechMarket windows should be closed first. "Cancel" deletes the private copy and changes nothing.
+5. After "Restore" the copy is checked once more. Then `Database.exclusively` refuses new connections to all other threads of the app and waits up to 5 seconds for the open ones to close; none is cut off.
+6. The current database is saved as `techmarket-before-restore-<date>_<time>.db` in the data folder. If that fails, nothing is replaced.
+7. The content is replaced in one transaction. If another program has locked the database, the app tries again for about 2 seconds and then says that the database is in use; nothing was changed.
+8. `AuthService.logout()` ends the session before any other thread can open the restored database: the key in memory is overwritten with zeros and the user is removed. The login screen opens and says that the username and password of the backup are valid now, and where the previous data is. Nobody is signed in automatically.
+
+**How a file is checked** (`DatabaseValidator`, in this order)
+
+| Check | Refuses, for example |
+|---|---|
+| The first 16 bytes are those of every SQLite file | a text file; an empty file, which SQLite itself accepts as an empty database |
+| `PRAGMA integrity_check` answers `ok` | a damaged table, a file copied only in part, an index that does not match its table |
+| `PRAGMA user_version` is the version of the app (0) | a backup from a later version |
+| All six tables exist | an incomplete file, the database of another program |
+| Columns, foreign keys and UNIQUE rules of every table equal those of an empty database that the app creates in memory | a missing column, another column type, a missing foreign key, another delete rule |
+| Every trigger is TechMarket's own | a trigger that would change records without the app |
+| `PRAGMA foreign_key_check` finds nothing | an order of a customer that does not exist |
+| There is at least one account | a file with which nobody could sign in |
+
+Additional tables and ordinary indexes are accepted. The app's own indexes and its trigger may be missing, because older versions had fewer of them.
+
+**Security**
+- Phones and addresses are copied as ciphertext and stay AES-GCM encrypted in every copy. The key is never written: a test searches a backup for the phone, the address, the password and the bytes of the key and finds none of them.
+- The rest of the file is not encrypted. Whoever has the file can read names, emails, orders and the password hash (PBKDF2, needed for the next sign-in). The page says that names, emails and orders are readable and advises to store the file where only the user has access.
+- Temporary copies and the kept previous database lie in the data folder (`~/.techmarket`), not in the system's temporary folder.
+- Error messages are fixed sentences. SQL errors stay in the exceptions; the app writes no log and prints nothing.
+- All SQL, the PRAGMAs included, runs through PreparedStatement, and the table names in the checks are bound as parameters. Connections, statements, result sets and streams are in try-with-resources.
+
+**Tests: 84 new in six new classes, one changed, one new test helper**
+
+| Required by Prompt 16 | Test (in `BackupServiceTest` if no class is named) |
+|---|---|
+| Successful backup | `aBackupIsSavedAsOneFileUnderTheChosenName`; `SettingsScreenTest.createBackupSavesTheChosenFileAndSaysSo` |
+| Expected tables in the backup | `aBackupHasEveryTableIndexAndTrigger` |
+| Representative records in the backup | `aBackupHasEveryRecord` (every row of every table) |
+| Consistent in WAL mode | `aBackupOfADatabaseInWalModeHasTheRecordsThatAreNotInTheDbFileYet` (a plain copy loses the record there) |
+| Destination exists | `anExistingFileIsReplacedOnlyWithPermission`; `SettingsScreenTest.anExistingFileIsReplacedOnlyAfterAsking` |
+| Invalid destination or filesystem failure | `aFolderThatDoesNotExistIsAnErrorThatTheUserCanUnderstand`, `ifTheFileCannotBeReplacedNoPartOfABackupIsLeftBehind` |
+| Successful restore with the expected records | `aRestoreBringsBackEveryRecordOfTheBackup` (every row of every table) |
+| Invalid SQLite file | `aFileThatIsNotADatabaseIsRefused` |
+| Failed integrity check | `aBackupThatFailsTheIntegrityCheckIsRefused` |
+| Missing required tables | `aBackupWithoutARequiredTableIsRefused`; `DatabaseValidatorTest.everyTableIsRequired` |
+| Incompatible schema version | `aBackupOfANewerSchemaVersionIsRefused` |
+| A failed restore preserves the original | `whileAnotherProgramUsesTheDatabaseNothingIsRestored`, `aDatabaseFileThatCannotBeWrittenIsNotReplaced`, `ifThePreviousDatabaseCannotBeKeptNothingIsRestored` |
+| A cancelled restore changes nothing | `SettingsScreenTest.cancellingTheQuestionChangesNothing` |
+| Existing connections | `aReportThatIsStillReadingFinishesFirstAndWithTheOldData`, `ifAConnectionOfTheAppStaysOpenNothingIsRestored`; `DatabaseTest` |
+| Session and key cleared | `aRestoreEndsTheSessionAndClearsTheKeyFromMemory` |
+
+- `db/DatabaseContent` (test helper) reads every row of every table and the whole schema, so that two databases can be compared completely, and damages a file on purpose.
+- `DatabaseTest` (5): `exclusively` refuses other threads, waits for open connections, does not start if one stays open, and always gives the database back.
+- `DatabaseCopyTest` (8): exact content, records that are only in the `-wal` file, uncommitted records left out; a locked or write-protected target stays as it was; a locked source is an error, not an empty copy.
+- `DatabaseValidatorTest` (22): every row of the table of checks; older versions and additional tables accepted; the check changes nothing.
+- `BackupServiceTest` (36): the whole procedure with real files, in a folder with a Cyrillic name. Besides the required cases: the current database refused as target and as backup, a damaged database that must not replace a good backup, undoing a restore with the kept file, restoring on "another computer" with another account, a write-protected backup, a chosen file that changes while the question is open, a database with several accounts.
+- `SettingsScreenTest` (11): the real page on the JavaFX thread, without a window. Test answers replace the system's file dialogs and the questions.
+- `FormatTest` (2): the date with the time and the file size. `ScreensSmokeTest` (changed): the Settings button opens the real page.
+
+**Mutation checks.** Each check broke one rule on purpose in a scratch copy, never in the project, and ran the test classes of that part. Without a mutation, all 84 tests passed. All 40 mutations were caught. After one test had been rewritten (see "AI errors"), D1 to D4, S9 and the run without a mutation were repeated; the others were not, because nothing else had changed.
+
+| Mutation | Failing tests |
+|---|---|
+| D1: other threads get connections during a restore | 1 |
+| D2: open connections are not waited for | first 3, then 4 with the rewritten test (see "AI errors") |
+| D3: the database is never given back to the other threads | 3 |
+| D4: handed-out connections are not remembered | 2 |
+| C1: the return code of the copy is ignored | 7 |
+| C2: a copy stays in WAL mode | 3 |
+| V1: the first 16 bytes are not checked | 4 |
+| V2: no `integrity_check` | 1 |
+| V3: the version is not checked | 1 |
+| V4: missing tables are not noticed | 2 |
+| V5: the structure of the tables is not compared | 5 |
+| V6: unknown triggers are accepted | 2 |
+| V7: broken references are accepted | 1 |
+| V8: a file without an account is accepted | 1 |
+| V9: delete rules are not compared | 1 |
+| V10: UNIQUE rules are not compared | 1 |
+| S1: the backup is a plain copy of the file | 2 |
+| S2: a new backup is not checked | 1 |
+| S3: the current database is accepted as target | 1 |
+| S4: an existing file is replaced without permission | 1 |
+| S5: a chosen file is not checked | 4 |
+| S6: the current database is accepted as a backup | 1 |
+| S7: `-wal` and `-journal` files next to the backup are ignored | 1 |
+| S8: the read-only attribute is copied too | 1 |
+| S9: no second check right before the replacement | 1 |
+| S10: no logout after the restore | 3 |
+| S11: the previous database is not kept | 6 |
+| S12: the extra copy stays although the database was locked | 1 |
+| S13: the private copy stays after a refusal | 5 |
+| S14: an older backup does not get the one-account trigger | 1 |
+| S15: a backup in WAL mode is not converted | 1 |
+| S16: a failed replacement is ignored | 2 |
+| T1: temporary files are never deleted | 20 |
+| U1: the page is never marked as busy | 6 |
+| U2: the answer to the restore question is ignored | 1 |
+| U3: the answer to the replace question is ignored | 1 |
+| U4: technical messages are shown | 1 |
+| U5: no login screen after a restore | 1 |
+| U6: the backup runs on the JavaFX thread | 1 |
+| M1: the menu is not locked | 1 |
+
+**Experiments outside the project (scratch databases only)**
+- *Killed during a restore:* a small program called the real `BackupService.restore()` on a database of 1.5 MB (6,000 products) and was killed 40 times at different moments; 34 times SQLite's `-journal` or `-wal` file was still there. Each time the database opened with `integrity_check` ok and held either all old or all new records, never a mixture (default journal mode: 20 times old; WAL mode: 6 times old, 14 times new).
+- *A real older version:* a database created by the code of commit `c561d8c` (Stage 2) was checked, backed up, changed and restored by the new code. Signing in worked afterwards, and the one-account trigger had been added.
+
+**AI errors and problems found**
+- A serious one, found when the assistant reviewed its own first version: SQLite opens a missing file as a new, empty database. If the private copy had been deleted while the question was open, for example by a clean-up tool, the restore would have replaced the store's data with an empty database. The copy is now checked again right before the replacement; `ifTheCheckedCopyIsGoneTheDatabaseIsNotEmptied` covers it.
+- The first version of the page looked for an existing file and deleted the private copy on the JavaFX thread. Both moved to the worker thread.
+- `Files.copy` also copied the read-only attribute of a write-protected backup; the private copy could then be neither changed nor deleted. Now only the content is copied.
+- One test did not test what its name said. It wanted to show that a restore waits for an open connection of the app, but its connection also held a SQLite lock, so the restore waited because of the lock. D2 showed it: that test passed although the waiting was removed. (Three other tests failed.) It was rewritten with a connection that holds no lock and now fails with D2.
+- Several mistakes in test drafts, none in the application: for example, a count that SQLite answered from the index that the test had just emptied, and a customer without the required phone.
+- The first check with an older version used commit `7ed5075`, which had no login yet. It was repeated with `c561d8c`.
+
+**Verification**
+- Full Maven suite in a new clean copy of the final sources: **372 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS**. Maven compiled the 91 main and 41 test files itself. The suite had 288 tests before this stage. As in Stage 8, three test JVMs ran side by side; `pom.xml` was not changed.
+- `scripts/build.ps1`: "Build OK", exit code 0, 136 class files and 15 FXML files.
+- All 15 FXML files are loaded by the tests: 10 through the real navigation in `ScreensSmokeTest` (`settings.fxml` took the place of the placeholder), and the 5 dialogs in their own test classes.
+- Compiler: no errors. The normal build reports one "unchecked" note, for the older `ProductFormDialogTest`. With all warnings switched on (`-Xlint:all`), the application code gives 24: 21 about serialization of exception classes, one of which is the new `InvalidDatabaseException`, and 3 about `App.java`, which this stage did not change. The new tests give 3, about connections that are held open on purpose.
+- The real database was not opened by the assistant; only its file properties were read. When this stage began, its modification time was 2026-12-26 02:53:10, not the 2026-12-25 00:04:56 noted in Stage 8. The assistant ran no command between 02:50 and 15:18 (session transcript), so most likely the student started the app: its first start with the Stage 6 code adds the one-account trigger. At the end of this stage the time is still 02:53:10 and the size 65,536 bytes.
+- `HEAD` is still `5b274da` and `origin/main` is still `2c4584a`. Nothing was staged, committed or pushed. `t --count HEAD` is untouched and untracked.
+
+**Not verified (no manual GUI check was made)**
+- The app was not started, and the system's file dialogs were never opened. The assistant drew the Settings page in two sizes, the restore question and the login notice into images without a window and looked at them; that does not replace a look at the real screen.
+- Still to be checked by hand, best with a test database (`scripts\run.ps1 -Db <file>`): the page at different window sizes; a backup with the real save dialog; the question before an existing file is replaced; a cancelled restore; a wrong file; a complete restore with a new sign-in and readable phones; the kept `techmarket-before-restore-…` file.
+- A power failure, a full disk and a USB drive removed while writing were not tried. The experiment above covers a killed process only.
+- The time for a very large database was not measured.
+
+**Known limitations**
+- After a restore only the username and password of the backup are valid. If that password is forgotten, the way back is to close the app and put the kept `techmarket-before-restore-…` file in the place of `techmarket.db` by hand.
+- Another TechMarket window that is still signed in during a restore keeps its old session and key. The question asks to close other windows, but nothing enforces it.
+- The backup file is not encrypted as a whole (see "Security").
+- A restore needs a signed-in administrator. If the current database cannot be opened at all, the file has to be replaced by hand.
+- The app never deletes `techmarket-before-restore-…` files. After a crash or a power failure a `techmarket-….tmp` file (data folder) or `.part` file (backup folder) can be left; both can be deleted while the app is closed.
+- CHECK rules, for example for the order status, are not compared. A database with an unknown trigger or broken references cannot be backed up in the app, because it could not be restored either.
+- If another program switched the current database to WAL mode *and* the backup has another page size, SQLite refuses the replacement; nothing is changed. TechMarket's own databases all have the same page size.
+- The last backup is shown only until the app is closed. There are no automatic backups; Prompt 16 did not ask for them.
+- Windows asks before a file is replaced, and then the app asks again. The second question is needed for a name typed without `.db`.
+
+---
+
 ## Open items (as of 2026-12-26)
 
-- The Reports and Settings menu items still open a placeholder page; the Orders page was built in Stage 7 (not committed yet). Backup/restore, README.md and the jpackage installer are not done yet.
+- Every menu item opens a real page now: Orders was built in Stage 7, Reports in Stage 8, and Settings with backup and restore in Stage 9. README.md and the jpackage installer are not done yet.
+- **Backup and restore still need a manual check in the running app.** The list is in Stage 9 under "Not verified".
 - **The product form's stock check (Prompt 12)** protects only the stock; two copies of the app editing a product's name or price at the same time still keep the later save (see Stage 7, "Follow-up").
 - **Customer encryption with several accounts: resolved in Stage 6 by one administrator account** (the student chose fix (b); fix (a) was envelope encryption).
   - A database created before Stage 6 can still have several accounts. They are kept, the login screen warns about them, and Stage 6 describes a safe way to fix this by hand.
   - Still open: a password change, which the app does not have yet, gives a new key, so it would have to re-encrypt the customers' phones and addresses.
 - **The trigger can be removed** by anyone who can write to the database file; the app creates it again at its next start (see Stage 6).
-- Six older test classes still run their fixed test SQL (inserting or reading test data) through a plain `Statement`; none of it takes user input. The application code and the Stage 5, Stage 6 and Stage 7 tests use PreparedStatement everywhere. Whether the older test code should follow the same rule is the student's decision.
+- Six older test classes still run their fixed test SQL (inserting or reading test data) through a plain `Statement`; none of it takes user input. The application code and the Stage 5 to Stage 9 tests use PreparedStatement everywhere. Whether the older test code should follow the same rule is the student's decision.
 - The `products` table has a `sku` column (UNIQUE) that the Products module does not use. Whether to keep or remove it is the student's decision.
 - Unanswered suggestions: rename the project folder to an ASCII name; add the Maven Wrapper; confirm the git name and email used for commits.
 - Another program, almost certainly VS Code's Java extension, compiles into `target/classes`, the folder that Maven uses, so `mvn test` may run classes compiled by the IDE. For a definitive result, run the tests with VS Code closed or in a clean copy of the sources.
-- The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 (`d047c1d`) and Stage 6 (`e30d6a0`) were pushed to GitHub on 2026-12-25 at 19:44 with the student's permission (Prompt 9). After that push, GitHub `main` pointed to `e30d6a0`, and `HEAD` matched `origin/main`. The commit `2c4584a`, this log after that push, was pushed on 2026-12-25 at 19:51 with the student's permission (Prompt 10); after it, `HEAD` and `origin/main` both pointed to `2c4584a`. Stage 7 is neither committed nor pushed. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
-- History so far: 18 commits on 2 calendar days (2026-12-24 and 2026-12-25), up to `2c4584a`; Stage 7 is not committed yet. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.
+- The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 (`d047c1d`) and Stage 6 (`e30d6a0`) were pushed to GitHub on 2026-12-25 at 19:44 with the student's permission (Prompt 9). After that push, GitHub `main` pointed to `e30d6a0`, and `HEAD` matched `origin/main`. The commit `2c4584a`, this log after that push, was pushed on 2026-12-25 at 19:51 with the student's permission (Prompt 10); after it, `HEAD` and `origin/main` both pointed to `2c4584a`. Stage 7 and the Prompt 12 fix were committed locally as `5b274da` on 2026-12-26 at 02:16 (Prompt 13) and not pushed, and Stages 8 and 9 follow in one more local commit (Prompt 17), also not pushed, so `main` is two commits ahead of `origin/main`. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
+- History so far: 19 commits on 3 calendar days (2026-12-24, 2026-12-25 and 2026-12-26), up to `5b274da`; 18 of them are on GitHub. The commit for Stages 8 and 9 is the 20th, made on 2026-12-26 too. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.

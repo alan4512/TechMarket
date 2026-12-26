@@ -13,6 +13,7 @@ import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
 import kg.ecla.techmarket.model.User;
@@ -23,29 +24,24 @@ import kg.ecla.techmarket.util.Navigator;
 /** Application shell: top bar, sidebar navigation and the swappable content area. */
 public class MainController {
 
-    /** Sidebar button ids of the pages that are implemented, mapped to their FXML files. */
+    /** Sidebar button ids, mapped to the FXML files of their pages. */
     private static final Map<String, String> PAGE_FXML = Map.of(
             "navDashboard", "dashboard.fxml",
             "navProducts", "products.fxml",
             "navCategories", "categories.fxml",
             "navCustomers", "customers.fxml",
-            "navOrders", "orders.fxml");
-
-    /** Maps sidebar button ids to page titles (used by the placeholder of modules not built yet). */
-    private static final Map<String, String> PAGES = Map.of(
-            "navDashboard", "Dashboard",
-            "navProducts", "Products",
-            "navCategories", "Categories",
-            "navCustomers", "Customers",
-            "navOrders", "Orders",
-            "navReports", "Reports",
-            "navSettings", "Settings");
+            "navOrders", "orders.fxml",
+            "navReports", "reports.fxml",
+            "navSettings", "settings.fxml");
 
     @FXML private StackPane contentHost;
+    @FXML private VBox sidebar;
     @FXML private ToggleGroup navGroup;
     @FXML private ToggleButton navDashboard;
     @FXML private Label avatarLabel;
     @FXML private Label userNameLabel;
+
+    private Object pageController;
 
     @FXML
     private void initialize() {
@@ -73,20 +69,24 @@ public class MainController {
         Navigator.showLogin(null);
     }
 
+    /** The controller of the page that is open now; for tests. */
+    Object pageController() {
+        return pageController;
+    }
+
     private void show(String pageId) {
-        String fxml = PAGE_FXML.get(pageId);
-        Parent page = fxml != null ? Navigator.load(Navigator.loader(fxml)) : loadPlaceholder(PAGES.get(pageId));
+        FXMLLoader loader = Navigator.loader(PAGE_FXML.get(pageId));
+        Parent page = Navigator.load(loader);
+        pageController = loader.getController();
         contentHost.getChildren().setAll(page);
+        sidebar.disableProperty().unbind();
+        if (pageController instanceof SettingsController settings) {
+            // Nobody may leave the page or log out in the middle of a backup or restore.
+            sidebar.disableProperty().bind(settings.busyProperty());
+        }
         FadeTransition fade = new FadeTransition(Duration.millis(180), page);
         fade.setFromValue(0);
         fade.setToValue(1);
         fade.play();
-    }
-
-    private Parent loadPlaceholder(String title) {
-        FXMLLoader loader = Navigator.loader("module-placeholder.fxml");
-        Parent root = Navigator.load(loader);
-        ((ModulePlaceholderController) loader.getController()).setTitle(title);
-        return root;
     }
 }

@@ -162,6 +162,8 @@
 .axis-tick-mark, .axis-minor-tick-mark { -fx-stroke: transparent; }
 .chart-bar { -fx-bar-fill: -tm-accent; -fx-background-radius: 6 6 0 0; }
 .chart-bar:hover { -fx-bar-fill: -tm-accent-hover; }
+.report-line-chart .chart-series-line { -fx-stroke: -tm-accent; -fx-stroke-width: 2.5px; }
+.report-line-chart .chart-line-symbol { -fx-background-color: -tm-accent, white; -fx-background-radius: 5; -fx-padding: 4; }
 
 /* ---------- scrollbars ---------- */
 .scroll-bar { -fx-background-color: transparent; }

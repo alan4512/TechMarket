@@ -7,13 +7,29 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.time.Duration;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import org.sqlite.SQLiteErrorCode;
+import org.sqlite.SQLiteException;
 
 /**
  * Owns the SQLite file location, hands out connections and creates the schema.
  * The database lives in the user's home directory, never in the install directory.
  */
 public final class Database {
+
+    /**
+     * SQLite's {@code user_version} in the databases of this version. No version has changed a table so far, so it is
+     * still SQLite's default, 0, and existing databases need no change. The first version that changes a table must
+     * raise it and write it to the database: then older versions refuse backups they cannot use.
+     */
+    static final int SCHEMA_VERSION = 0;
+
+    /** How often a thread that waits for open connections looks at them again. */
+    private static final long CHECK_MILLIS = 20;
 
     private static final List<String> SCHEMA = List.of(
             """
@@ -84,8 +100,18 @@ public final class Database {
             "CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id)",
             "CREATE INDEX IF NOT EXISTS idx_items_product ON order_items(product_id)");
 
+    /** Work that needs the database for itself, see {@link #exclusively}. */
+    @FunctionalInterface
+    public interface ExclusiveWork<T> {
+        T run() throws SQLException, IOException;
+    }
+
     private final Path file;
     private final String url;
+    /** The connections handed out and not closed yet; also the lock for {@link #exclusiveThread}. */
+    private final Set<Connection> openConnections = new HashSet<>();
+    /** The thread that has the database for itself now, or null. */
+    private Thread exclusiveThread;
 
     public Database(Path file) {
         this.file = file.toAbsolutePath();
@@ -111,8 +137,74 @@ public final class Database {
     /**
      * Opens a connection with foreign-key enforcement switched on (SQLite has it off by default)
      * and the custom {@code unicode_lower()} SQL function registered.
+     *
+     * @throws SQLException also while another thread has the database for itself, see {@link #exclusively}
      */
     public Connection getConnection() throws SQLException {
+        // Checking, opening and remembering are one step, so no connection can slip into the exclusive work.
+        synchronized (openConnections) {
+            if (exclusiveThread != null && exclusiveThread != Thread.currentThread()) {
+                throw new SQLiteException("The database is being replaced", SQLiteErrorCode.SQLITE_BUSY);
+            }
+            forgetClosedConnections();
+            Connection connection = open();
+            openConnections.add(connection);
+            return connection;
+        }
+    }
+
+    /**
+     * Runs the work while no other thread of the app uses the database. Other threads get an error instead of a new
+     * connection, and the connections they already have get {@code patience} to finish and close; none is cut off.
+     * The work itself may open connections. Other programs are not affected: SQLite's file locks handle those.
+     *
+     * @throws SQLException SQLITE_BUSY if a connection is still open after {@code patience}; the work did not start
+     */
+    public <T> T exclusively(Duration patience, ExclusiveWork<T> work) throws SQLException, IOException {
+        synchronized (openConnections) {
+            if (exclusiveThread != null) {
+                throw new SQLiteException("The database is already being replaced", SQLiteErrorCode.SQLITE_BUSY);
+            }
+            exclusiveThread = Thread.currentThread();
+        }
+        try {
+            awaitClosedConnections(patience);
+            return work.run();
+        } finally {
+            synchronized (openConnections) {
+                exclusiveThread = null;
+            }
+        }
+    }
+
+    private void awaitClosedConnections(Duration patience) throws SQLException {
+        long deadline = System.nanoTime() + patience.toNanos();
+        synchronized (openConnections) {
+            forgetClosedConnections();
+            while (!openConnections.isEmpty()) {
+                if (System.nanoTime() - deadline >= 0) {
+                    throw new SQLiteException("A connection is still open", SQLiteErrorCode.SQLITE_BUSY);
+                }
+                try {
+                    openConnections.wait(CHECK_MILLIS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new SQLException("Interrupted while waiting for open connections", e);
+                }
+                forgetClosedConnections();
+            }
+        }
+    }
+
+    private void forgetClosedConnections() throws SQLException {
+        for (Connection connection : List.copyOf(openConnections)) {
+            if (connection.isClosed()) {
+                openConnections.remove(connection);
+            }
+        }
+    }
+
+    private Connection open() throws SQLException {
         Connection connection = DriverManager.getConnection(url);
         try (PreparedStatement ps = connection.prepareStatement("PRAGMA foreign_keys = ON")) {
             ps.execute();
@@ -134,15 +226,19 @@ public final class Database {
         } catch (IOException e) {
             throw new DataAccessException("Cannot create data folder " + file.getParent(), e);
         }
-        // The DDL is fixed text, but it still goes through PreparedStatement like every other SQL statement.
         try (Connection c = getConnection()) {
-            for (String ddl : SCHEMA) {
-                try (PreparedStatement ps = c.prepareStatement(ddl)) {
-                    ps.execute();
-                }
-            }
+            createSchema(c);
         } catch (SQLException e) {
             throw new DataAccessException("Cannot initialise database schema", e);
+        }
+    }
+
+    /** The DDL is fixed text, but it still goes through PreparedStatement like every other SQL statement. */
+    static void createSchema(Connection connection) throws SQLException {
+        for (String ddl : SCHEMA) {
+            try (PreparedStatement ps = connection.prepareStatement(ddl)) {
+                ps.execute();
+            }
         }
     }
 }

@@ -33,7 +33,7 @@
     </top>
 
     <left>
-        <VBox styleClass="sidebar" spacing="4" prefWidth="230">
+        <VBox fx:id="sidebar" styleClass="sidebar" spacing="4" prefWidth="230">
             <Label text="MENU" styleClass="sidebar-caption"/>
             <ToggleButton fx:id="navDashboard" id="navDashboard" text="Dashboard" toggleGroup="$navGroup"
                           styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate"/>

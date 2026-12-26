@@ -3,9 +3,9 @@
 This file records how AI assistance was used to build TechMarket, as the capstone brief requires: the prompts, the changes that were accepted, the suggestions that were rejected, and how the work was verified.
 
 - **Assistant:** Claude Code (VS Code extension) on Windows 11. The assistant read and wrote the project files and ran commands (Maven, javac/java, git) on the student's computer.
-- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5 until 2026-12-26 02:45, and Claude Opus 5.6 since then: for the end of the Stage 8 verification and all of Stage 9. The student switched models with `/model opus`, first during Stage 2 and again on 2026-12-26 at 02:41.
+- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5 until 2026-12-26 02:45, and Claude Opus 5.6 since then: for the end of the Stage 8 verification and all of Stage 9 and Stage 10. The student switched models with `/model opus`, first during Stage 2 and again on 2026-12-26 at 02:41.
 - **Sources for this log:** the Claude Code session transcript and `git log`. All times are local (UTC+6). The prompts are summarised; short quotes are marked.
-- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 and the Prompt 12 fix were committed together as `5b274da` on 2026-12-26 at 02:16, with the student's permission (Prompt 13), and not pushed. Stage 8 and Stage 9 stayed uncommitted, as Prompts 14 and 16 required, until Prompt 17 allowed one local commit for both ("Complete Reports and Backup/Restore modules", the commit that adds this sentence); Prompt 17 forbids a push. Commit dates are the real times of the commits; none were backdated.
+- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 and the Prompt 12 fix were committed together as `5b274da` on 2026-12-26 at 02:16, with the student's permission (Prompt 13), and not pushed. Stage 8 and Stage 9 stayed uncommitted, as Prompts 14 and 16 required, until Prompt 17 allowed one local commit for both (`07be77f`, "Complete Reports and Backup/Restore modules"); Prompt 17 forbade a push by the assistant. The student pushed `5b274da` and `07be77f` to GitHub afterwards. Stage 10 stayed uncommitted until Prompt 19 allowed one local commit ("Add project README and user documentation", the commit that adds this sentence); Prompt 19 forbids a push. Commit dates are the real times of the commits; none were backdated.
 - **Data safety:** the assistant never used the student's real database (`~/.techmarket/techmarket.db`). Every test and test run that needed a database used a temporary database file (JUnit temporary folders or scratch files outside the project).
 
 The brief splits the work into 8 phases. The student's prompts did not follow that order exactly, so this log is organised by prompt ("stages") and notes which brief phases each stage covers.
@@ -55,6 +55,11 @@ The brief splits the work into 8 phases. The student's prompts did not follow th
 | 2026-12-26 15:18 | Prompt 16: Backup & Restore (English) |
 | 2026-12-26 | Stage 9 finished and added to this file; not committed (Prompt 16 forbids a commit) |
 | 2026-12-26 17:00 | Prompt 17: one local commit for Stage 8 and Stage 9, no push (English) |
+| 2026-12-26 17:02 | Commit `07be77f` (Stage 8 and Stage 9) |
+| 2026-12-26 | The student pushed `main` (up to `07be77f`) to `origin`; the assistant saw this at the start of Stage 10 and does not know the exact time |
+| 2026-12-26 17:06 | Prompt 18: project documentation (English, text cut off at the end) |
+| 2026-12-26 | Stage 10 finished and added to this file; not committed (waiting for the student's review) |
+| 2026-12-26 17:19 | Prompt 19: one local commit for Stage 10, no push (English) |
 
 ---
 
@@ -1435,9 +1440,55 @@ Additional tables and ordinary indexes are accepted. The app's own indexes and i
 
 ---
 
+## Stage 10 — Project documentation (brief section 11, part of brief Phase 8)
+
+**Prompt 18** (Claude Opus 5.6, 2026-12-26 17:06). Documentation only, no new features. The prompt asked the assistant to inspect the project first and to document only what the source code confirms; to write `README.md` with 17 listed topics; to make a user guide as a PDF of 5–10 pages with screenshots from the real application only; and to explain correctly the AES-GCM encryption of contact fields, the PBKDF2 password hashing, the unencrypted backup file, what a restore replaces, and the database location. No real user data, passwords, keys or personal paths may appear. The pasted text ends in the middle of section 5 ("AI_LOG.md"), so any later requirements are unknown to the assistant. This section follows the rules of the earlier prompts instead.
+
+**What the assistant did**
+
+| File | Content |
+|---|---|
+| `README.md` (new) | Overview, features, technologies, installation, build and run with and without Maven, sign-in, modules, reports, backup and restore, database, architecture, security, tests, known limitations, troubleshooting, author |
+| `docs/TechMarket_User_Guide.pdf` (new) | User guide, 10 pages |
+| `docs/images/dashboard.png` (new) | The dashboard picture in the README |
+| `AI_LOG.md` | This section, the timeline, the header and the open items |
+
+No source file, script, test, `pom.xml` or `.gitignore` was changed, and no dependency was added.
+
+**How the pictures and the PDF were made**
+- A small program outside the project loaded the real FXML screens and dialogs, with the real CSS and controllers, from a temporary database and drew them into images without a window. The data is invented ("Demo Customer One", `example.com` addresses). The guide says this on its first page. Some pictures are cropped; none were painted over or put together.
+- The guide was written as an HTML page and printed to PDF with Chrome. The HTML page and the program are not part of the project.
+
+**Verification**
+- *Installation steps:* in a new clone of the GitHub repository (`07be77f`), `setup-libs.ps1` downloaded the 5 libraries, `build.ps1` ended with "Build OK", and `mvn test` gave **372 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS** in 1 min 32 s. The command for one test class was run too (`ReportServiceTest`, 13 tests, no failures).
+- *Starting the application:* `run.ps1 -Db <file>` and `mvn javafx:run` each opened the application window, with a temporary database. In a folder with a Cyrillic name `run.ps1` worked, and `mvn javafx:run` failed with `InvalidPathException`; the README and the guide say so. The windows were only opened and closed again; nothing was clicked.
+- *Facts:* limits, iterations, key sizes, table names and the database path were compared with the source code.
+- *README:* all links to files and all anchors have a target.
+- *PDF:* all 10 pages were drawn into images and looked at. No text is cut off, no page is empty, and the page numbers are right. A search of the text of both documents found no personal path and no email address of the student.
+- The real database was not opened; its modification time (2026-12-26 02:53:10) and its size (65,536 bytes) are unchanged.
+
+**AI errors and problems found**
+- The first pictures of the dialogs had collapsed tables and a cut-off question, because the size was set before the CSS was applied. They were drawn again.
+- In the first PDF draft, a picture on page 3 ran off the page, a note on page 7 overlapped the footer, and two pictures ended in the middle of a table row. All were corrected.
+- The first draft of the README named Windows versions that nobody had tested. It now says that only Windows 11 was tested.
+- *Found in the application, not changed because this stage is documentation only:* the "Top 5" tables on the Reports page are high enough for four rows, so the fifth must be scrolled to. Both documents mention it.
+
+**Differences from the brief, listed as limitations in the README**
+- There is no Windows installer (jpackage) yet. The README therefore has no instructions for building one, which the brief asks for.
+- Reports do not show best-selling categories or the inventory value.
+
+**Not verified**
+- The commands were tried on this computer only, with JDK 25 and Maven already installed; not on a clean Windows installation.
+- The steps in the guide were written from the source code and the drawn screens. Nobody has followed them by hand in the running application yet.
+
+**Commit:** Prompt 19 (2026-12-26 17:19) allowed one local commit with the four files above, without a push. Before the commit the assistant checked the page count of the PDF, the links in the README and the list of staged files. The tests were not run again, because no source code had changed.
+
+---
+
 ## Open items (as of 2026-12-26)
 
-- Every menu item opens a real page now: Orders was built in Stage 7, Reports in Stage 8, and Settings with backup and restore in Stage 9. README.md and the jpackage installer are not done yet.
+- Every menu item opens a real page now: Orders was built in Stage 7, Reports in Stage 8, and Settings with backup and restore in Stage 9. README.md and the user guide were written in Stage 10. The jpackage installer is not done yet, and the README needs a section about it afterwards.
+- **Reports lack two items of the brief:** best-selling categories and the inventory value. The "Top 5" tables also show only four rows without scrolling (see Stage 10).
 - **Backup and restore still need a manual check in the running app.** The list is in Stage 9 under "Not verified".
 - **The product form's stock check (Prompt 12)** protects only the stock; two copies of the app editing a product's name or price at the same time still keep the later save (see Stage 7, "Follow-up").
 - **Customer encryption with several accounts: resolved in Stage 6 by one administrator account** (the student chose fix (b); fix (a) was envelope encryption).
@@ -1448,5 +1499,5 @@ Additional tables and ordinary indexes are accepted. The app's own indexes and i
 - The `products` table has a `sku` column (UNIQUE) that the Products module does not use. Whether to keep or remove it is the student's decision.
 - Unanswered suggestions: rename the project folder to an ASCII name; add the Maven Wrapper; confirm the git name and email used for commits.
 - Another program, almost certainly VS Code's Java extension, compiles into `target/classes`, the folder that Maven uses, so `mvn test` may run classes compiled by the IDE. For a definitive result, run the tests with VS Code closed or in a clean copy of the sources.
-- The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 (`d047c1d`) and Stage 6 (`e30d6a0`) were pushed to GitHub on 2026-12-25 at 19:44 with the student's permission (Prompt 9). After that push, GitHub `main` pointed to `e30d6a0`, and `HEAD` matched `origin/main`. The commit `2c4584a`, this log after that push, was pushed on 2026-12-25 at 19:51 with the student's permission (Prompt 10); after it, `HEAD` and `origin/main` both pointed to `2c4584a`. Stage 7 and the Prompt 12 fix were committed locally as `5b274da` on 2026-12-26 at 02:16 (Prompt 13) and not pushed, and Stages 8 and 9 follow in one more local commit (Prompt 17), also not pushed, so `main` is two commits ahead of `origin/main`. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
-- History so far: 19 commits on 3 calendar days (2026-12-24, 2026-12-25 and 2026-12-26), up to `5b274da`; 18 of them are on GitHub. The commit for Stages 8 and 9 is the 20th, made on 2026-12-26 too. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.
+- The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 (`d047c1d`) and Stage 6 (`e30d6a0`) were pushed to GitHub on 2026-12-25 at 19:44 with the student's permission (Prompt 9). After that push, GitHub `main` pointed to `e30d6a0`, and `HEAD` matched `origin/main`. The commit `2c4584a`, this log after that push, was pushed on 2026-12-25 at 19:51 with the student's permission (Prompt 10); after it, `HEAD` and `origin/main` both pointed to `2c4584a`. Stage 7 and the Prompt 12 fix were committed locally as `5b274da` on 2026-12-26 at 02:16 (Prompt 13) and Stages 8 and 9 as `07be77f` at 17:02 (Prompt 17). The student pushed both; at the start of Stage 10 GitHub `main` pointed to `07be77f`, the same commit as `HEAD`. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
+- History so far: 20 commits on 3 calendar days (2026-12-24, 2026-12-25 and 2026-12-26), up to `07be77f`; all of them are on GitHub. The commit for Stage 10 is the 21st, made on 2026-12-26 too and not pushed. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.

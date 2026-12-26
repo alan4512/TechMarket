@@ -13,25 +13,29 @@ import java.util.List;
 import kg.ecla.techmarket.db.DataAccessException;
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.db.Transactions;
+import kg.ecla.techmarket.model.Inventory;
 import kg.ecla.techmarket.model.OrderStatus;
 import kg.ecla.techmarket.model.SalesPoint;
+import kg.ecla.techmarket.model.TopCategory;
 import kg.ecla.techmarket.model.TopCustomer;
 import kg.ecla.techmarket.model.TopProduct;
 
 /**
- * Read-only sales queries for the Reports page.
+ * Read-only sales and inventory queries for the Reports page.
  * <p>
- * Every query takes the same date range, {@code from <= order_date < toExclusive}. Dates are stored as
+ * Every sales query takes the same date range, {@code from <= order_date < toExclusive}. Dates are stored as
  * YYYY-MM-DD text, which sorts like the dates themselves, so a plain text comparison is enough.
  * A null bound means "no limit on that side"; because of that option SQLite scans the orders, without the date index.
  * <p>
  * Only orders with the status COMPLETED are sales; the status is bound as a parameter from {@link OrderStatus}.
  * Money is added up in whole cents ({@code CAST(ROUND(x * 100) AS INTEGER)}), so the sums are exact even though
  * SQLite stores the amounts as REAL.
+ * <p>
+ * The inventory figures describe the stock as it is now, so they take no date range.
  */
 public class ReportDao {
 
-    /** The range condition every query ends with; bound by {@link #bindRange}. */
+    /** The range condition every sales query ends with; bound by {@link #bindRange}. */
     private static final String IN_RANGE =
             "(? IS NULL OR o.order_date >= ?) AND (? IS NULL OR o.order_date < ?)";
 
@@ -53,12 +57,22 @@ public class ReportDao {
             "SELECT substr(o.order_date, 1, ?) AS period, COUNT(*), SUM(" + CENTS_OF_TOTAL + ") "
             + "FROM orders o WHERE o.status = ? AND " + IN_RANGE + " GROUP BY period ORDER BY period";
 
+    private static final String UNITS_AND_CENTS =
+            "SUM(oi.quantity) AS units, SUM(CAST(ROUND(oi.quantity * oi.unit_price * 100) AS INTEGER)) AS cents ";
+
     private static final String TOP_PRODUCTS_SQL =
-            "SELECT p.id, p.name, SUM(oi.quantity) AS units, "
-            + "SUM(CAST(ROUND(oi.quantity * oi.unit_price * 100) AS INTEGER)) AS cents "
+            "SELECT p.id, p.name, " + UNITS_AND_CENTS
             + "FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id "
             + "WHERE o.status = ? AND " + IN_RANGE + " "
             + "GROUP BY p.id, p.name ORDER BY units DESC, cents DESC, unicode_lower(p.name), p.id LIMIT ?";
+
+    /** An order line does not store a category, so its units count for the category the product has now. */
+    private static final String TOP_CATEGORIES_SQL =
+            "SELECT c.id, c.name, " + UNITS_AND_CENTS
+            + "FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN products p ON p.id = oi.product_id "
+            + "JOIN categories c ON c.id = p.category_id "
+            + "WHERE o.status = ? AND " + IN_RANGE + " "
+            + "GROUP BY c.id, c.name ORDER BY units DESC, cents DESC, unicode_lower(c.name), c.id LIMIT ?";
 
     /** Only the customer's id and name: the encrypted phone and address columns are never selected. */
     private static final String TOP_CUSTOMERS_SQL =
@@ -67,13 +81,17 @@ public class ReportDao {
             + "WHERE o.status = ? AND " + IN_RANGE + " "
             + "GROUP BY cu.id, cu.name ORDER BY cents DESC, orders DESC, unicode_lower(cu.name), cu.id LIMIT ?";
 
+    private static final String INVENTORY_SQL =
+            "SELECT COALESCE(SUM(CAST(ROUND(price * 100) AS INTEGER) * quantity), 0), COALESCE(SUM(quantity), 0) "
+            + "FROM products";
+
     /** The order counts and sums of one range. */
     public record Totals(int totalOrders, int completedOrders, int cancelledOrders, BigDecimal revenue, int unitsSold) {
     }
 
-    /** All figures of one range, read in one snapshot. */
+    /** All figures of one range and the current inventory, read in one snapshot. */
     public record Snapshot(Totals totals, List<SalesPoint> timeline, List<TopProduct> topProducts,
-                           List<TopCustomer> topCustomers) {
+                           List<TopCategory> topCategories, List<TopCustomer> topCustomers, Inventory inventory) {
     }
 
     private final Database database;
@@ -89,7 +107,7 @@ public class ReportDao {
      * @param from        the first day included, or null
      * @param toExclusive the first day no longer included, or null
      * @param byMonth     one timeline point per month instead of per day
-     * @param topLimit    how many products and customers to rank
+     * @param topLimit    how many products, categories and customers to rank
      */
     public Snapshot load(LocalDate from, LocalDate toExclusive, boolean byMonth, int topLimit) {
         String start = from == null ? null : from.toString();
@@ -97,7 +115,8 @@ public class ReportDao {
         try (Connection c = database.getConnection()) {
             return Transactions.read(c, tx -> new Snapshot(
                     totals(tx, start, end), timeline(tx, start, end, byMonth),
-                    topProducts(tx, start, end, topLimit), topCustomers(tx, start, end, topLimit)));
+                    topProducts(tx, start, end, topLimit), topCategories(tx, start, end, topLimit),
+                    topCustomers(tx, start, end, topLimit), inventory(tx)));
         } catch (SQLException e) {
             throw new DataAccessException("Cannot load the sales report", e);
         }
@@ -165,6 +184,22 @@ public class ReportDao {
         return products;
     }
 
+    private static List<TopCategory> topCategories(Connection tx, String start, String end, int limit)
+            throws SQLException {
+        List<TopCategory> categories = new ArrayList<>();
+        try (PreparedStatement ps = tx.prepareStatement(TOP_CATEGORIES_SQL)) {
+            ps.setString(1, OrderStatus.COMPLETED.name());
+            int next = bindRange(ps, 2, start, end);
+            ps.setInt(next, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    categories.add(new TopCategory(rs.getLong(1), rs.getString(2), rs.getInt(3), money(rs.getLong(4))));
+                }
+            }
+        }
+        return categories;
+    }
+
     private static List<TopCustomer> topCustomers(Connection tx, String start, String end, int limit)
             throws SQLException {
         List<TopCustomer> customers = new ArrayList<>();
@@ -179,6 +214,13 @@ public class ReportDao {
             }
         }
         return customers;
+    }
+
+    private static Inventory inventory(Connection tx) throws SQLException {
+        try (PreparedStatement ps = tx.prepareStatement(INVENTORY_SQL); ResultSet rs = ps.executeQuery()) {
+            rs.next(); // an aggregate without GROUP BY always returns one row
+            return new Inventory(money(rs.getLong(1)), rs.getLong(2), DashboardDao.lowStock(tx, DashboardDao.NO_LIMIT));
+        }
     }
 
     /** Binds the four parameters of {@link #IN_RANGE} from {@code index} on; returns the next free index. */

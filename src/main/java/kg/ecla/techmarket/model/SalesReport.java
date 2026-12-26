@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Everything the Reports page shows for one date filter. Only COMPLETED orders count as sales: cancelled
- * (and pending) orders appear only in the order counts.
+ * (and pending) orders appear only in the order counts. The inventory is the current one, whatever the filter.
  *
  * @param from            the first day included, or null for all time
  * @param to              the last day included (today), or null for all time
@@ -18,12 +18,14 @@ import java.util.List;
  * @param averageOrder    revenue / completed orders, rounded to cents; zero when there is no completed order
  * @param byMonth         whether {@code timeline} has one point per month (all time) or one per day
  * @param timeline        one point per day or month of the period, oldest first; periods without sales are zero
+ * @param inventory       the stock at the moment the report was read
  */
 public record SalesReport(ReportPeriod period, LocalDate from, LocalDate to,
                           int totalOrders, int completedOrders, int cancelledOrders,
                           BigDecimal revenue, int unitsSold, BigDecimal averageOrder,
                           boolean byMonth, List<SalesPoint> timeline,
-                          List<TopProduct> topProducts, List<TopCustomer> topCustomers) {
+                          List<TopProduct> topProducts, List<TopCategory> topCategories,
+                          List<TopCustomer> topCustomers, Inventory inventory) {
 
     public boolean hasSales() {
         return completedOrders > 0;

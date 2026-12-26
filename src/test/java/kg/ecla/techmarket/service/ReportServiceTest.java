@@ -21,9 +21,11 @@ import org.junit.jupiter.api.io.TempDir;
 import kg.ecla.techmarket.dao.ReportDao;
 import kg.ecla.techmarket.dao.SalesData;
 import kg.ecla.techmarket.db.Database;
+import kg.ecla.techmarket.model.LowStockItem;
 import kg.ecla.techmarket.model.ReportPeriod;
 import kg.ecla.techmarket.model.SalesPoint;
 import kg.ecla.techmarket.model.SalesReport;
+import kg.ecla.techmarket.model.TopCategory;
 import kg.ecla.techmarket.model.TopCustomer;
 import kg.ecla.techmarket.model.TopProduct;
 
@@ -105,6 +107,7 @@ class ReportServiceTest {
             assertFigures(report, 0, 0, 0, "0.00", 0, "0.00");
             assertFalse(report.hasSales(), period.label());
             assertEquals(List.of(), report.topProducts(), period.label());
+            assertEquals(List.of(), report.topCategories(), period.label());
             assertEquals(List.of(), report.topCustomers(), period.label());
             assertTrue(report.timeline().stream().allMatch(p -> p.orders() == 0), period.label());
         }
@@ -265,6 +268,31 @@ class ReportServiceTest {
         assertEquals(List.of(
                 new TopCustomer(aigul, "Айгуль Бекова", 2, money("51.10")),
                 new TopCustomer(bakyt, "Bakyt Asanov", 1, money("25.50"))), week.topCustomers());
+    }
+
+    @Test
+    void theBestSellingCategoriesFollowThePeriodAndTheInventoryDoesNot() throws SQLException {
+        sales.execute("UPDATE products SET quantity = 0");
+        long phones = sales.category("Phones");
+        SalesData.Item phone = sales.product("Phone", "500.00", phones, 20, 15);
+        SalesData.Item charger = sales.product("Charger", "19.99", sales.category("Chargers"), 10, 2);
+        sales.order("2026-03-15", aigul, charger.times(2));
+        sales.order("2026-01-10", bakyt, phone.times(6));
+        sales.cancelledOrder("2026-03-15", chynara, phone.times(9));
+
+        assertEquals(List.of("Chargers"), categoryNames(ReportPeriod.TODAY));
+        assertEquals(List.of("Phones", "Chargers"), categoryNames(ReportPeriod.ALL_TIME));
+        for (ReportPeriod period : ReportPeriod.values()) {
+            SalesReport report = reports.load(period);
+            assertEquals(money("7159.92"), report.inventory().value(), period.label()); // 14 x 500.00 + 8 x 19.99
+            assertEquals(22, report.inventory().units(), period.label());
+            assertEquals(List.of("Cable", "Laptop", "Mouse", "Phone"),
+                    report.inventory().lowStock().stream().map(LowStockItem::productName).toList(), period.label());
+        }
+    }
+
+    private List<String> categoryNames(ReportPeriod period) {
+        return reports.load(period).topCategories().stream().map(TopCategory::name).toList();
     }
 
     @Test

@@ -3,9 +3,9 @@
 This file records how AI assistance was used to build TechMarket, as the capstone brief requires: the prompts, the changes that were accepted, the suggestions that were rejected, and how the work was verified.
 
 - **Assistant:** Claude Code (VS Code extension) on Windows 11. The assistant read and wrote the project files and ran commands (Maven, javac/java, git) on the student's computer.
-- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5 until 2026-12-26 02:45, and Claude Opus 5.6 since then: for the end of the Stage 8 verification and all of Stage 9 to Stage 12. The student switched models with `/model opus`, first during Stage 2 and again on 2026-12-26 at 02:41.
+- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5 until 2026-12-26 02:45, and Claude Opus 5.6 since then: for the end of the Stage 8 verification and all of Stage 9 to Stage 13. The student switched models with `/model opus`, first during Stage 2 and again on 2026-12-26 at 02:41.
 - **Sources for this log:** the Claude Code session transcript and `git log`. All times are local (UTC+6). The prompts are summarised; short quotes are marked.
-- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 and the Prompt 12 fix were committed together as `5b274da` on 2026-12-26 at 02:16, with the student's permission (Prompt 13), and not pushed. Stage 8 and Stage 9 stayed uncommitted, as Prompts 14 and 16 required, until Prompt 17 allowed one local commit for both (`07be77f`, "Complete Reports and Backup/Restore modules"); Prompt 17 forbade a push by the assistant. The student pushed `5b274da` and `07be77f` to GitHub afterwards. Stage 10 stayed uncommitted until Prompt 19 allowed one local commit ("Add project README and user documentation", `a2c9118`); Prompt 19 forbade a push by the assistant, and the student pushed it afterwards. Stage 11 and Stage 12 stayed uncommitted until Prompt 25 allowed three commits and a push (see Stage 12). Commit dates are the real times of the commits; none were backdated.
+- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 and the Prompt 12 fix were committed together as `5b274da` on 2026-12-26 at 02:16, with the student's permission (Prompt 13), and not pushed. Stage 8 and Stage 9 stayed uncommitted, as Prompts 14 and 16 required, until Prompt 17 allowed one local commit for both (`07be77f`, "Complete Reports and Backup/Restore modules"); Prompt 17 forbade a push by the assistant. The student pushed `5b274da` and `07be77f` to GitHub afterwards. Stage 10 stayed uncommitted until Prompt 19 allowed one local commit ("Add project README and user documentation", `a2c9118`); Prompt 19 forbade a push by the assistant, and the student pushed it afterwards. Stage 11 and Stage 12 stayed uncommitted until Prompt 25 allowed three commits and a push (see Stage 12). Stage 13 stayed uncommitted until Prompt 28 allowed one local commit ("Add category sales, inventory value and low-stock reports"); Prompt 28 forbade a push. Commit dates are the real times of the commits; none were backdated.
 - **Data safety:** no test was meant to use the student's real database (`~/.techmarket/techmarket.db`), but one did: in Stage 11, on 2026-12-26 at 17:36, a test script pressed buttons in the wrong window and saved one invented customer there. The student deleted it; see "Incident" in Stage 11. After that the assistant only read the bytes of the file: once to check that the customer was gone, and several times to compare its checksum before and after the uninstallation tests. Every other test and test run that needed a database used a temporary database file (JUnit temporary folders or scratch files outside the project).
 
 The brief splits the work into 8 phases. The student's prompts did not follow that order exactly, so this log is organised by prompt ("stages") and notes which brief phases each stage covers.
@@ -70,6 +70,11 @@ The brief splits the work into 8 phases. The student's prompts did not follow th
 | 2026-12-26 18:15 | Prompt 23: keep the source of the user guide in the repository (Russian) |
 | 2026-12-26 18:20 | Prompt 24: audit before the commits, no changes (Russian) |
 | 2026-12-26 18:28 | Prompt 25: correct this file, three commits, push (Russian) |
+| 2026-12-26 | The three commits were pushed; GitHub `main` pointed to `decf289`, the same commit as `HEAD` |
+| 2026-12-26 18:33 | Prompt 26: complete the Reports page as the brief asks (Russian) |
+| 2026-12-26 | Stage 13 finished and added to this file; not committed (waiting for the student's review) |
+| 2026-12-26 18:52 | Prompt 27: build the installer again, check the application, final check (Russian) |
+| 2026-12-26 19:06 | Prompt 28: one local commit for Stage 13, no push; prepare a plan for Stage 14, a new design and seven languages (English) |
 
 ---
 
@@ -1577,11 +1582,66 @@ No Java source, test, FXML, CSS or `pom.xml` was changed, and no dependency was 
 
 ---
 
+## Stage 13 — Reports completed (brief Phase 5, "Reports")
+
+**Prompt 26** (Claude Opus 5.6, 2026-12-26 18:33, Russian). Complete the Reports page as the brief asks: add best-selling categories and the inventory value, check whether a low-stock report exists, keep the design, cut off no table and hide no important value, add automated tests and run the full suite. Never use the real database, leave the installer alone unless necessary, no commit or push; recommend one commit message.
+
+**What was there before**
+
+| Item of the brief | Before this stage | Now |
+|---|---|---|
+| Total sales | "Revenue" card of the chosen period | unchanged |
+| Sales by month | monthly revenue on the Dashboard, and on the Reports page with *All time* | unchanged |
+| Most popular products | "Top 5 Products" | all five rows visible |
+| Best-selling categories | missing | new table |
+| Inventory value | missing | new card |
+| Low-stock report | incomplete: the Dashboard lists only the first 6 products | new table with every such product |
+
+**What the assistant did**
+- `ReportDao`: two new queries. The categories come from `order_items JOIN orders JOIN products JOIN categories`, only `COMPLETED` orders of the period, ordered by units, then revenue. The inventory value is the sum of price × quantity in whole cents, zero for an empty store. All figures of the page are still read in one transaction.
+- The low-stock query was not written a second time: `DashboardDao` and `ReportDao` now share one method, with and without a limit.
+- New records `TopCategory` and `Inventory`; `SalesReport` carries both. `LowStockItem` got a status, and the Products page and the Reports page share the colours of the stock badge.
+- `reports.fxml`: "Best-Selling Categories", then a section "Inventory" with three cards (value, units in stock, low-stock products) and the "Low-Stock Report". The inventory does not depend on the period, and the page says so. No CSS was changed.
+- README, and page 8 of the user guide (new picture and text; the other nine pages are the same as before).
+
+**Decisions**
+- An order line does not store a category. If a product is moved to another category, its earlier sales move with it. This is written in the README; changing it would need another database schema.
+- The low-stock table grows to ten rows. With more products it is scrolled, and the line above it says how many there are.
+
+**Problems found while checking the pages**
+- The page was drawn into images without opening a window, from temporary databases: an empty store, ordinary data, and 17 low-stock products with very large amounts; each at the normal window width and at the smallest one.
+- The assistant's first table height was wrong: a row is 44 pixels high, not 42, so the last row was cut off.
+- At the smallest window width the *existing* "Top 5" tables cut off amounts ("$1,07..."), and a large amount did not fit on a card. The columns and cards for money now have a minimum width. Long names can be cut off there instead; they are shown in full when the mouse is held over them. Amounts of nine digits and more can still be cut off in the "Top 5" tables.
+- The assistant first wrote its own table cell for that tooltip, then found that `TableCells.optionalText()` already does this, and used it instead.
+
+**Verification** (temporary databases only)
+- *Tests:* 14 new ones, 386 in total: several categories, an empty database, products without orders, sold-out products, different prices and quantities, the largest price and quantity of the product form, cancelled and pending orders, the limits of the period, a product moved to another category, products exactly at their minimum, all rows visible, and the error state of the page.
+- *Full suite* on the final code in clean copies, in two parts run at the same time: **110 + 276 = 386 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS** in both. `scripts\build.ps1`: "Build OK".
+- *Seven deliberate errors* in copies of the code (for example counting all orders, ignoring the period, `<` instead of `<=`, no rounding to cents, a table that is too low): each was found by the test written for it.
+- The size and modification time of the real database file were the same before and after.
+
+**Not verified in this stage** (done afterwards, see the follow-up)
+- The new page in the running application, and an installer that contains it.
+
+**Follow-up: new installer and check of the application (Prompt 27, 2026-12-26 18:52, Russian).** The student asked for the installer to be built again, for a check of the Reports page with a temporary database only, and for a final check of tests and documents; no commit or push.
+- *Installer:* built with `scripts\package.ps1`, which was not changed, and WiX from `tools\wix314`. Result: `dist\TechMarket-1.0.0.exe`, 36,131,328 bytes, SHA-256 `B1CAE2ACFD5FAC18051EFAEFA413DE48CC9546BF7694E51AC765966B5588DB87`. It replaces the installer of Stage 11.
+- *Content:* the package was unpacked into a temporary folder, without installing it. It contains the Java runtime 25.0.4.1. The code of all 138 classes, the 15 FXML files and the style sheet are the same as in the present sources. The old installer, checked in the same way, does not contain the new reports.
+- *Application:* the program unpacked from this installer was started twice, on an empty and on a filled temporary database. Before every button the script checked the process number, its start time, the database path reported by the running program and the file properties of the real database.
+  - Empty database: registration, sign-in, and Reports for all five periods. All figures were zero, and the texts for empty tables were shown.
+  - Filled database (58 orders): for all five periods the order counts, revenue, best-selling categories, inventory value and low-stock list were the same as the figures that a separate small program had worked out from the raw rows. As a control, the page for *Today* was compared with the figures for *All time*; the differences were found.
+  - One order of $806.90 was cancelled in the application. Revenue and category figures went down, the inventory value went up by $806.90, and one product left the low-stock list. This again matched the figures of the separate program.
+  - Pictures of the test window were looked at; nothing was cut off.
+- *Tests:* full suite in clean copies, in two parts: 110 + 276 = 386 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS in both.
+- The real database file had the same size and modification time before and after.
+- *Not verified:* installing, updating and uninstalling with this new file (tested in Stage 11 with the file before it; the packaging script is the same), a computer without Java, and Windows 10.
+
+---
+
 ## Open items (as of 2026-12-26)
 
 - Every menu item opens a real page now: Orders was built in Stage 7, Reports in Stage 8, and Settings with backup and restore in Stage 9. README.md and the user guide were written in Stage 10, the Windows installer in Stage 11.
 - **The installer still needs a test on a Windows computer without Java,** as the brief asks (see Stage 11, "Not verified").
-- **Reports lack two items of the brief:** best-selling categories and the inventory value. The "Top 5" tables also show only four rows without scrolling (see Stage 10).
+- Reports: the two missing items of the brief were added in Stage 13, and the installer in `dist` was built again with them.
 - **Backup and restore still need a manual check in the running app.** The list is in Stage 9 under "Not verified".
 - **The product form's stock check (Prompt 12)** protects only the stock; two copies of the app editing a product's name or price at the same time still keep the later save (see Stage 7, "Follow-up").
 - **Customer encryption with several accounts: resolved in Stage 6 by one administrator account** (the student chose fix (b); fix (a) was envelope encryption).
@@ -1593,4 +1653,4 @@ No Java source, test, FXML, CSS or `pom.xml` was changed, and no dependency was 
 - Unanswered suggestions: rename the project folder to an ASCII name; add the Maven Wrapper; confirm the git name and email used for commits.
 - Another program, almost certainly VS Code's Java extension, compiles into `target/classes`, the folder that Maven uses, so `mvn test` may run classes compiled by the IDE. For a definitive result, run the tests with VS Code closed or in a clean copy of the sources.
 - The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 (`d047c1d`) and Stage 6 (`e30d6a0`) were pushed to GitHub on 2026-12-25 at 19:44 with the student's permission (Prompt 9). After that push, GitHub `main` pointed to `e30d6a0`, and `HEAD` matched `origin/main`. The commit `2c4584a`, this log after that push, was pushed on 2026-12-25 at 19:51 with the student's permission (Prompt 10); after it, `HEAD` and `origin/main` both pointed to `2c4584a`. Stage 7 and the Prompt 12 fix were committed locally as `5b274da` on 2026-12-26 at 02:16 (Prompt 13) and Stages 8 and 9 as `07be77f` at 17:02 (Prompt 17). The student pushed both, and later `a2c9118` (Stage 10); at the start of Stage 11 GitHub `main` pointed to `a2c9118`, the same commit as `HEAD`. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
-- History so far: 24 commits on 3 calendar days (2026-12-24, 2026-12-25 and 2026-12-26), including the three commits for Stage 11 and Stage 12. The first 21, up to `a2c9118`, were on GitHub before Prompt 25; the last three are pushed right after the commit that adds this sentence, so this file cannot record the result of that push. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.
+- History before Stage 13: 24 commits on 3 calendar days (2026-12-24, 2026-12-25 and 2026-12-26), including the three commits for Stage 11 and Stage 12. The first 21, up to `a2c9118`, were on GitHub before Prompt 25; the last three were pushed after Prompt 25. The commit that adds this sentence, Stage 13, is number 25; it was made on 2026-12-26 and not pushed. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.

@@ -231,6 +231,15 @@ public class ProductsController {
         statusColumn.setComparator(Comparator.comparing(Product::stockStatus));
     }
 
+    /** The badge colour of a stock status: green, amber or red. Also used by the Reports page. */
+    static String badgeStyle(StockStatus status) {
+        return switch (status) {
+            case IN_STOCK -> "badge-success";
+            case LOW_STOCK -> "badge-warn";
+            case OUT_OF_STOCK -> "badge-danger";
+        };
+    }
+
     private Window owner() {
         Scene scene = productTable.getScene();
         return scene == null ? null : scene.getWindow();
@@ -249,11 +258,7 @@ public class ProductsController {
             }
             StockStatus status = product.stockStatus();
             badge.setText(status.label());
-            badge.getStyleClass().setAll("badge", switch (status) {
-                case IN_STOCK -> "badge-success";
-                case LOW_STOCK -> "badge-warn";
-                case OUT_OF_STOCK -> "badge-danger";
-            });
+            badge.getStyleClass().setAll("badge", badgeStyle(status));
             setGraphic(badge);
         }
     }

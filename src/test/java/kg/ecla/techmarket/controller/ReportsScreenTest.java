@@ -30,6 +30,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -40,8 +41,10 @@ import org.junit.jupiter.api.io.TempDir;
 import kg.ecla.techmarket.dao.ReportDao;
 import kg.ecla.techmarket.dao.SalesData;
 import kg.ecla.techmarket.db.Database;
+import kg.ecla.techmarket.model.LowStockItem;
 import kg.ecla.techmarket.model.ReportPeriod;
 import kg.ecla.techmarket.model.SalesReport;
+import kg.ecla.techmarket.model.TopCategory;
 import kg.ecla.techmarket.model.TopCustomer;
 import kg.ecla.techmarket.model.TopProduct;
 import kg.ecla.techmarket.service.AppContext;
@@ -201,7 +204,117 @@ class ReportsScreenTest {
         assertTrue(visible("ordersChartEmpty"));
         assertEquals(List.of(), rows("productTable"));
         assertEquals(List.of(), rows("customerTable"));
+        assertEquals(List.of(), rows("categoryTable"));
+        assertEquals(List.of("$0.00", "0", "0"), inventoryCards());
+        assertEquals(List.of(), rows("lowStockTable"));
+        assertEquals("No product is at or below its minimum stock.", text("lowStockEmpty"));
         assertFalse(visible("errorLabel"));
+    }
+
+    private List<String> inventoryCards() throws Exception {
+        return List.of(text("inventoryValue"), text("stockUnitsValue"), text("lowStockValue"));
+    }
+
+    @Test
+    void theCategoryTableAndTheInventoryShowTheDatabase() throws Exception {
+        long phones = sales.category("Phones");
+        SalesData.Item phone = sales.product("Phone", "500.00", phones, 20, 15);
+        SalesData.Item cable = sales.product("Cable", "4.50", sales.category("Cables"), 9, 2);
+        sales.product("Headset", "80.00", phones, 0, 5);
+        long aigul = sales.customer("Айгуль Бекова");
+        sales.order("2026-03-15", aigul, phone.times(1), cable.times(3));
+        sales.order("2026-01-20", aigul, phone.times(5));
+        sales.cancelledOrder("2026-03-15", aigul, phone.times(8));
+        openPage(fixedService());
+        awaitPeriod(ReportPeriod.LAST_30_DAYS);
+
+        assertEquals(List.of("0:1", "1:2"), columnTexts("categoryTable", 0), "rank");
+        assertEquals(List.of("0:Cables", "1:Phones"), columnTexts("categoryTable", 1), "category");
+        assertEquals(List.of("0:3", "1:1"), columnTexts("categoryTable", 2), "units");
+        assertEquals(List.of("0:$13.50", "1:$500.00"), columnTexts("categoryTable", 3), "revenue");
+        assertEquals(List.of("$7,027.00", "20", "2"), inventoryCards()); // 14 x 500.00 + 6 x 4.50; two low
+        assertEquals(List.of("0:Headset", "1:Phone"), columnTexts("lowStockTable", 0));
+        assertEquals(List.of("Cables", "Phones"), nameTooltips("categoryTable"), "a cut-off name can still be read");
+        assertEquals(List.of("0:Phones", "1:Phones"), columnTexts("lowStockTable", 1));
+        assertEquals(List.of("0:0", "1:14"), columnTexts("lowStockTable", 2), "in stock");
+        assertEquals(List.of("0:5", "1:15"), columnTexts("lowStockTable", 3), "minimum");
+        assertEquals(List.of("Low stock badge-warn", "Out of stock badge-danger"), lowStockBadges());
+
+        choose(ReportPeriod.ALL_TIME);
+        awaitPeriod(ReportPeriod.ALL_TIME);
+        List<TopCategory> allTime = rows("categoryTable");
+        assertEquals(List.of("Phones", "Cables"), allTime.stream().map(TopCategory::name).toList());
+        assertEquals(List.of("$7,027.00", "20", "2"), inventoryCards(), "the inventory does not follow the period");
+    }
+
+    /** The tooltips of all cells of the table that have one, sorted. */
+    private List<String> nameTooltips(String tableId) throws Exception {
+        return onFx(() -> content.lookup("#" + tableId).lookupAll(".table-cell").stream()
+                .map(n -> ((TableCell<?, ?>) n).getTooltip()).filter(t -> t != null).map(t -> t.getText()).sorted().toList());
+    }
+
+    /** The texts and colours of the badges in the low-stock table, sorted. */
+    private List<String> lowStockBadges() throws Exception {
+        return onFx(() -> content.lookup("#lowStockTable").lookupAll(".badge").stream()
+                .map(n -> ((Label) n).getText() + " " + n.getStyleClass().get(n.getStyleClass().size() - 1))
+                .sorted().toList());
+    }
+
+    @Test
+    void everyRowOfTheRankingsIsVisibleWithoutScrollingInTheTable() throws Exception {
+        for (int i = 1; i <= 6; i++) {
+            SalesData.Item item = sales.product("Product " + i, "10.00", sales.category("Category " + i), 100, 5);
+            sales.order("2026-03-15", sales.customer("Customer " + i), item.times(i));
+        }
+        openPage(fixedService());
+        awaitPeriod(ReportPeriod.LAST_30_DAYS);
+
+        for (String table : List.of("productTable", "customerTable", "categoryTable")) {
+            assertEquals(5, fullyVisibleRows(table), table);
+        }
+    }
+
+    @Test
+    void theLowStockTableGrowsToTenRowsAndThenSaysHowManyThereAre() throws Exception {
+        long parts = sales.category("Parts");
+        for (int i = 1; i <= 10; i++) {
+            sales.product("Part " + i, "1.00", parts, 1, 5);
+        }
+        openPage(fixedService());
+        awaitPeriod(ReportPeriod.LAST_30_DAYS);
+        assertEquals(10, fullyVisibleRows("lowStockTable"));
+        assertEquals("All products at or below their minimum stock", text("lowStockCaption"));
+
+        sales.product("Part 11", "1.00", parts, 1, 5);
+        choose(ReportPeriod.TODAY);
+        awaitPeriod(ReportPeriod.TODAY);
+        assertEquals(10, fullyVisibleRows("lowStockTable"));
+        List<LowStockItem> all = rows("lowStockTable");
+        assertEquals(11, all.size());
+        assertEquals("11", text("lowStockValue"));
+        assertEquals("All products at or below their minimum stock; scroll inside the table to see all 11",
+                text("lowStockCaption"));
+    }
+
+    /** How many filled rows lie completely inside the table, with the styles of the app. */
+    private int fullyVisibleRows(String tableId) throws Exception {
+        return onFx(() -> {
+            Scene scene = content.getScene();
+            if (scene.getStylesheets().isEmpty()) {
+                scene.getStylesheets().add(Navigator.stylesheet());
+            }
+            scene.getRoot().applyCss();
+            scene.getRoot().layout();
+            TableView<?> table = (TableView<?>) content.lookup("#" + tableId);
+            int visible = 0;
+            for (Node node : table.lookupAll(".table-row-cell")) {
+                if (node instanceof TableRow<?> row && !row.isEmpty() && row.isVisible()
+                        && table.sceneToLocal(row.localToScene(row.getLayoutBounds())).getMaxY() <= table.getHeight()) {
+                    visible++;
+                }
+            }
+            return visible;
+        });
     }
 
     @Test
@@ -282,6 +395,10 @@ class ReportsScreenTest {
         assertEquals("Could not load the report: Cannot load the sales report. "
                 + "Open the page again or choose another period to retry.", text("errorLabel"));
         assertEquals(List.of("—", "—", "—", "—", "—", "—"), cards());
+        assertEquals(List.of("—", "—", "—"), inventoryCards());
+        assertEquals(List.of(), rows("categoryTable"));
+        assertEquals(List.of(), rows("lowStockTable"));
+        assertEquals("The report could not be loaded.", text("lowStockEmpty"));
         assertFalse(visible("revenueChart"));
         assertEquals("The report could not be loaded.", text("revenueChartEmpty"));
         assertEquals(List.of(), rows("productTable"));

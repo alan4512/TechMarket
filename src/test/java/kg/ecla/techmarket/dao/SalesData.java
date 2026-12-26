@@ -37,10 +37,21 @@ public final class SalesData {
         this.category = insert("INSERT INTO categories (name) VALUES (?)", "Electronics");
     }
 
+    /** Another category than the "Electronics" of {@link #product(String, String)}. @return its id */
+    public long category(String name) throws SQLException {
+        return insert("INSERT INTO categories (name) VALUES (?)", name);
+    }
+
     /** A product with plenty of stock, so no test order is refused for stock. */
     public Item product(String name, String price) throws SQLException {
-        long id = insert("INSERT INTO products (name, category_id, price, quantity, created_at) VALUES (?, ?, ?, ?, ?)",
-                name, category, Double.parseDouble(price), 10_000, "2026-01-01");
+        return product(name, price, category, 10_000, 5);
+    }
+
+    public Item product(String name, String price, long categoryId, int quantity, int minimumStock)
+            throws SQLException {
+        long id = insert("INSERT INTO products (name, category_id, price, quantity, low_stock_threshold, created_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?)",
+                name, categoryId, Double.parseDouble(price), quantity, minimumStock, "2026-01-01");
         return new Item(id, name, new BigDecimal(price));
     }
 

@@ -16,7 +16,11 @@ import org.junit.jupiter.api.io.TempDir;
 
 import kg.ecla.techmarket.db.DataAccessException;
 import kg.ecla.techmarket.db.Database;
+import kg.ecla.techmarket.model.Inventory;
+import kg.ecla.techmarket.model.LowStockItem;
 import kg.ecla.techmarket.model.SalesPoint;
+import kg.ecla.techmarket.model.StockStatus;
+import kg.ecla.techmarket.model.TopCategory;
 import kg.ecla.techmarket.model.TopCustomer;
 import kg.ecla.techmarket.model.TopProduct;
 
@@ -55,11 +59,26 @@ class ReportDaoTest {
 
     @Test
     void anEmptyDatabaseGivesZerosAndEmptyListsWithoutAnError() {
-        ReportDao.Snapshot report = allTime();
+        Database empty = new Database(tempDir.resolve("empty.db")); // no category, product, customer or order
+        empty.initSchema();
+
+        ReportDao.Snapshot report = new ReportDao(empty).load(null, null, false, 5);
 
         assertEquals(new ReportDao.Totals(0, 0, 0, money("0.00"), 0), report.totals());
         assertEquals(List.of(), report.timeline());
         assertEquals(List.of(), report.topProducts());
+        assertEquals(List.of(), report.topCategories());
+        assertEquals(List.of(), report.topCustomers());
+        assertEquals(new Inventory(money("0.00"), 0, List.of()), report.inventory());
+    }
+
+    @Test
+    void productsWithoutOrdersGiveZerosAndEmptyRankings() {
+        ReportDao.Snapshot report = allTime();
+
+        assertEquals(new ReportDao.Totals(0, 0, 0, money("0.00"), 0), report.totals());
+        assertEquals(List.of(), report.topProducts());
+        assertEquals(List.of(), report.topCategories());
         assertEquals(List.of(), report.topCustomers());
     }
 
@@ -117,6 +136,7 @@ class ReportDaoTest {
         assertEquals(new ReportDao.Totals(2, 0, 2, money("0.00"), 0), report.totals());
         assertEquals(List.of(), report.timeline());
         assertEquals(List.of(), report.topProducts());
+        assertEquals(List.of(), report.topCategories());
         assertEquals(List.of(), report.topCustomers());
     }
 
@@ -208,6 +228,141 @@ class ReportDaoTest {
                 new TopProduct(charger.id(), "Charger", 2, money("39.98")),
                 new TopProduct(laptop.id(), "Laptop", 1, money("1199.99"))),
                 top, "Phone, sixth with less revenue than Laptop, is left out");
+    }
+
+    @Test
+    void categoriesAreRankedByTheUnitsOfAllTheirProductsInCompletedOrdersOnly() throws SQLException {
+        long phones = sales.category("Phones");
+        long audio = sales.category("Audio");
+        sales.category("Monitors"); // has no product
+        SalesData.Item phone = sales.product("Phone", "500.00", phones, 100, 5);
+        SalesData.Item basicPhone = sales.product("Basic phone", "49.90", phones, 100, 5);
+        SalesData.Item headphones = sales.product("Headphones", "80.00", audio, 100, 5);
+        sales.order("2026-12-01", aigul, phone.times(2), headphones.times(1), mouse.times(1));
+        sales.order("2026-12-02", bakyt, basicPhone.times(3), laptop.times(1));
+        sales.cancelledOrder("2026-12-03", aigul, headphones.times(50)); // would make Audio first
+        sales.pendingOrder("2026-12-03", bakyt, headphones, 40);         // so would this
+
+        List<TopCategory> top = allTime().topCategories();
+
+        assertEquals(List.of(
+                new TopCategory(phones, "Phones", 5, money("1149.70")),              // 2 x 500.00 + 3 x 49.90
+                new TopCategory(categoryOf(laptop), "Electronics", 2, money("1225.49")), // 1199.99 + 25.50
+                new TopCategory(audio, "Audio", 1, money("80.00"))), top);
+    }
+
+    private long categoryOf(SalesData.Item item) throws SQLException {
+        return new ProductDao(new Database(tempDir.resolve("reports.db"))).findById(item.id()).orElseThrow().categoryId();
+    }
+
+    @Test
+    void categoriesWithEqualUnitsAreRankedByRevenueAndOnlyFiveAreListed() throws SQLException {
+        for (int i = 1; i <= 6; i++) {
+            SalesData.Item item = sales.product("Item " + i, i + ".00", sales.category("Category " + i), 100, 5);
+            sales.order("2026-12-01", aigul, item.times(3)); // 3 units each; the revenue is 3 x i
+        }
+
+        assertEquals(List.of("Category 6", "Category 5", "Category 4", "Category 3", "Category 2"),
+                allTime().topCategories().stream().map(TopCategory::name).toList());
+    }
+
+    @Test
+    void theCategoryRankingTakesOnlyTheOrdersOfTheRange() throws SQLException {
+        SalesData.Item phone = sales.product("Phone", "500.00", sales.category("Phones"), 100, 5);
+        sales.order("2026-11-30", aigul, phone.times(9)); // the day before the range
+        sales.order("2026-12-01", aigul, phone.times(1));
+        sales.order("2026-12-31", bakyt, mouse.times(2));
+        sales.order("2027-01-01", bakyt, phone.times(9)); // the end day, not included
+
+        List<TopCategory> december =
+                dao.load(LocalDate.parse("2026-12-01"), LocalDate.parse("2027-01-01"), false, 5).topCategories();
+
+        assertEquals(List.of("Electronics", "Phones"), december.stream().map(TopCategory::name).toList());
+        assertEquals(List.of(2, 1), december.stream().map(TopCategory::units).toList());
+    }
+
+    @Test
+    void theUnitsOfAProductCountForTheCategoryItHasNow() throws SQLException {
+        long gaming = sales.category("Gaming");
+        sales.order("2026-12-01", aigul, mouse.times(4));
+
+        sales.execute("UPDATE products SET category_id = ? WHERE id = ?", gaming, mouse.id());
+
+        assertEquals(List.of(new TopCategory(gaming, "Gaming", 4, money("102.00"))), allTime().topCategories());
+    }
+
+    @Test
+    void theInventoryValueAddsUpPriceTimesQuantityOfEveryProduct() throws SQLException {
+        long parts = sales.category("Parts");
+        sales.execute("UPDATE products SET quantity = 0"); // the three products of setUp add nothing
+        assertEquals(money("0.00"), allTime().inventory().value(), "a store whose products are all sold out");
+        assertEquals(0, allTime().inventory().units());
+
+        sales.product("Adapter", "1.15", parts, 3, 5);       // 3.45; as a double, 1.15 * 100 is just below 115
+        sales.product("Screw", "0.10", parts, 7, 5);         // 0.70
+        sales.product("Server", "2499.99", parts, 12, 5);    // 29999.88
+        sales.product("Sold out", "999.00", parts, 0, 5);    // nothing
+        sales.product("Gift", "0.00", parts, 40, 5);         // free, but in stock
+
+        Inventory inventory = allTime().inventory();
+        assertEquals(money("30004.03"), inventory.value());
+        assertEquals(62, inventory.units());
+    }
+
+    @Test
+    void theLargestPriceAndQuantityOfTheProductFormAreAddedUpExactly() throws SQLException {
+        sales.execute("UPDATE products SET quantity = 0");
+        long servers = sales.category("Servers");
+        sales.product("Server A", "1000000.00", servers, 1_000_000, 5);
+        sales.product("Server B", "999999.99", servers, 1_000_000, 5);
+
+        assertEquals(money("1999999990000.00"), allTime().inventory().value());
+    }
+
+    @Test
+    void theInventoryFollowsOrdersAndCancellationsButNotTheDateRange() throws SQLException {
+        sales.execute("UPDATE products SET quantity = 10");
+        assertEquals(money("12255.90"), allTime().inventory().value()); // 10 x (1199.99 + 25.50 + 0.10)
+
+        long order = sales.order("2026-12-01", aigul, laptop.times(2));
+        assertEquals(money("9855.92"), allTime().inventory().value());
+        assertEquals(28, allTime().inventory().units());
+        ReportDao.Snapshot noOrders = dao.load(LocalDate.parse("2020-01-01"), LocalDate.parse("2020-01-02"), false, 5);
+        assertEquals(allTime().inventory(), noOrders.inventory());
+
+        sales.cancel(order);
+        assertEquals(money("12255.90"), allTime().inventory().value());
+    }
+
+    @Test
+    void theLowStockListHasEveryProductAtOrBelowItsMinimumSmallestStockFirst() throws SQLException {
+        long parts = sales.category("Parts");
+        sales.product("Above", "1.00", parts, 6, 5);
+        SalesData.Item at = sales.product("At the minimum", "1.00", parts, 5, 5);
+        SalesData.Item below = sales.product("Below", "1.00", parts, 4, 20);
+        SalesData.Item soldOut = sales.product("Sold out", "1.00", parts, 0, 5);
+        SalesData.Item noMinimum = sales.product("No minimum, sold out", "1.00", parts, 0, 0);
+        sales.product("No minimum, one left", "1.00", parts, 1, 0);
+
+        List<LowStockItem> low = allTime().inventory().lowStock();
+
+        assertEquals(List.of(
+                new LowStockItem(noMinimum.id(), "No minimum, sold out", "Parts", 0, 0),
+                new LowStockItem(soldOut.id(), "Sold out", "Parts", 0, 5),
+                new LowStockItem(below.id(), "Below", "Parts", 4, 20),
+                new LowStockItem(at.id(), "At the minimum", "Parts", 5, 5)), low);
+        assertEquals(List.of(StockStatus.OUT_OF_STOCK, StockStatus.OUT_OF_STOCK, StockStatus.LOW_STOCK,
+                StockStatus.LOW_STOCK), low.stream().map(LowStockItem::status).toList());
+    }
+
+    @Test
+    void theLowStockListIsNotCutOffLikeTheRankings() throws SQLException {
+        long parts = sales.category("Parts");
+        for (int i = 0; i < 40; i++) {
+            sales.product("Part " + i, "1.00", parts, i % 5, 5);
+        }
+
+        assertEquals(40, allTime().inventory().lowStock().size());
     }
 
     @Test

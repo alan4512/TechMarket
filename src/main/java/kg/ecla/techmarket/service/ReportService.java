@@ -22,7 +22,7 @@ import kg.ecla.techmarket.model.SalesReport;
  */
 public class ReportService {
 
-    /** How many products and customers the two rankings show. */
+    /** How many products, categories and customers the three rankings show. */
     public static final int TOP_LIMIT = 5;
 
     private final ReportDao dao;
@@ -65,7 +65,7 @@ public class ReportService {
         return new SalesReport(period, from, to,
                 totals.totalOrders(), totals.completedOrders(), totals.cancelledOrders(),
                 totals.revenue(), totals.unitsSold(), average(totals.revenue(), totals.completedOrders()),
-                byMonth, timeline, data.topProducts(), data.topCustomers());
+                byMonth, timeline, data.topProducts(), data.topCategories(), data.topCustomers(), data.inventory());
     }
 
     /** Revenue per completed order, rounded half-up to cents; zero, not an error, when nothing was completed. */

@@ -3,6 +3,7 @@ package kg.ecla.techmarket.controller;
 import java.util.List;
 import java.util.function.Function;
 
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -19,23 +20,35 @@ import javafx.scene.control.TableView;
 import javafx.util.StringConverter;
 
 import kg.ecla.techmarket.db.DataAccessException;
+import kg.ecla.techmarket.model.Inventory;
+import kg.ecla.techmarket.model.LowStockItem;
 import kg.ecla.techmarket.model.ReportPeriod;
 import kg.ecla.techmarket.model.SalesPoint;
 import kg.ecla.techmarket.model.SalesReport;
+import kg.ecla.techmarket.model.StockStatus;
+import kg.ecla.techmarket.model.TopCategory;
 import kg.ecla.techmarket.model.TopCustomer;
 import kg.ecla.techmarket.model.TopProduct;
 import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.service.ReportService;
 import kg.ecla.techmarket.util.Async;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.TableCells;
 
 /**
- * Reports page: summary cards, two charts over time and the top products and customers for a date filter.
+ * Reports page: summary cards, two charts over time and the top products, customers and categories for a date
+ * filter. Below them, whatever the filter: the current inventory value and every low-stock product.
  * The report is read on a worker thread each time the page opens and each time the filter changes.
  */
 public class ReportsController {
 
     private static final String NO_VALUE = "—";
+    /** The low-stock table is as high as its rows, between these two; more rows than that are scrolled to. */
+    private static final int MIN_LOW_STOCK_ROWS = 3;
+    private static final int MAX_LOW_STOCK_ROWS = 10;
+    /** The heights that app.css gives a table: the header with 2 pixels to spare, and one row with its borders. */
+    private static final double HEADER_HEIGHT = 42;
+    private static final double ROW_HEIGHT = 44;
 
     @FXML private ComboBox<ReportPeriod> periodFilter;
     @FXML private Label rangeLabel;
@@ -62,6 +75,22 @@ public class ReportsController {
     @FXML private TableColumn<TopCustomer, String> customerNameColumn;
     @FXML private TableColumn<TopCustomer, String> customerOrdersColumn;
     @FXML private TableColumn<TopCustomer, String> customerSpentColumn;
+    @FXML private TableView<TopCategory> categoryTable;
+    @FXML private TableColumn<TopCategory, String> categoryRankColumn;
+    @FXML private TableColumn<TopCategory, String> categoryNameColumn;
+    @FXML private TableColumn<TopCategory, String> categoryUnitsColumn;
+    @FXML private TableColumn<TopCategory, String> categoryRevenueColumn;
+    @FXML private Label inventoryValue;
+    @FXML private Label stockUnitsValue;
+    @FXML private Label lowStockValue;
+    @FXML private Label lowStockCaption;
+    @FXML private Label lowStockEmpty;
+    @FXML private TableView<LowStockItem> lowStockTable;
+    @FXML private TableColumn<LowStockItem, String> lowNameColumn;
+    @FXML private TableColumn<LowStockItem, String> lowCategoryColumn;
+    @FXML private TableColumn<LowStockItem, String> lowQuantityColumn;
+    @FXML private TableColumn<LowStockItem, String> lowMinimumColumn;
+    @FXML private TableColumn<LowStockItem, StockStatus> lowStatusColumn;
 
     private ReportService service;
     /** Counts the loads started; a result that arrives after a newer load was started is dropped. */
@@ -76,13 +105,23 @@ public class ReportsController {
         periodFilter.valueProperty().addListener((obs, old, now) -> refresh());
 
         rankColumn(productRankColumn);
-        productNameColumn.setCellValueFactory(c -> text(c.getValue().name()));
+        nameColumn(productNameColumn, TopProduct::name);
         productUnitsColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().units())));
         productRevenueColumn.setCellValueFactory(c -> text(Format.money(c.getValue().revenue())));
         rankColumn(customerRankColumn);
-        customerNameColumn.setCellValueFactory(c -> text(c.getValue().name()));
+        nameColumn(customerNameColumn, TopCustomer::name);
         customerOrdersColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().orders())));
         customerSpentColumn.setCellValueFactory(c -> text(Format.money(c.getValue().spent())));
+        rankColumn(categoryRankColumn);
+        nameColumn(categoryNameColumn, TopCategory::name);
+        categoryUnitsColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().units())));
+        categoryRevenueColumn.setCellValueFactory(c -> text(Format.money(c.getValue().revenue())));
+        nameColumn(lowNameColumn, LowStockItem::productName);
+        nameColumn(lowCategoryColumn, LowStockItem::categoryName);
+        lowQuantityColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().quantity())));
+        lowMinimumColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().threshold())));
+        lowStatusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().status()));
+        lowStatusColumn.setCellFactory(c -> new StockStatusCell());
 
         axisLabels(revenueChart.getYAxis(), value -> Format.moneyWhole(value.doubleValue()));
         // Order counts are whole numbers: ticks between them (0.5, 1.5) get no label.
@@ -148,7 +187,28 @@ public class ReportsController {
 
         productTable.setItems(FXCollections.observableArrayList(report.topProducts()));
         customerTable.setItems(FXCollections.observableArrayList(report.topCustomers()));
+        categoryTable.setItems(FXCollections.observableArrayList(report.topCategories()));
+        display(report.inventory());
         shown = report;
+    }
+
+    private void display(Inventory inventory) {
+        List<LowStockItem> lowStock = inventory.lowStock();
+        inventoryValue.setText(Format.money(inventory.value()));
+        stockUnitsValue.setText(String.valueOf(inventory.units()));
+        lowStockValue.setText(String.valueOf(lowStock.size()));
+        showLowStock(lowStock);
+    }
+
+    /** Fills the low-stock table, makes it high enough for its rows and says in the caption when there are more. */
+    private void showLowStock(List<LowStockItem> items) {
+        int rows = Math.clamp(items.size(), MIN_LOW_STOCK_ROWS, MAX_LOW_STOCK_ROWS);
+        double height = HEADER_HEIGHT + rows * ROW_HEIGHT;
+        lowStockTable.setMinHeight(height);
+        lowStockTable.setPrefHeight(height);
+        lowStockTable.setItems(FXCollections.observableArrayList(items));
+        lowStockCaption.setText("All products at or below their minimum stock"
+                + (items.size() > MAX_LOW_STOCK_ROWS ? "; scroll inside the table to see all " + items.size() : ""));
     }
 
     /** Clears every figure, so no number of another period stays on screen next to the error. */
@@ -160,7 +220,7 @@ public class ReportsController {
         errorLabel.setManaged(true);
         rangeLabel.setText("");
         for (Label value : List.of(totalOrdersValue, completedOrdersValue, cancelledOrdersValue,
-                revenueValue, unitsSoldValue, averageOrderValue)) {
+                revenueValue, unitsSoldValue, averageOrderValue, inventoryValue, stockUnitsValue, lowStockValue)) {
             value.setText(NO_VALUE);
         }
         revenueChart.getData().clear();
@@ -170,6 +230,9 @@ public class ReportsController {
         ordersChartEmpty.setText("The report could not be loaded.");
         productTable.getItems().clear();
         customerTable.getItems().clear();
+        categoryTable.getItems().clear();
+        showLowStock(List.of());
+        lowStockEmpty.setText("The report could not be loaded.");
         shown = null;
     }
 
@@ -178,6 +241,7 @@ public class ReportsController {
         errorLabel.setManaged(false);
         revenueChartEmpty.setText("No completed orders in this period.");
         ordersChartEmpty.setText("No completed orders in this period.");
+        lowStockEmpty.setText("No product is at or below its minimum stock.");
     }
 
     private void showCharts(boolean visible) {
@@ -199,6 +263,12 @@ public class ReportsController {
         });
     }
 
+    /** Shows a name with the whole name in a tooltip, because a long name is cut off in a narrow column. */
+    private static <T> void nameColumn(TableColumn<T, String> column, Function<T, String> name) {
+        column.setCellValueFactory(c -> text(name.apply(c.getValue())));
+        column.setCellFactory(c -> TableCells.optionalText());
+    }
+
     private static void axisLabels(Axis<Number> axis, Function<Number, String> format) {
         ((NumberAxis) axis).setTickLabelFormatter(new StringConverter<>() {
             @Override public String toString(Number value) { return format.apply(value); }
@@ -208,5 +278,22 @@ public class ReportsController {
 
     private static SimpleStringProperty text(String value) {
         return new SimpleStringProperty(value);
+    }
+
+    /** The same badge as on the Products page: amber "Low stock", red "Out of stock". */
+    private static final class StockStatusCell extends TableCell<LowStockItem, StockStatus> {
+        private final Label badge = new Label();
+
+        @Override
+        protected void updateItem(StockStatus status, boolean empty) {
+            super.updateItem(status, empty);
+            if (empty || status == null) {
+                setGraphic(null);
+                return;
+            }
+            badge.setText(status.label());
+            badge.getStyleClass().setAll("badge", ProductsController.badgeStyle(status));
+            setGraphic(badge);
+        }
     }
 }

@@ -17,6 +17,9 @@ import kg.ecla.techmarket.model.RecentOrder;
 /** Read-only aggregate queries for the dashboard. Cancelled orders never count as sales. */
 public class DashboardDao {
 
+    /** For {@link #lowStock}: SQLite reads a negative LIMIT as "no limit". */
+    static final int NO_LIMIT = -1;
+
     private final Database database;
 
     public DashboardDao(Database database) {
@@ -43,11 +46,20 @@ public class DashboardDao {
     }
 
     public List<LowStockItem> findLowStock(int limit) {
+        try (Connection c = database.getConnection()) {
+            return lowStock(c, limit);
+        } catch (SQLException e) {
+            throw new DataAccessException("Cannot load low-stock products", e);
+        }
+    }
+
+    /** The products at or below their minimum stock, the smallest quantity first; also used by {@link ReportDao}. */
+    static List<LowStockItem> lowStock(Connection c, int limit) throws SQLException {
         String sql = "SELECT p.id, p.name, c.name AS category, p.quantity, p.low_stock_threshold "
                 + "FROM products p JOIN categories c ON c.id = p.category_id "
                 + "WHERE p.quantity <= p.low_stock_threshold ORDER BY p.quantity, p.name LIMIT ?";
         List<LowStockItem> items = new ArrayList<>();
-        try (Connection c = database.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, limit);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -55,8 +67,6 @@ public class DashboardDao {
                             rs.getInt(4), rs.getInt(5)));
                 }
             }
-        } catch (SQLException e) {
-            throw new DataAccessException("Cannot load low-stock products", e);
         }
         return items;
     }

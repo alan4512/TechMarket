@@ -18,7 +18,7 @@ A step-by-step guide for users is in [docs/TechMarket_User_Guide.pdf](docs/TechM
 - Categories with descriptions and product counts.
 - Customers, whose phone numbers and addresses are stored encrypted.
 - Orders with several products, automatic totals and automatic stock updates; cancelling an order returns its products to stock.
-- Sales reports for five periods, with charts and rankings.
+- Sales reports for five periods, with charts and rankings, the inventory value and a low-stock report.
 - Backup of the whole database to one file, and a checked restore.
 
 ## Technology stack
@@ -158,7 +158,7 @@ For a new release, raise `<version>` in `pom.xml` first. Windows then recognises
 | **Categories** | Add, edit, search and delete categories. A category that still contains products cannot be deleted |
 | **Customers** | Add, edit and delete customers; search by name or email. A customer with orders cannot be deleted |
 | **Orders** | Create orders with one or more products; search by order number or customer; filter by status; view details; cancel an order. Orders are never edited or deleted |
-| **Reports** | Sales figures, charts and rankings for a chosen period |
+| **Reports** | Sales figures, charts and rankings for a chosen period; the current inventory value and a low-stock report |
 | **Settings** | Backup and restore |
 
 Rules worth knowing:
@@ -175,9 +175,10 @@ The periods are *Today*, *Last 7 days*, *Last 30 days* (the default), *This mont
 
 - **Figures:** total, completed and cancelled orders, revenue, units sold and average order value.
 - **Charts:** revenue and completed orders per day, or per month for *All time*.
-- **Rankings:** top 5 products by units sold and top 5 customers by money spent.
+- **Rankings:** top 5 products and best-selling categories (top 5) by units sold, and top 5 customers by money spent.
+- **Inventory:** the inventory value (price × quantity of all products), the units in stock, and every product at or below its minimum stock. This part shows the stock as it is now and does not depend on the period.
 
-Only completed orders count as sales. A cancelled order is counted under *Cancelled Orders* and nowhere else.
+Only completed orders count as sales. A cancelled order is counted under *Cancelled Orders* and nowhere else. For *Revenue* over all orders and sales by month, choose *All time*. An order does not store a category: its units count for the category that the product has now.
 
 ## Backup and restore
 
@@ -287,7 +288,7 @@ mvn test
 mvn test "-Dtest=ReportServiceTest"
 ```
 
-The suite has 372 tests for the security code, the database layer, the business rules, backup and restore, and the real screens (loaded without a window). Every test uses a temporary database; the normal database is never opened. A full run takes about one to two minutes.
+The suite has 386 tests for the security code, the database layer, the business rules, backup and restore, and the real screens (loaded without a window). Every test uses a temporary database; the normal database is never opened. A full run takes about one to two minutes.
 
 ## User guide
 
@@ -309,13 +310,13 @@ How to change the guide is described in [docs/guide-src/README.md](docs/guide-sr
 - A digital signature for the installer, and an icon of its own; the project has no icon file, so Windows shows the standard `jpackage` icon.
 - A choice of the installation folder. It was left out on purpose, because uninstalling deletes the whole folder.
 - Changing or resetting the password, and more than one account.
-- Reports of best-selling categories and of the inventory value; a free choice of dates; export or printing of reports.
+- A free choice of report dates; export or printing of reports.
 - Editing or deleting orders; orders can only be cancelled.
 - Automatic backups, and encryption of the whole database or backup file.
 
 **Good to know**
 
-- On the Reports page, the "Top 5" tables show four rows at once; scroll inside the table to see the fifth.
+- On the Reports page, the low-stock table shows up to ten rows at once; with more products, scroll inside the table. If a long name is cut off in a narrow window, hold the mouse over it to see the whole name.
 - The status filter on the Orders page offers *Pending*, but TechMarket itself never creates such orders. New orders are *Completed* at once.
 - Prices are in US dollars, and the interface is in English only.
 - If two TechMarket windows edit the same product name or price, the later save wins. Only the stock is protected.

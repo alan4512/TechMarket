@@ -50,6 +50,7 @@ public class MainController {
     @FXML private VBox sidebar;
     @FXML private ToggleGroup navGroup;
     @FXML private ToggleButton navDashboard;
+    @FXML private ToggleButton navSettings;
     @FXML private VBox brandText;
     @FXML private Label menuCaption;
     @FXML private VBox userText;
@@ -100,6 +101,13 @@ public class MainController {
     private void onLogout() {
         AppContext.auth().logout();
         Navigator.showLogin(null);
+    }
+
+    /** Opens the Settings page, as a click on it would. */
+    SettingsController openSettings() {
+        navSettings.setSelected(true);
+        show(navSettings.getId());
+        return (SettingsController) pageController;
     }
 
     /** The controller of the page that is open now; for tests. */

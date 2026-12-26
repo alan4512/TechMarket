@@ -216,13 +216,15 @@ public class OrdersController {
     }
 
     private void configureColumns() {
-        // Typed values (not formatted strings) so that sorting by number, items or total is numeric.
+        // Typed values (not formatted strings) so that sorting by number, date, items or total is right.
         numberColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().id()));
         numberColumn.setCellFactory(column -> TableCells.formatted(id -> "#" + id));
         customerColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().customerName()));
         customerColumn.setCellFactory(column -> TableCells.optionalText());
         dateColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().orderDate()));
+        dateColumn.setCellFactory(column -> TableCells.formatted(Format::date));
         itemsColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().itemCount()));
+        itemsColumn.setCellFactory(column -> TableCells.number());
         totalColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().total()));
         totalColumn.setCellFactory(column -> TableCells.money());
         statusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().status()));

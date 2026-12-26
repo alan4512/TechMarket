@@ -35,7 +35,7 @@
                 <columns>
                     <TableColumn fx:id="numberColumn" text="%column.order" prefWidth="90" minWidth="85"/>
                     <TableColumn fx:id="customerColumn" text="%column.customer" prefWidth="240" minWidth="150"/>
-                    <TableColumn fx:id="dateColumn" text="%column.date" prefWidth="120" minWidth="110"/>
+                    <TableColumn fx:id="dateColumn" text="%column.date" prefWidth="140" minWidth="132"/>
                     <TableColumn fx:id="itemsColumn" text="%column.items" prefWidth="80" minWidth="75" styleClass="numeric"/>
                     <TableColumn fx:id="totalColumn" text="%column.total" prefWidth="130" minWidth="120" styleClass="numeric"/>
                     <TableColumn fx:id="statusColumn" text="%column.status" prefWidth="160" minWidth="156"/>

@@ -42,7 +42,7 @@
                           styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate">
                 <graphic><Icon symbol="REPORTS"/></graphic>
             </ToggleButton>
-            <ToggleButton id="navSettings" text="%nav.settings" toggleGroup="$navGroup"
+            <ToggleButton fx:id="navSettings" id="navSettings" text="%nav.settings" toggleGroup="$navGroup"
                           styleClass="nav-button" maxWidth="Infinity" onAction="#onNavigate">
                 <graphic><Icon symbol="SETTINGS"/></graphic>
             </ToggleButton>

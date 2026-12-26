@@ -92,6 +92,11 @@ public final class TableCells {
         };
     }
 
+    /** A number of things, for example "12,500". */
+    public static <S> TableCell<S, Integer> number() {
+        return TableCells.<S, Integer>formatted(Format::number);
+    }
+
     /** An amount of money, for example "$1,199.99". */
     public static <S> TableCell<S, BigDecimal> money() {
         return formatted(Format::money);

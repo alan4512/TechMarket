@@ -1,5 +1,6 @@
 package kg.ecla.techmarket.controller;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -17,6 +18,7 @@ import kg.ecla.techmarket.service.ProductService;
 import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.Converters;
 import kg.ecla.techmarket.util.FieldErrors;
+import kg.ecla.techmarket.util.Format;
 import kg.ecla.techmarket.util.Messages;
 
 /** The add / edit product form shown inside {@link ProductFormDialog}. */
@@ -44,6 +46,7 @@ public class ProductFormController {
     @FXML
     private void initialize() {
         categoryBox.setConverter(Converters.displayText(Category::name));
+        priceField.setPromptText(Format.input(new BigDecimal("0.00")));
         errors = new FieldErrors(formError)
                 .add(ProductService.NAME, nameField, nameError)
                 .add(ProductService.CATEGORY, categoryBox, categoryError)
@@ -68,7 +71,7 @@ public class ProductFormController {
             titleLabel.setText(Messages.get("product.edit"));
             nameField.setText(existing.name());
             selectCategory(existing.categoryId());
-            priceField.setText(existing.price().toPlainString());
+            priceField.setText(Format.input(existing.price()));
             quantityField.setText(String.valueOf(existing.quantity()));
             minStockField.setText(String.valueOf(existing.lowStockThreshold()));
         }

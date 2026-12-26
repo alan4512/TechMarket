@@ -41,6 +41,9 @@ import kg.ecla.techmarket.service.CategoryService;
 import kg.ecla.techmarket.service.ProductService;
 import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.FormDialog;
+import kg.ecla.techmarket.util.Language;
+import kg.ecla.techmarket.util.Messages;
+import kg.ecla.techmarket.util.PseudoLanguage;
 
 /** The real product dialog (FXML, validation, Save button wiring) without showing a window. */
 class ProductFormDialogTest {
@@ -182,6 +185,22 @@ class ProductFormDialogTest {
         assertEquals(existing.id(), saved.id());
         assertEquals(StockStatus.OUT_OF_STOCK, saved.stockStatus());
         assertEquals(1, products.search("", null).size());
+    }
+
+    @Test
+    void thePriceIsShownAndUnderstoodAsTheLanguageWritesIt() throws Exception {
+        Product existing = products.save(null, new ProductInput("ThinkPad X1", laptops.id(), "1499.90", "20", "5"));
+        try {
+            Messages.use(Language.DE);
+            ProductFormDialog empty = open(null);
+            assertEquals("0,00", onFx(() -> ((TextField) node(empty, "#priceField")).getPromptText()));
+            ProductFormDialog d = open(existing);
+            assertEquals("1499,90", onFx(() -> ((TextField) node(d, "#priceField")).getText()));
+            clickSave(d);
+            assertEquals(existing.price(), onFx(() -> d.dialog().getResult()).price());
+        } finally {
+            PseudoLanguage.backToEnglish();
+        }
     }
 
     @Test

@@ -3,6 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import kg.ecla.techmarket.util.Icon?>
+<?import kg.ecla.techmarket.util.LanguageBox?>
 
 <HBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.techmarket.controller.LoginController" styleClass="auth-root">
@@ -27,27 +28,35 @@
         </HBox>
         <Region VBox.vgrow="ALWAYS"/>
     </VBox>
-    <StackPane HBox.hgrow="ALWAYS" styleClass="auth-side">
-        <VBox maxWidth="400" maxHeight="-Infinity" spacing="6">
-            <Label text="%login.title" styleClass="auth-title" wrapText="true" minHeight="-Infinity"/>
-            <Label text="%login.subtitle" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
-            <Label fx:id="noticeLabel" styleClass="notice-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
-            <Label fx:id="accountsWarning" styleClass="warning-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
+    <BorderPane HBox.hgrow="ALWAYS" styleClass="auth-side">
+        <!-- The form comes first, so that the keyboard starts in it and not in the choice of the language. -->
+        <center>
+            <StackPane>
+                <VBox maxWidth="400" maxHeight="-Infinity" spacing="6">
+                    <Label text="%login.title" styleClass="auth-title" wrapText="true" minHeight="-Infinity"/>
+                    <Label text="%login.subtitle" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
+                    <Label fx:id="noticeLabel" styleClass="notice-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
+                    <Label fx:id="accountsWarning" styleClass="warning-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
 
-            <Label text="%auth.username" styleClass="field-label"><VBox.margin><Insets top="14"/></VBox.margin></Label>
-            <TextField fx:id="usernameField" promptText="%login.username.prompt"/>
-            <Label text="%auth.password" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
-            <PasswordField fx:id="passwordField" promptText="%login.password.prompt" onAction="#onLogin"/>
+                    <Label text="%auth.username" styleClass="field-label"><VBox.margin><Insets top="14"/></VBox.margin></Label>
+                    <TextField fx:id="usernameField" promptText="%login.username.prompt"/>
+                    <Label text="%auth.password" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+                    <PasswordField fx:id="passwordField" promptText="%login.password.prompt" onAction="#onLogin"/>
 
-            <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
-            <Button fx:id="loginButton" text="%login.button" onAction="#onLogin" defaultButton="true"
-                    styleClass="primary-button" maxWidth="Infinity">
-                <VBox.margin><Insets top="12"/></VBox.margin>
-            </Button>
-            <HBox fx:id="registerPrompt" alignment="CENTER" spacing="2">
-                <Label text="%login.noAccount" styleClass="muted"/>
-                <Hyperlink fx:id="registerLink" text="%login.register" onAction="#onRegister"/>
-            </HBox>
-        </VBox>
-    </StackPane>
+                    <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" minHeight="-Infinity"><VBox.margin><Insets top="8"/></VBox.margin></Label>
+                    <Button fx:id="loginButton" text="%login.button" onAction="#onLogin" defaultButton="true"
+                            styleClass="primary-button" maxWidth="Infinity">
+                        <VBox.margin><Insets top="12"/></VBox.margin>
+                    </Button>
+                    <HBox fx:id="registerPrompt" alignment="CENTER" spacing="2">
+                        <Label text="%login.noAccount" styleClass="muted"/>
+                        <Hyperlink fx:id="registerLink" text="%login.register" onAction="#onRegister"/>
+                    </HBox>
+                </VBox>
+            </StackPane>
+        </center>
+        <top>
+            <LanguageBox fx:id="languageBox" BorderPane.alignment="TOP_RIGHT"/>
+        </top>
+    </BorderPane>
 </HBox>

@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
+import javafx.geometry.Orientation;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -33,6 +34,8 @@ import kg.ecla.techmarket.model.ProductInput;
 import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.FormDialog;
+import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /**
@@ -51,10 +54,10 @@ final class AllScreens {
         void visit(String name, Parent root, String title);
     }
 
-    /** What the filled shop contains; the only words on the screens that are not from the text files. */
+    /** What the filled shop contains, and the name of a language; no other words may be missing in the text files. */
     static final Set<String> DATA = Set.of("Audio", "Laptops", "Mini Speaker", "Laptop Air 13", "Headphones X5",
             "Aigul Bekova", "aigul@example.com", "Example Street 5, Bishkek", "Bakyt", "Lost Key", "lost@example.com",
-            "admin");
+            "admin", "English");
 
     private static final List<String> PAGES = List.of("navDashboard", "navProducts", "navCategories", "navCustomers",
             "navOrders", "navReports", "navSettings");
@@ -115,6 +118,8 @@ final class AllScreens {
     /** Only the shell of the app with the dashboard. */
     Parent main(double width, double height) throws Exception {
         openScene(width, height);
+        AppContext.initialize(filled);
+        AppContext.auth().login("admin", "password1".toCharArray());
         runFx(Navigator::showMain);
         runFx(this::layout);
         return onFx(scene::getRoot);
@@ -153,29 +158,23 @@ final class AllScreens {
         runFx(Navigator::showMain);
         for (String page : PAGES) {
             fire("#" + page);
-            runFx(this::layout);
-            // Figures that are read in the background: wait until the first one is there.
-            String figure = page.equals("navDashboard") ? "#productsValue"
-                    : page.equals("navReports") ? "#totalOrdersValue" : null;
-            if (figure != null) {
-                waitUntil(() -> ((Label) node(figure)).getText().matches("\\d+"));
-            }
+            FxTestSupport.waitForBackgroundWork(); // the figures of the Dashboard and of the Reports page
             screen(prefix + page);
         }
     }
 
     private void forms() throws Exception {
         Product headphones = AppContext.products().search("Headphones", null).get(0);
-        dialog("new product", withErrors(onFx(() -> productForm(null).dialog()), FormDialog.SAVE));
+        dialogWithErrors("new product", onFx(() -> productForm(null).dialog()), FormDialog.SAVE);
         dialog("edit product", onFx(() -> productForm(headphones).dialog()));
-        dialog("stock changed", stockChanged(headphones));
-        dialog("new category", withErrors(
-                onFx(() -> new CategoryFormDialog(null, AppContext.categories(), null).dialog()), FormDialog.SAVE));
-        dialog("new customer", withErrors(onFx(() -> customerForm(null).dialog()), FormDialog.SAVE));
+        stockChanged(headphones);
+        dialogWithErrors("new category",
+                onFx(() -> new CategoryFormDialog(null, AppContext.categories(), null).dialog()), FormDialog.SAVE);
+        dialogWithErrors("new customer", onFx(() -> customerForm(null).dialog()), FormDialog.SAVE);
         Customer lost = AppContext.customers().search("Lost").get(0);
         dialog("edit customer without data", onFx(() -> customerForm(lost).dialog()));
         Dialog<Order> order = onFx(() -> orderForm().dialog());
-        dialog("new order", withErrors(order, order.getDialogPane().getButtonTypes().get(0)));
+        dialogWithErrors("new order", order, order.getDialogPane().getButtonTypes().get(0));
         for (OrderStatus status : List.of(OrderStatus.COMPLETED, OrderStatus.CANCELLED)) {
             long id = AppContext.orders().search("", status).get(0).id();
             dialog("details of an order, " + status, onFx(() ->
@@ -184,18 +183,22 @@ final class AllScreens {
     }
 
     private void messages() throws Exception {
-        dialog("question", onFx(() -> Alerts.deleteConfirmation(null, "«Delete?»", "«It cannot be undone.»")));
-        dialog("question with own buttons", onFx(() ->
-                Alerts.actionConfirmation(null, "«Restore?»", "«All data is replaced.»", "«Restore»", "«Keep»")));
+        dialog("question", onFx(() -> Alerts.deleteConfirmation(null,
+                Messages.get("products.delete.question"), Messages.get("list.deleteWarning", "Headphones X5"))));
+        dialog("question with own buttons", onFx(() -> Alerts.actionConfirmation(null,
+                Messages.get("orders.cancel.question", "#1"), Messages.get("orders.cancel.text", "#1", "Bakyt",
+                        Format.money(59.9), Messages.count("count.units", 3)),
+                Messages.get("orders.cancel"), Messages.get("orders.cancel.keep"))));
+        dialog("error", onFx(() -> Alerts.errorMessage(null, Messages.get("app.databaseUnavailable", "Bakyt"))));
     }
 
     /** Saving after somebody else changed the stock shows the longest message of all forms. */
-    private Dialog<Product> stockChanged(Product product) throws Exception {
+    private void stockChanged(Product product) throws Exception {
         Dialog<Product> dialog = onFx(() -> productForm(product).dialog());
         AppContext.products().save(product, new ProductInput(product.name(), product.categoryId(), "179.00",
                 String.valueOf(product.quantity() + 1), "5"));
         runFx(() -> ((TextField) dialog.getDialogPane().getContent().lookup("#quantityField")).setText("77"));
-        return withErrors(dialog, FormDialog.SAVE);
+        dialogWithErrors("stock changed", dialog, FormDialog.SAVE);
     }
 
     private static ProductFormDialog productForm(Product product) {
@@ -210,25 +213,39 @@ final class AllScreens {
         return new OrderFormDialog(null, AppContext.orders(), AppContext.customers(), AppContext.products());
     }
 
-    /** The errors appear in a dialog that is open already, so it first gets its size without them. */
-    private static <T> Dialog<T> withErrors(Dialog<T> dialog, ButtonType save) throws Exception {
-        runFx(() -> {
-            sizeToContent(dialog.getDialogPane());
-            ((Button) dialog.getDialogPane().lookupButton(save)).fire();
-        });
-        return dialog;
+    /** The errors appear in a dialog that is open already; its window then adapts to them. */
+    private void dialogWithErrors(String name, Dialog<?> dialog, ButtonType save) throws Exception {
+        open(dialog.getDialogPane());
+        runFx(() -> ((Button) dialog.getDialogPane().lookupButton(save)).fire());
+        runFx(() -> sizeToScene(dialog.getDialogPane()));
+        show(name, dialog);
     }
 
-    /** What the window of a dialog does when it opens, and again after an error message appeared. */
-    private static void sizeToContent(DialogPane pane) {
+    /** The window of a dialog that opens: twice, because the buttons get a common width in the first layout. */
+    private static void open(DialogPane pane) throws Exception {
+        for (int i = 0; i < 2; i++) {
+            runFx(() -> sizeToScene(pane));
+        }
+    }
+
+    /**
+     * What JavaFX does with a window that opens, and with Window.sizeToScene(), which the forms call after an
+     * error message appeared. JavaFX sometimes corrects the height of a new window later, but not always.
+     */
+    private static void sizeToScene(DialogPane pane) {
         pane.applyCss();
-        pane.resize(pane.prefWidth(-1), pane.prefHeight(-1));
+        double width = pane.prefWidth(-1);
+        pane.resize(width, pane.prefHeight(pane.getContentBias() == Orientation.HORIZONTAL ? width : -1));
         pane.layout();
     }
 
     private void dialog(String name, Dialog<?> dialog) throws Exception {
+        open(dialog.getDialogPane());
+        show(name, dialog);
+    }
+
+    private void show(String name, Dialog<?> dialog) throws Exception {
         DialogPane pane = dialog.getDialogPane();
-        runFx(() -> sizeToContent(pane));
         runFx(() -> {
             pane.layout(); // with the column widths that TableCells.fitHeadings found after the first layout
             visitor.visit(name, pane, dialog.getTitle());

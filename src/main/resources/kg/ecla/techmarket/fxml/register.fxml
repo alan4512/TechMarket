@@ -3,6 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import kg.ecla.techmarket.util.Icon?>
+<?import kg.ecla.techmarket.util.LanguageBox?>
 
 <HBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.techmarket.controller.RegisterController" styleClass="auth-root">
@@ -27,26 +28,34 @@
         </HBox>
         <Region VBox.vgrow="ALWAYS"/>
     </VBox>
-    <StackPane HBox.hgrow="ALWAYS" styleClass="auth-side">
-        <VBox maxWidth="400" maxHeight="-Infinity" spacing="6">
-            <Label id="headingLabel" text="%register.title" styleClass="auth-title" wrapText="true" minHeight="-Infinity"/>
-            <Label text="%register.subtitle" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
+    <BorderPane HBox.hgrow="ALWAYS" styleClass="auth-side">
+        <!-- The form comes first, so that the keyboard starts in it and not in the choice of the language. -->
+        <center>
+            <StackPane>
+                <VBox maxWidth="400" maxHeight="-Infinity" spacing="6">
+                    <Label id="headingLabel" text="%register.title" styleClass="auth-title" wrapText="true" minHeight="-Infinity"/>
+                    <Label text="%register.subtitle" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
 
-            <Label text="%auth.username" styleClass="field-label"><VBox.margin><Insets top="14"/></VBox.margin></Label>
-            <TextField fx:id="usernameField" promptText="%register.username.prompt"/>
-            <Label text="%auth.password" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
-            <PasswordField fx:id="passwordField" promptText="%register.password.prompt"/>
-            <Label text="%register.confirm" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
-            <PasswordField fx:id="confirmField" promptText="%register.confirm.prompt" onAction="#onRegister"/>
+                    <Label text="%auth.username" styleClass="field-label"><VBox.margin><Insets top="14"/></VBox.margin></Label>
+                    <TextField fx:id="usernameField" promptText="%register.username.prompt"/>
+                    <Label text="%auth.password" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+                    <PasswordField fx:id="passwordField" promptText="%register.password.prompt"/>
+                    <Label text="%register.confirm" styleClass="field-label"><VBox.margin><Insets top="6"/></VBox.margin></Label>
+                    <PasswordField fx:id="confirmField" promptText="%register.confirm.prompt" onAction="#onRegister"/>
 
-            <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" minHeight="-Infinity"/>
-            <Button fx:id="registerButton" text="%register.button" onAction="#onRegister" defaultButton="true"
-                    styleClass="primary-button" maxWidth="Infinity">
-                <VBox.margin><Insets top="12"/></VBox.margin>
-            </Button>
-            <HBox alignment="CENTER" spacing="2">
-                <Hyperlink fx:id="backLink" text="%register.back" onAction="#onBack"/>
-            </HBox>
-        </VBox>
-    </StackPane>
+                    <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" minHeight="-Infinity"/>
+                    <Button fx:id="registerButton" text="%register.button" onAction="#onRegister" defaultButton="true"
+                            styleClass="primary-button" maxWidth="Infinity">
+                        <VBox.margin><Insets top="12"/></VBox.margin>
+                    </Button>
+                    <HBox alignment="CENTER" spacing="2">
+                        <Hyperlink fx:id="backLink" text="%register.back" onAction="#onBack"/>
+                    </HBox>
+                </VBox>
+            </StackPane>
+        </center>
+        <top>
+            <LanguageBox fx:id="languageBox" BorderPane.alignment="TOP_RIGHT"/>
+        </top>
+    </BorderPane>
 </HBox>

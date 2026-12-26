@@ -51,6 +51,7 @@ public class OrderDetailsController {
         productColumn.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().productName()));
         productColumn.setCellFactory(column -> TableCells.optionalText());
         quantityColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().quantity()));
+        quantityColumn.setCellFactory(column -> TableCells.number());
         priceColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().unitPrice()));
         priceColumn.setCellFactory(column -> TableCells.money());
         subtotalColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().subtotal()));
@@ -63,7 +64,7 @@ public class OrderDetailsController {
         titleLabel.setText(Messages.get("order.details.title", order.number()));
         statusBadge.setText(order.status().label());
         statusBadge.getStyleClass().setAll("badge", OrdersController.badgeStyle(order.status()));
-        dateLabel.setText(Messages.get("order.details.created", order.orderDate()));
+        dateLabel.setText(Messages.get("order.details.created", Format.date(order.orderDate())));
         cancelledNotice.setText(order.isCancelled() ? Messages.get("order.details.cancelled") : "");
 
         Customer customer = details.customer();

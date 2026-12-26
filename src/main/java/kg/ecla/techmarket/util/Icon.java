@@ -31,7 +31,8 @@ public final class Icon extends Region {
         WARNING("M10 3l8 13.5H2z M10 8v4 M10 14.2v.1"),
         ERROR("M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15z M10 6.3v4.5 M10 13.6v.1"),
         BACKUP("M10 3v9 M6.5 8.7l3.5 3.6 3.5-3.6 M3 13v2.5A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5V13"),
-        RESTORE("M3.2 4v4h4 M3.6 8A7 7 0 1 1 3 11.2");
+        RESTORE("M3.2 4v4h4 M3.6 8A7 7 0 1 1 3 11.2"),
+        LANGUAGE("M10 17.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15z M2.5 10h15 M10 2.5c4.4 4.6 4.4 10.4 0 15 M10 2.5c-4.4 4.6-4.4 10.4 0 15");
 
         private final String path;
 

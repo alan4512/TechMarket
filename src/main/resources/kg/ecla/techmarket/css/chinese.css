@@ -1,0 +1,2 @@
+/* Added to app.css while the interface is Chinese: Segoe UI has no Chinese characters. */
+.root, .dialog-pane { -fx-font-family: "Microsoft YaHei UI"; }

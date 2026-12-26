@@ -274,6 +274,8 @@
     -fx-padding: 3 4 3 4;
 }
 .combo-box:hover { -fx-border-color: -tm-muted; }
+.language-box { -fx-pref-width: 176; -fx-min-width: 176; }
+.language-box > .list-cell { -fx-graphic-text-gap: 8; }
 .combo-box:focused { -fx-border-color: -tm-accent; }
 .combo-box .list-cell { -fx-background-color: transparent; -fx-text-fill: -tm-text; -fx-padding: 6 8 6 8; }
 .combo-box .arrow { -fx-background-color: -tm-muted; }

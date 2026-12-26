@@ -1,14 +1,12 @@
 package kg.ecla.techmarket.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -22,13 +20,12 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** The lookup of texts, and the English text file itself: complete, without leftovers, correctly written. */
+/** The lookup of texts, and that the code and the text files know the same keys. {@link TranslationsTest} checks the files. */
 class MessagesTest {
 
     private static final Path MAIN = Path.of("src", "main");
-    private static final Path ENGLISH = MAIN.resolve("resources/kg/ecla/techmarket/i18n/messages_en.properties");
     /** A text looked up by its complete key, or by the start of its key as in {@code get(messages + ".required")}. */
-    private static final Pattern JAVA_TEXT = Pattern.compile("\"(?![a-z-]+\\.fxml\")([a-z][A-Za-z0-9]*(?:\\.[A-Za-z0-9]+)+)\"");
+    private static final Pattern JAVA_TEXT = Pattern.compile("\"(?![a-z-]+\\.(?:fxml|properties)\")([a-z][A-Za-z0-9]*(?:\\.[A-Za-z0-9]+)+)\"");
     private static final Pattern FXML_TEXT = Pattern.compile("\"%([^\"]+)\"");
 
     @AfterEach
@@ -121,42 +118,5 @@ class MessagesTest {
         }
         assertTrue(used.size() > 100, "the search found the keys: " + used.size());
         return used;
-    }
-
-    @Test
-    void theFileHasNoDuplicatesEmptyTextsOrWrongPatterns() throws IOException {
-        Set<String> seen = new HashSet<>();
-        List<String> problems = new ArrayList<>();
-        for (String line : Files.readAllLines(ENGLISH)) {
-            if (line.isBlank() || line.startsWith("#")) {
-                continue;
-            }
-            String key = line.substring(0, line.indexOf('='));
-            String text = Messages.bundle().getString(key);
-            if (!seen.add(key)) {
-                problems.add(key + " is there twice; only the last text would be shown");
-            }
-            if (text.isBlank() || !text.equals(text.strip())) {
-                problems.add(key + " is empty or has spaces around it");
-            }
-            if (text.contains("{") && text.replace("''", "").contains("'")) {
-                problems.add(key + " has parameters and a single apostrophe, which would disappear");
-            }
-        }
-        assertEquals(List.of(), problems);
-        assertEquals(Messages.bundle().keySet(), seen);
-    }
-
-    @Test
-    void everyCountedTextHasBothForms() {
-        for (String key : Messages.bundle().keySet()) {
-            if (key.endsWith(".one")) {
-                assertTrue(Messages.bundle().containsKey(key.replaceFirst("one$", "other")), key);
-            }
-            if (key.endsWith(".other")) {
-                assertTrue(Messages.bundle().containsKey(key.replaceFirst("other$", "one")), key);
-            }
-        }
-        assertFalse(Messages.bundle().keySet().isEmpty());
     }
 }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -18,18 +19,25 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import kg.ecla.techmarket.security.Session;
 import kg.ecla.techmarket.util.CardGrid;
+import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Language;
+import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 import kg.ecla.techmarket.util.PseudoLanguage;
 import kg.ecla.techmarket.util.TableCells;
@@ -37,26 +45,33 @@ import kg.ecla.techmarket.util.TableCells;
 /** The layout at the size the app starts with and at its smallest size: nothing is cut off or squeezed. */
 class LayoutTest {
 
-    @TempDir Path tempDir;
+    @TempDir static Path tempDir;
+    private static AllScreens screens;
 
     @BeforeAll
     static void startFx() throws Exception {
         FxTestSupport.startFx();
+        screens = new AllScreens(tempDir);
     }
 
     @AfterEach
-    void cleanup() {
+    void cleanup() throws Exception {
+        FxTestSupport.waitForBackgroundWork();
         PseudoLanguage.backToEnglish();
         Session.clear();
     }
 
-    @Test
-    void noTextIsCutOffAtTheStartSizeOfTheWindow() throws Exception {
+    @ParameterizedTest
+    @EnumSource
+    void noTextIsCutOffAtTheStartSizeOfTheWindow(Language language) throws Exception {
+        Messages.use(language);
         assertEquals(Set.of(), cutTexts(1240, 780));
     }
 
-    @Test
-    void noTextIsCutOffAtTheSmallestSizeOfTheWindow() throws Exception {
+    @ParameterizedTest
+    @EnumSource
+    void noTextIsCutOffAtTheSmallestSizeOfTheWindow(Language language) throws Exception {
+        Messages.use(language);
         assertEquals(Set.of(), cutTexts(1000, 650));
     }
 
@@ -69,7 +84,13 @@ class LayoutTest {
     private Set<String> cutTexts(double width, double height) throws Exception {
         Set<String> cut = new TreeSet<>();
         int[] seen = {0};
-        new AllScreens(tempDir).visit(width, height, (name, root, title) -> AllScreens.walk(root, node -> {
+        screens.visit(width, height, (name, root, title) -> AllScreens.walk(root, node -> {
+            // A page can be scrolled, but the sign-in screens cannot, and a dialog must fit a laptop screen.
+            double lowest = title == null ? height : 700;
+            if ((node == root || node.getStyleClass().contains("primary-button") && root.getStyleClass().contains("auth-root"))
+                    && node.localToScene(node.getBoundsInLocal()).getMaxY() > lowest) {
+                cut.add(name + ": " + node + " reaches down to " + node.localToScene(node.getBoundsInLocal()).getMaxY());
+            }
             if (node instanceof Labeled labeled && labeled.getText() != null && !labeled.getText().isBlank()
                     && labeled.getContentDisplay() != ContentDisplay.GRAPHIC_ONLY) {
                 seen[0]++;
@@ -77,6 +98,15 @@ class LayoutTest {
                     if (child instanceof Text text && !text.getText().equals(labeled.getText())) {
                         cut.add(name + ": \"" + labeled.getText() + "\" is shown as \"" + text.getText() + "\"");
                     }
+                }
+            }
+            if (node instanceof TextField field && field.getPromptText() != null) {
+                Text prompt = new Text(field.getPromptText());
+                prompt.setFont(field.getFont());
+                double needed = prompt.getLayoutBounds().getWidth();
+                double room = field.getWidth() - field.getInsets().getLeft() - field.getInsets().getRight();
+                if (needed > room) {
+                    cut.add(name + ": the prompt \"" + field.getPromptText() + "\" needs " + needed + " of " + room);
                 }
             }
             if (node instanceof TableView<?> table) {
@@ -90,9 +120,38 @@ class LayoutTest {
         return cut;
     }
 
+    /** The screens above show only today; the names of other months are longer. */
+    @Test
+    void everyDateOfTheYearFitsItsColumn() throws Exception {
+        screens.main(1000, 650);
+        for (Language language : Language.values()) {
+            Messages.use(language);
+            everyDateFits(language);
+        }
+    }
+
+    private static void everyDateFits(Language language) throws Exception {
+        for (String page : List.of("orders.fxml #orderTable #dateColumn", "dashboard.fxml #ordersTable #orderDateColumn")) {
+            String[] parts = page.split(" ");
+            double room = onFx(() -> {
+                Parent screen = Navigator.load(Navigator.loader(parts[0]));
+                Navigator.applyTheme(new Scene(screen));
+                screen.applyCss();
+                TableView<?> table = (TableView<?>) screen.lookup(parts[1]);
+                return table.getColumns().stream().filter(c -> parts[2].equals("#" + c.getId())).findFirst()
+                        .orElseThrow().getMinWidth() - 16; // the padding of a cell
+            });
+            for (int month = 1; month <= 12; month++) {
+                Text date = new Text(Format.date(LocalDate.of(2026, month, 28)));
+                date.setFont(Font.font(language == Language.ZH ? "Microsoft YaHei UI" : "Segoe UI", 14));
+                double width = date.getLayoutBounds().getWidth();
+                assertTrue(width <= room, date.getText() + " needs " + width + " of " + room + " on " + parts[0]);
+            }
+        }
+    }
+
     @Test
     void theSidebarShowsOnlyIconsWithTooltipsInANarrowWindow() throws Exception {
-        AllScreens screens = new AllScreens(tempDir);
         assertEquals("232 wide, texts, no tooltip", sidebar(screens.main(1240, 780)));
         assertEquals("72 wide, icons, tooltip Orders", sidebar(screens.main(1000, 650)));
     }
@@ -111,7 +170,7 @@ class LayoutTest {
 
     @Test
     void theConfirmationIsAsWideAsItsTextAndALongOneWraps() throws Exception {
-        new AllScreens(tempDir).main(1000, 650);
+        screens.main(1000, 650);
         StackPane page = onFx(() -> (StackPane) Navigator.load(Navigator.loader("products.fxml")));
         runFx(() -> {
             Navigator.applyTheme(new Scene(page, 900, 600));

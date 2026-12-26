@@ -23,6 +23,7 @@ public final class AppContext {
     private static OrderService orderService;
     private static ReportService reportService;
     private static BackupService backupService;
+    private static LanguageService languageService;
 
     private AppContext() {
     }
@@ -41,6 +42,7 @@ public final class AppContext {
         orderService = new OrderService(new OrderDao(db), customerDao);
         reportService = new ReportService(new ReportDao(db));
         backupService = new BackupService(db, authService);
+        languageService = new LanguageService(db.file());
     }
 
     public static Database database() {
@@ -77,5 +79,9 @@ public final class AppContext {
 
     public static BackupService backups() {
         return backupService;
+    }
+
+    public static LanguageService languages() {
+        return languageService;
     }
 }

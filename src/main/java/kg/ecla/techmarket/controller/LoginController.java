@@ -1,5 +1,7 @@
 package kg.ecla.techmarket.controller;
 
+import java.util.function.Supplier;
+
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
@@ -14,6 +16,8 @@ import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.service.AuthException;
 import kg.ecla.techmarket.service.AuthService;
 import kg.ecla.techmarket.util.Async;
+import kg.ecla.techmarket.util.Language;
+import kg.ecla.techmarket.util.LanguageBox;
 import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
@@ -27,9 +31,11 @@ public class LoginController {
     @FXML private Label accountsWarning;
     @FXML private HBox registerPrompt;
     @FXML private Button loginButton;
+    @FXML private LanguageBox languageBox;
 
     private final AuthService auth = AppContext.auth();
     private Timeline countdown;
+    private Supplier<String> notice;
 
     @FXML
     private void initialize() {
@@ -41,7 +47,23 @@ public class LoginController {
         registerPrompt.setVisible(accounts == 0);
         registerPrompt.setManaged(accounts == 0);
         accountsWarning.setText(accounts > 1 ? multipleAccountsWarning(accounts) : "");
+        languageBox.onChosen(this::changeLanguage);
         resumeLockIfActive();
+    }
+
+    /** Shows the screen again in the other language, with what the user has typed. */
+    private void changeLanguage(Language language) {
+        boolean saved = AppContext.languages().choose(language);
+        if (countdown != null) {
+            countdown.stop(); // the new screen has its own
+        }
+        LoginController next = Navigator.showLogin(notice);
+        next.usernameField.setText(usernameField.getText());
+        next.passwordField.setText(passwordField.getText());
+        next.languageBox.requestFocus();
+        if (!saved) {
+            next.showError(Messages.get("language.notSaved"));
+        }
     }
 
     /** Shown when a database from before the one-account rule still has several accounts (none is deleted). */
@@ -49,8 +71,9 @@ public class LoginController {
         return Messages.get("login.severalAccounts", accounts);
     }
 
-    public void setNotice(String notice) {
-        noticeLabel.setText(notice == null ? "" : notice);
+    public void setNotice(Supplier<String> notice) {
+        this.notice = notice;
+        noticeLabel.setText(notice == null ? "" : notice.get());
     }
 
     /** Shows an error above the Sign in button, for example after something tried to open registration. */
@@ -69,11 +92,13 @@ public class LoginController {
         }
         loginButton.setDisable(true);
         loginButton.setText(Messages.get("login.busy"));
+        languageBox.setDisable(true);
         Async.run(() -> auth.login(username, password), user -> Navigator.showMain(), this::onLoginFailed);
     }
 
     private void onLoginFailed(Throwable error) {
         loginButton.setText(Messages.get("login.button"));
+        languageBox.setDisable(false);
         passwordField.clear();
         if (error instanceof AuthException e) {
             if (e.lockedSeconds() > 0) {

@@ -25,6 +25,7 @@ import kg.ecla.techmarket.service.CategoryService;
 import kg.ecla.techmarket.service.ValidationException;
 import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Flash;
+import kg.ecla.techmarket.util.Format;
 import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.RowActions;
 import kg.ecla.techmarket.util.TableCells;
@@ -160,7 +161,7 @@ public class CategoriesController {
         protected void updateItem(Integer count, boolean empty) {
             super.updateItem(count, empty);
             boolean hasCount = !empty && count != null;
-            setText(hasCount ? String.valueOf(count) : null);
+            setText(hasCount ? Format.number(count) : null);
             TableCells.setMuted(this, hasCount && count == 0);
         }
     }

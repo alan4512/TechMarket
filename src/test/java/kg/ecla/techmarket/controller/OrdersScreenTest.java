@@ -54,6 +54,7 @@ import kg.ecla.techmarket.service.AppContext;
 import kg.ecla.techmarket.service.OrderService;
 import kg.ecla.techmarket.service.ProductService;
 import kg.ecla.techmarket.util.Alerts;
+import kg.ecla.techmarket.util.Format;
 import kg.ecla.techmarket.util.Navigator;
 
 /**
@@ -215,7 +216,7 @@ class OrdersScreenTest {
         layOut();
         assertEquals("#" + second.id(), cellText("Order", second));
         assertEquals("Bakyt Asanov", cellText("Customer", second));
-        assertEquals(TODAY, cellText("Date", second));
+        assertEquals(Format.date(TODAY), cellText("Date", second));
         assertEquals("3", cellText("Items", second), "2 mice and 1 laptop");
         assertEquals("$1,250.99", cellText("Total", second));
         assertEquals("Completed", badge(second).getText());

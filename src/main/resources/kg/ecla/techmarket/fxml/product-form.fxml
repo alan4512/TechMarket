@@ -40,7 +40,7 @@
         <Label text="%product.price" styleClass="field-label" wrapText="true" minHeight="-Infinity" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.valignment="BOTTOM"/>
         <Label text="%product.quantity.label" styleClass="field-label" wrapText="true" minHeight="-Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.valignment="BOTTOM"/>
         <Label text="%product.minStock.label" styleClass="field-label" wrapText="true" minHeight="-Infinity" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.valignment="BOTTOM"/>
-        <TextField fx:id="priceField" promptText="0.00" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="priceField" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
         <TextField fx:id="quantityField" promptText="0" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
         <TextField fx:id="minStockField" promptText="5" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
         <Label fx:id="priceError" styleClass="form-error" wrapText="true" minHeight="-Infinity" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.valignment="TOP"/>

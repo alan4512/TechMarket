@@ -2,7 +2,6 @@ package kg.ecla.techmarket.util;
 
 import java.util.Collections;
 import java.util.Enumeration;
-import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.function.UnaryOperator;
 
@@ -44,10 +43,10 @@ public final class PseudoLanguage {
     }
 
     public static void backToEnglish() {
-        Messages.use(english());
+        Messages.use(Language.EN);
     }
 
     private static ResourceBundle english() {
-        return ResourceBundle.getBundle("kg.ecla.techmarket.i18n.messages", Locale.ENGLISH);
+        return Messages.texts(Language.EN);
     }
 }

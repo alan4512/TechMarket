@@ -25,11 +25,13 @@ import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Async;
 import kg.ecla.techmarket.util.Flash;
 import kg.ecla.techmarket.util.Format;
+import kg.ecla.techmarket.util.Language;
+import kg.ecla.techmarket.util.LanguageBox;
 import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
 
 /**
- * Settings page: saves a backup of the database and restores one. This class only asks the user and shows how it
+ * Settings page: the language, and backups of the database. This class only asks the user and shows how it
  * ended; {@link BackupService} does the work, on a worker thread.
  */
 public class SettingsController {
@@ -47,6 +49,7 @@ public class SettingsController {
         boolean confirmRestore(StagedBackup backup);
     }
 
+    @FXML private LanguageBox languageBox;
     @FXML private Button backupButton;
     @FXML private Button restoreButton;
     @FXML private Label lastBackupLabel;
@@ -58,11 +61,23 @@ public class SettingsController {
 
     @FXML
     private void initialize() {
+        languageBox.disableProperty().bind(busy);
+        languageBox.onChosen(SettingsController::changeLanguage);
         backupButton.disableProperty().bind(busy);
         restoreButton.disableProperty().bind(busy);
         Flash.hideWhenEmpty(resultLabel);
         Flash.hideWhenEmpty(lastBackupLabel);
         useService(AppContext.backups());
+    }
+
+    /** Shows the whole window again in the other language, with this page open. */
+    private static void changeLanguage(Language language) {
+        boolean saved = AppContext.languages().choose(language);
+        SettingsController next = Navigator.showMain().openSettings();
+        next.languageBox.requestFocus();
+        if (!saved) {
+            next.finish(Messages.get("language.notSaved"), "error-label");
+        }
     }
 
     /** True from the start of a backup or restore until it ends, also while the user has to answer a question. */
@@ -122,7 +137,7 @@ public class SettingsController {
 
     /** The service has already ended the session, so there is nothing left to do here but to sign in again. */
     private static void onRestored(Path previousDatabase) {
-        Navigator.showLogin(Messages.get("settings.restore.done", previousDatabase));
+        Navigator.showLogin(() -> Messages.get("settings.restore.done", previousDatabase));
     }
 
     private void onFailed(Throwable error) {

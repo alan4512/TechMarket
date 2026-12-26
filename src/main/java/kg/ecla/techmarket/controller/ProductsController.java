@@ -220,7 +220,9 @@ public class ProductsController {
         priceColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().price()));
         priceColumn.setCellFactory(column -> TableCells.money());
         quantityColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().quantity()));
+        quantityColumn.setCellFactory(column -> TableCells.number());
         minStockColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().lowStockThreshold()));
+        minStockColumn.setCellFactory(column -> TableCells.number());
         statusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().stockStatus()));
         statusColumn.setCellFactory(column -> TableCells.badge(StockStatus::label, ProductsController::badgeStyle));
     }

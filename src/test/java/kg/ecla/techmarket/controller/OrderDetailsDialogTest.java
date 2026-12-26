@@ -46,6 +46,7 @@ import kg.ecla.techmarket.service.CategoryService;
 import kg.ecla.techmarket.service.CustomerService;
 import kg.ecla.techmarket.service.OrderService;
 import kg.ecla.techmarket.service.ProductService;
+import kg.ecla.techmarket.util.Format;
 import kg.ecla.techmarket.util.Messages;
 
 /** The order details window: what it shows, with the prices stored in the order and the decrypted contact. */
@@ -188,7 +189,7 @@ class OrderDetailsDialogTest {
         assertEquals("Order #" + order.id(), text(d, "#titleLabel"));
         assertEquals("Completed", text(d, "#statusBadge"));
         assertTrue(onFx(() -> label(d, "#statusBadge").getStyleClass().contains("badge-success")));
-        assertEquals("Created on " + LocalDate.now(), text(d, "#dateLabel"));
+        assertEquals("Created on " + Format.date(LocalDate.now()), text(d, "#dateLabel"));
         assertFalse(visible(d, "#cancelledNotice"));
 
         assertEquals("Айгуль Бекова", text(d, "#customerNameLabel"));

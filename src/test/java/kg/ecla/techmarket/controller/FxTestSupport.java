@@ -78,6 +78,18 @@ final class FxTestSupport {
     }
 
     /**
+     * Waits for the queries that Async.run started. One that opened the database after JUnit had deleted it would
+     * create the file again, and the temporary folder could not be removed.
+     */
+    static void waitForBackgroundWork() throws InterruptedException {
+        for (Thread thread : Thread.getAllStackTraces().keySet()) {
+            if ("techmarket-worker".equals(thread.getName())) {
+                thread.join(15_000);
+            }
+        }
+    }
+
+    /**
      * The button with this style class (for example {@code edit-action}) in the table row whose item matches.
      * Cells only exist after the table had CSS and layout, so call this on the JavaFX thread after that.
      */

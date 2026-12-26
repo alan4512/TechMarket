@@ -8,6 +8,7 @@ import javafx.stage.Stage;
 import kg.ecla.techmarket.db.Database;
 import kg.ecla.techmarket.security.Session;
 import kg.ecla.techmarket.service.AppContext;
+import kg.ecla.techmarket.service.LanguageService;
 import kg.ecla.techmarket.util.Alerts;
 import kg.ecla.techmarket.util.Messages;
 import kg.ecla.techmarket.util.Navigator;
@@ -18,7 +19,9 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         try {
-            AppContext.initialize(new Database(Database.defaultPath()));
+            Database database = new Database(Database.defaultPath());
+            new LanguageService(database.file()).start(); // first, for the message below
+            AppContext.initialize(database);
         } catch (RuntimeException e) {
             Alerts.error(null, Messages.get("app.databaseUnavailable", e.getMessage()));
             return;

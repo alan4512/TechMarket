@@ -183,6 +183,7 @@ public class OrderFormController {
         itemPriceColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().unitPrice()));
         itemPriceColumn.setCellFactory(column -> TableCells.money());
         itemQuantityColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().quantity()));
+        itemQuantityColumn.setCellFactory(column -> TableCells.number());
         itemSubtotalColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().subtotal()));
         itemSubtotalColumn.setCellFactory(column -> TableCells.money());
         itemRemoveColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
@@ -197,7 +198,7 @@ public class OrderFormController {
     /** In the product list: name, current price and stock, for example "MacBook Air 13 — $1,199.99 — 3 in stock". */
     static String productText(Product product) {
         String stock = product.quantity() == 0 ? Messages.get("count.outOfStock")
-                : Messages.get("count.inStock", product.quantity());
+                : Messages.get("count.inStock", Format.number(product.quantity()));
         return product.name() + " — " + Format.money(product.price()) + " — " + stock;
     }
 

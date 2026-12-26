@@ -3,6 +3,7 @@
 <?import javafx.scene.layout.*?>
 <?import kg.ecla.techmarket.util.CardGrid?>
 <?import kg.ecla.techmarket.util.Icon?>
+<?import kg.ecla.techmarket.util.LanguageBox?>
 
 <ScrollPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="kg.ecla.techmarket.controller.SettingsController"
@@ -12,6 +13,15 @@
             <Label text="%settings.title" styleClass="page-title"/>
             <Label text="%settings.subtitle" styleClass="muted" wrapText="true" minHeight="-Infinity"/>
         </VBox>
+
+        <HBox styleClass="card" alignment="CENTER_LEFT" spacing="12">
+            <StackPane styleClass="icon-tile"><Icon symbol="LANGUAGE"/></StackPane>
+            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                <Label text="%language.title" styleClass="card-title"/>
+                <Label text="%settings.language.text" styleClass="tiny-muted" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+            <LanguageBox fx:id="languageBox"/>
+        </HBox>
 
         <CardGrid minColumnWidth="360">
             <VBox styleClass="card" spacing="12">

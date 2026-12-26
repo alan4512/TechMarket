@@ -54,20 +54,8 @@ class AuthScreensTest {
 
     @AfterEach
     void tearDown() throws Exception {
-        // Registration, login and the Dashboard use the database on background threads. Let them finish first:
-        // one that opened the database after JUnit had deleted it would create the file again, and the
-        // temporary folder could not be removed.
-        waitForBackgroundWork();
+        FxTestSupport.waitForBackgroundWork();
         Session.clear();
-    }
-
-    /** Async.run names its threads "techmarket-worker". */
-    private static void waitForBackgroundWork() throws InterruptedException {
-        for (Thread thread : Thread.getAllStackTraces().keySet()) {
-            if ("techmarket-worker".equals(thread.getName())) {
-                thread.join(15_000);
-            }
-        }
     }
 
     /** What App.start() does: open the database, then show registration or login. */

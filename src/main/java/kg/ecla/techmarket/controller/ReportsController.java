@@ -108,26 +108,26 @@ public class ReportsController {
 
         rankColumn(productRankColumn);
         nameColumn(productNameColumn, TopProduct::name);
-        productUnitsColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().units())));
+        productUnitsColumn.setCellValueFactory(c -> text(Format.number(c.getValue().units())));
         productRevenueColumn.setCellValueFactory(c -> text(Format.money(c.getValue().revenue())));
         rankColumn(customerRankColumn);
         nameColumn(customerNameColumn, TopCustomer::name);
-        customerOrdersColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().orders())));
+        customerOrdersColumn.setCellValueFactory(c -> text(Format.number(c.getValue().orders())));
         customerSpentColumn.setCellValueFactory(c -> text(Format.money(c.getValue().spent())));
         rankColumn(categoryRankColumn);
         nameColumn(categoryNameColumn, TopCategory::name);
-        categoryUnitsColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().units())));
+        categoryUnitsColumn.setCellValueFactory(c -> text(Format.number(c.getValue().units())));
         categoryRevenueColumn.setCellValueFactory(c -> text(Format.money(c.getValue().revenue())));
         nameColumn(lowNameColumn, LowStockItem::productName);
         nameColumn(lowCategoryColumn, LowStockItem::categoryName);
-        lowQuantityColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().quantity())));
-        lowMinimumColumn.setCellValueFactory(c -> text(String.valueOf(c.getValue().threshold())));
+        lowQuantityColumn.setCellValueFactory(c -> text(Format.number(c.getValue().quantity())));
+        lowMinimumColumn.setCellValueFactory(c -> text(Format.number(c.getValue().threshold())));
         lowStatusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().status()));
         lowStatusColumn.setCellFactory(c -> TableCells.badge(StockStatus::label, ProductsController::badgeStyle));
 
         Charts.limitBarWidth(revenueChart);
         axisLabels(revenueChart.getYAxis(), value -> Format.moneyWhole(value.doubleValue()));
-        axisLabels(ordersChart.getYAxis(), value -> String.valueOf(value.longValue()));
+        axisLabels(ordersChart.getYAxis(), value -> Format.number(value.longValue()));
         TableCells.fitHeadings(productTable, customerTable, categoryTable, lowStockTable);
         refresh();
     }
@@ -166,11 +166,11 @@ public class ReportsController {
         rangeLabel.setText(report.from() == null ? Messages.get("reports.allOrders")
                 : report.from().equals(report.to()) ? Format.date(report.to())
                 : Format.date(report.from()) + " – " + Format.date(report.to()));
-        totalOrdersValue.setText(String.valueOf(report.totalOrders()));
-        completedOrdersValue.setText(String.valueOf(report.completedOrders()));
-        cancelledOrdersValue.setText(String.valueOf(report.cancelledOrders()));
+        totalOrdersValue.setText(Format.number(report.totalOrders()));
+        completedOrdersValue.setText(Format.number(report.completedOrders()));
+        cancelledOrdersValue.setText(Format.number(report.cancelledOrders()));
         revenueValue.setText(Format.money(report.revenue()));
-        unitsSoldValue.setText(String.valueOf(report.unitsSold()));
+        unitsSoldValue.setText(Format.number(report.unitsSold()));
         averageOrderValue.setText(Format.money(report.averageOrder()));
 
         revenueChartCaption.setText(Messages.get(report.byMonth()
@@ -202,8 +202,8 @@ public class ReportsController {
     private void display(Inventory inventory) {
         List<LowStockItem> lowStock = inventory.lowStock();
         inventoryValue.setText(Format.money(inventory.value()));
-        stockUnitsValue.setText(String.valueOf(inventory.units()));
-        lowStockValue.setText(String.valueOf(lowStock.size()));
+        stockUnitsValue.setText(Format.number(inventory.units()));
+        lowStockValue.setText(Format.number(lowStock.size()));
         showLowStock(lowStock);
     }
 
@@ -215,7 +215,7 @@ public class ReportsController {
         lowStockTable.setPrefHeight(height);
         lowStockTable.setItems(FXCollections.observableArrayList(items));
         lowStockCaption.setText(items.size() > MAX_LOW_STOCK_ROWS
-                ? Messages.get("reports.lowStockReport.more", items.size()) : Messages.get("reports.lowStockReport.hint"));
+                ? Messages.get("reports.lowStockReport.more", Format.number(items.size())) : Messages.get("reports.lowStockReport.hint"));
     }
 
     /** Clears every figure, so no number of another period stays on screen next to the error. */

@@ -1,10 +1,12 @@
 package kg.ecla.techmarket.util;
 
+import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -45,7 +47,7 @@ public final class Alerts {
     public static Alert actionConfirmation(Window owner, String title, String message, String actionText, String keepText) {
         ButtonType action = new ButtonType(actionText, ButtonData.OK_DONE);
         ButtonType keep = new ButtonType(keepText, ButtonData.CANCEL_CLOSE);
-        Alert alert = styled(new Alert(Alert.AlertType.CONFIRMATION, message, action, keep), owner);
+        Alert alert = alert(Alert.AlertType.CONFIRMATION, owner, message, action, keep);
         alert.setTitle(title);
         setHeader(alert, title, Icon.Symbol.WARNING);
         Button actionButton = (Button) alert.getDialogPane().lookupButton(action);
@@ -58,11 +60,15 @@ public final class Alerts {
     }
 
     public static void error(Window owner, String message) {
-        Alert alert = styled(new Alert(Alert.AlertType.ERROR, message,
-                new ButtonType(Messages.get("button.ok"), ButtonData.OK_DONE)), owner);
+        errorMessage(owner, message).showAndWait();
+    }
+
+    public static Alert errorMessage(Window owner, String message) {
+        Alert alert = alert(Alert.AlertType.ERROR, owner, message,
+                new ButtonType(Messages.get("button.ok"), ButtonData.OK_DONE));
         alert.setTitle("TechMarket");
         setHeader(alert, Messages.get("error.actionFailed"), Icon.Symbol.ERROR);
-        alert.showAndWait();
+        return alert;
     }
 
     /** The heading with an icon before it; JavaFX itself would put the icon at the other end. */
@@ -79,12 +85,27 @@ public final class Alerts {
         alert.getDialogPane().setHeader(header);
     }
 
-    private static Alert styled(Alert alert, Window owner) {
+    private static Alert alert(Alert.AlertType type, Window owner, String message, ButtonType... buttons) {
+        Alert alert = new Alert(type);
         if (owner != null) {
             alert.initOwner(owner);
         }
-        alert.setGraphic(null);
-        Navigator.applyTheme(alert.getDialogPane());
+        DialogPane pane = new MessagePane();
+        pane.setContentText(message);
+        pane.getButtonTypes().setAll(buttons);
+        alert.setDialogPane(pane);
+        Navigator.applyTheme(pane);
         return alert;
+    }
+
+    /**
+     * Its height depends on its width, because the message wraps. JavaFX's own pane does not say so; its window
+     * opens with room for one line and is not always corrected: at a scale of 150 % Chinese messages were cut off.
+     */
+    private static final class MessagePane extends DialogPane {
+        @Override
+        public Orientation getContentBias() {
+            return Orientation.HORIZONTAL;
+        }
     }
 }

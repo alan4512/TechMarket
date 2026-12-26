@@ -294,6 +294,7 @@ class SettingsScreenTest {
         assertTrue(onFx(() -> button("backupButton").isDisabled() && button("restoreButton").isDisabled()));
         assertEquals("Creating the backup…", onFx(() -> button("backupButton").getText()));
         assertTrue(onFx(() -> main.lookup("#navProducts").isDisabled()), "leaving the page would lose the result");
+        assertTrue(onFx(() -> content.lookup("#languageBox").isDisabled()), "another language would replace the page");
         assertTrue(onFx(() -> main.lookup(".logout-button").isDisabled()));
 
         slow.mayEnd.countDown();

@@ -52,15 +52,17 @@ public class DashboardController {
     @FXML
     private void initialize() {
         welcomeLabel.setText(Messages.get("dashboard.welcome", Session.user().username()));
+        revenueValue.setText(Format.money(0));
         lowNameColumn.setCellValueFactory(c -> text(c.getValue().productName()));
         lowNameColumn.setCellFactory(column -> TableCells.optionalText());
         lowCategoryColumn.setCellValueFactory(c -> text(c.getValue().categoryName()));
         lowCategoryColumn.setCellFactory(column -> TableCells.optionalText());
-        lowQtyColumn.setCellValueFactory(c -> text(c.getValue().quantity() + " / " + c.getValue().threshold()));
+        lowQtyColumn.setCellValueFactory(c -> text(
+                Format.number(c.getValue().quantity()) + " / " + Format.number(c.getValue().threshold())));
         orderIdColumn.setCellValueFactory(c -> text("#" + c.getValue().orderId()));
         orderCustomerColumn.setCellValueFactory(c -> text(c.getValue().customerName()));
         orderCustomerColumn.setCellFactory(column -> TableCells.optionalText());
-        orderDateColumn.setCellValueFactory(c -> text(c.getValue().orderDate()));
+        orderDateColumn.setCellValueFactory(c -> text(Format.date(c.getValue().orderDate())));
         orderTotalColumn.setCellValueFactory(c -> text(Format.money(c.getValue().total())));
         orderStatusColumn.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(OrderStatus.valueOf(c.getValue().status())));
         orderStatusColumn.setCellFactory(column -> TableCells.badge(OrderStatus::label, OrdersController::badgeStyle));
@@ -74,11 +76,11 @@ public class DashboardController {
     }
 
     private void display(DashboardData data) {
-        productsValue.setText(String.valueOf(data.productCount()));
-        customersValue.setText(String.valueOf(data.customerCount()));
-        ordersValue.setText(String.valueOf(data.orderCount()));
+        productsValue.setText(Format.number(data.productCount()));
+        customersValue.setText(Format.number(data.customerCount()));
+        ordersValue.setText(Format.number(data.orderCount()));
         revenueValue.setText(Format.money(data.revenue()));
-        lowStockValue.setText(String.valueOf(data.lowStockCount()));
+        lowStockValue.setText(Format.number(data.lowStockCount()));
         lowStockTable.setItems(FXCollections.observableArrayList(data.lowStock()));
         ordersTable.setItems(FXCollections.observableArrayList(data.recentOrders()));
         showChart(data);

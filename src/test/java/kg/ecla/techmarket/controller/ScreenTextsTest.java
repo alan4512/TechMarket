@@ -36,7 +36,8 @@ class ScreenTextsTest {
     }
 
     @AfterEach
-    void cleanup() {
+    void cleanup() throws Exception {
+        FxTestSupport.waitForBackgroundWork();
         PseudoLanguage.backToEnglish();
         Session.clear();
     }

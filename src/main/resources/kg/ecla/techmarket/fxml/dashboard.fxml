@@ -18,7 +18,7 @@
             <StatCard symbol="PRODUCTS" caption="%dashboard.products"><Label fx:id="productsValue" text="0"/></StatCard>
             <StatCard symbol="CUSTOMERS" caption="%dashboard.customers"><Label fx:id="customersValue" text="0"/></StatCard>
             <StatCard symbol="ORDERS" caption="%dashboard.orders"><Label fx:id="ordersValue" text="0"/></StatCard>
-            <StatCard symbol="REVENUE" caption="%dashboard.revenue"><Label fx:id="revenueValue" text="\$0.00"/></StatCard>
+            <StatCard symbol="REVENUE" caption="%dashboard.revenue"><Label fx:id="revenueValue"/></StatCard>
             <StatCard symbol="WARNING" styleClass="stat-card-warn" caption="%dashboard.lowStock"><Label fx:id="lowStockValue" text="0"/></StatCard>
         </CardGrid>
 
@@ -58,7 +58,7 @@
                 <columns>
                     <TableColumn fx:id="orderIdColumn" text="%column.order" prefWidth="100" minWidth="80"/>
                     <TableColumn fx:id="orderCustomerColumn" text="%column.customer" prefWidth="260" minWidth="150"/>
-                    <TableColumn fx:id="orderDateColumn" text="%column.date" prefWidth="140" minWidth="110"/>
+                    <TableColumn fx:id="orderDateColumn" text="%column.date" prefWidth="140" minWidth="132"/>
                     <TableColumn fx:id="orderTotalColumn" text="%column.total" prefWidth="140" minWidth="120" styleClass="numeric"/>
                     <TableColumn fx:id="orderStatusColumn" text="%column.status" prefWidth="160" minWidth="156"/>
                 </columns>

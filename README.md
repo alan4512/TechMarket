@@ -8,7 +8,7 @@ It was built as a Java Programming Language capstone project.
 
 A step-by-step guide for users is in [docs/TechMarket_User_Guide.pdf](docs/TechMarket_User_Guide.pdf).
 
-**Contents:** [Features](#main-features) · [Technologies](#technology-stack) · [Installation](#installation) · [Build and run](#build-and-run-on-windows) · [Modules](#application-modules) · [Reports](#reports-and-statistics) · [Backup and restore](#backup-and-restore) · [Database](#database) · [Architecture](#architecture) · [Security](#security) · [Testing](#testing) · [Limitations](#known-limitations) · [Troubleshooting](#troubleshooting)
+**Contents:** [Features](#main-features) · [Technologies](#technology-stack) · [Installation](#installation) · [Build and run](#build-and-run-on-windows) · [Build the installer](#build-the-windows-installer) · [Modules](#application-modules) · [Reports](#reports-and-statistics) · [Backup and restore](#backup-and-restore) · [Database](#database) · [Architecture](#architecture) · [Security](#security) · [Testing](#testing) · [User guide](#user-guide) · [Limitations](#known-limitations) · [Troubleshooting](#troubleshooting)
 
 ## Main features
 
@@ -32,19 +32,40 @@ A step-by-step guide for users is in [docs/TechMarket_User_Guide.pdf](docs/TechM
 | JDBC | part of Java | Database access |
 | JUnit Jupiter | 5.11.4 | Automated tests |
 | Maven | 3.9 (3.9.11 was used) | Build, tests and launch |
+| `jpackage` and `jlink`, WiX Toolset | part of JDK 25, 3.14.1 | Windows installer with its own Java runtime |
 | Git and GitHub | – | Version control |
 
 ## Prerequisites
+
+**To use the installed application:** Windows 11, 64-bit. Java is not needed; the installer brings its own runtime. Windows 10 was not tested.
+
+**To build or run it from the source code:**
 
 - Windows 11, 64-bit. Other versions of Windows were not tested.
 - **JDK 25.** `java -version` and `javac -version` must both show 25.
 - Git, to download the project (or use *Code → Download ZIP* on GitHub).
 - Maven 3.9 or later. It is needed for the tests; the application itself can also be built and started without Maven.
-- An internet connection for the first build, which downloads the libraries.
+- An internet connection for the first build, which downloads the libraries, and for the first installer build, which downloads WiX.
 
 ## Installation
 
-There is no installer yet; TechMarket is started from its source code.
+### With the installer
+
+The installer `TechMarket-1.0.0.exe` is not stored in the repository. [Build it](#build-the-windows-installer) first; it can then be copied to other computers.
+
+1. Start `TechMarket-1.0.0.exe`. The file has no digital signature, so Windows may show a SmartScreen warning. Continue (*More info → Run anyway*) only if the file comes from a source you trust.
+2. Choose whether to create a desktop shortcut and a Start menu shortcut. Both are selected.
+3. Click **Install**, then **Finish**, and open TechMarket from a shortcut.
+
+TechMarket is installed for the current Windows user in `%LOCALAPPDATA%\TechMarket`; administrator rights are not needed. The data is stored somewhere else, in `%USERPROFILE%\.techmarket` (see [Database](#database)).
+
+**Update:** close TechMarket and run the installer of the newer version. It replaces the old one and keeps the data.
+
+**Uninstall:** close TechMarket, then open Windows *Settings → Apps → Installed apps → TechMarket → Uninstall*. This removes the program and its shortcuts. The database stays in `%USERPROFILE%\.techmarket`; delete that folder yourself only if you no longer need the data.
+
+> **Do not keep your own files, such as backups, in `%LOCALAPPDATA%\TechMarket`.** Uninstalling deletes that folder with everything in it.
+
+### From the source code
 
 ```powershell
 git clone https://github.com/alan4512/TechMarket.git
@@ -89,6 +110,34 @@ powershell -ExecutionPolicy Bypass -File scripts\run.ps1 -Db C:\Temp\techmarket-
 ```
 
 The folder and the database are created if they do not exist. The option sets the Java system property `techmarket.db`.
+
+## Build the Windows installer
+
+This needs JDK 25, but not Maven. Run the commands in PowerShell in the project folder:
+
+```powershell
+# Once: download the JavaFX and SQLite libraries, and WiX, which jpackage needs
+powershell -ExecutionPolicy Bypass -File scripts\setup-libs.ps1
+powershell -ExecutionPolicy Bypass -File scripts\setup-wix.ps1
+
+# Compile the application and create the installer (about one minute)
+powershell -ExecutionPolicy Bypass -File scripts\package.ps1
+```
+
+The result is `dist\TechMarket-1.0.0.exe`, about 35 MB. It contains the application, its libraries and a Java runtime reduced to the modules that TechMarket uses. `setup-wix.ps1` only unpacks WiX into `tools\wix314` and checks its checksum; it installs nothing. Git ignores `dist\` and `tools\`.
+
+`package.ps1` stops with a message if a step fails. It does not run the tests, so run `mvn test` before you pass an installer on. Its options:
+
+| Option | Meaning | Default |
+|---|---|---|
+| `-OutputDir <folder>` | Where the installer is put | `dist` |
+| `-JdkHome <folder>` | JDK to use; its Java runtime goes into the installer | `JAVA_HOME`, then the `java` on `PATH` |
+| `-WixDir <folder>` | Folder with the WiX programs | `tools\wix314`, then `PATH` |
+| `-WorkDir <folder>` | Parent folder for temporary files; Latin letters only | Windows temporary folder |
+| `-Icon <file.ico>` | Application icon | Standard `jpackage` icon |
+| `-Verbose` | Shows every step of `jpackage` | off |
+
+For a new release, raise `<version>` in `pom.xml` first. Windows then recognises the new installer as an update.
 
 ## Authentication and registration
 
@@ -193,7 +242,7 @@ SQLite              techmarket.db
 ```text
 TechMarket
 ├── pom.xml                     Maven build
-├── scripts/                    setup-libs.ps1, build.ps1, run.ps1
+├── scripts/                    libraries, build, start, Windows installer
 ├── docs/                       user guide
 ├── AI_LOG.md                   record of the AI assistance in this project
 └── src
@@ -240,11 +289,25 @@ mvn test "-Dtest=ReportServiceTest"
 
 The suite has 372 tests for the security code, the database layer, the business rules, backup and restore, and the real screens (loaded without a window). Every test uses a temporary database; the normal database is never opened. A full run takes about one to two minutes.
 
+## User guide
+
+- **PDF:** [docs/TechMarket_User_Guide.pdf](docs/TechMarket_User_Guide.pdf), 10 pages.
+- **Source:** [docs/guide-src/](docs/guide-src/) with the HTML file, the pictures and the build script.
+
+To rebuild the PDF after a change, you need Windows and Google Chrome; Java and Maven are not needed. Run in PowerShell in the project folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File docs\guide-src\build-guide.ps1
+```
+
+How to change the guide is described in [docs/guide-src/README.md](docs/guide-src/README.md).
+
 ## Known limitations
 
 **Not implemented**
 
-- A Windows installer.
+- A digital signature for the installer, and an icon of its own; the project has no icon file, so Windows shows the standard `jpackage` icon.
+- A choice of the installation folder. It was left out on purpose, because uninstalling deletes the whole folder.
 - Changing or resetting the password, and more than one account.
 - Reports of best-selling categories and of the inventory value; a free choice of dates; export or printing of reports.
 - Editing or deleting orders; orders can only be cancelled.
@@ -258,7 +321,8 @@ The suite has 372 tests for the security code, the database layer, the business 
 - If two TechMarket windows edit the same product name or price, the later save wins. Only the stock is protected.
 - The sign-in lock is kept in memory, so it ends when the application is restarted.
 - Restoring needs a signed-in administrator. TechMarket does not delete its `techmarket-before-restore-….db` files.
-- Only Windows 11 was tested. `setup-libs.ps1` downloads the Windows version of JavaFX.
+- Only Windows 11 was tested. `setup-libs.ps1` downloads the Windows version of JavaFX, and the installer is for 64-bit Windows with an Intel or AMD processor.
+- At the first start JavaFX unpacks its native libraries to `%USERPROFILE%\.openjfx`. Uninstalling does not remove that folder; it can be deleted.
 
 ## Troubleshooting
 
@@ -268,6 +332,8 @@ The suite has 372 tests for the security code, the database layer, the business 
 | `release version 25 not supported` | An older JDK is used. Check `java -version`, `javac -version`, `mvn -version` and `JAVA_HOME` |
 | `mvn javafx:run` ends with `InvalidPathException: Illegal char` | The path of the project contains characters such as Cyrillic letters. Move the project, or start it with `scripts\run.ps1`, which works there |
 | `lib\ is empty - run scripts\setup-libs.ps1 first` | Run `scripts\setup-libs.ps1` once |
+| `WiX was not found` | Run `scripts\setup-wix.ps1` once |
+| `The temporary folder has non-Latin characters` | Start `package.ps1` with `-WorkDir` and a folder such as `C:\Temp` |
 | PowerShell refuses to run a script | Use the complete command with `-ExecutionPolicy Bypass` as shown above |
 | The application starts without the latest code changes | Run `scripts\build.ps1`, then `scripts\run.ps1` |
 | "Too many failed attempts" | Wait 30 seconds; the screen counts down |

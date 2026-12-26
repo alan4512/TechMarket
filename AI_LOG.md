@@ -3,10 +3,10 @@
 This file records how AI assistance was used to build TechMarket, as the capstone brief requires: the prompts, the changes that were accepted, the suggestions that were rejected, and how the work was verified.
 
 - **Assistant:** Claude Code (VS Code extension) on Windows 11. The assistant read and wrote the project files and ran commands (Maven, javac/java, git) on the student's computer.
-- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5 until 2026-12-26 02:45, and Claude Opus 5.6 since then: for the end of the Stage 8 verification and all of Stage 9 and Stage 10. The student switched models with `/model opus`, first during Stage 2 and again on 2026-12-26 at 02:41.
+- **Models:** Claude Sonnet 5.5 from the start of the session until 2026-12-24 23:54. After that, Claude Opus 5.5 until 2026-12-26 02:45, and Claude Opus 5.6 since then: for the end of the Stage 8 verification and all of Stage 9 to Stage 12. The student switched models with `/model opus`, first during Stage 2 and again on 2026-12-26 at 02:41.
 - **Sources for this log:** the Claude Code session transcript and `git log`. All times are local (UTC+6). The prompts are summarised; short quotes are marked.
-- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 and the Prompt 12 fix were committed together as `5b274da` on 2026-12-26 at 02:16, with the student's permission (Prompt 13), and not pushed. Stage 8 and Stage 9 stayed uncommitted, as Prompts 14 and 16 required, until Prompt 17 allowed one local commit for both (`07be77f`, "Complete Reports and Backup/Restore modules"); Prompt 17 forbade a push by the assistant. The student pushed `5b274da` and `07be77f` to GitHub afterwards. Stage 10 stayed uncommitted until Prompt 19 allowed one local commit ("Add project README and user documentation", the commit that adds this sentence); Prompt 19 forbids a push. Commit dates are the real times of the commits; none were backdated.
-- **Data safety:** the assistant never used the student's real database (`~/.techmarket/techmarket.db`). Every test and test run that needed a database used a temporary database file (JUnit temporary folders or scratch files outside the project).
+- **Commits:** every commit was made by the assistant, with the student's existing git identity. Each commit message ends with a `Co-Authored-By` line that names the Claude model. Up to `d206bad` (Stage 4) the assistant committed right after the work. Since Prompt 5 it makes a commit or a push only with the student's explicit permission: Stage 5 and Stage 6 stayed uncommitted until Prompt 8 allowed two commits, `d047c1d` and `e30d6a0`; Prompt 9 then allowed the push, made on 2026-12-25 at 19:44, and Prompt 10 one more commit, `2c4584a` (this log), pushed at 19:51. Stage 7 and the Prompt 12 fix were committed together as `5b274da` on 2026-12-26 at 02:16, with the student's permission (Prompt 13), and not pushed. Stage 8 and Stage 9 stayed uncommitted, as Prompts 14 and 16 required, until Prompt 17 allowed one local commit for both (`07be77f`, "Complete Reports and Backup/Restore modules"); Prompt 17 forbade a push by the assistant. The student pushed `5b274da` and `07be77f` to GitHub afterwards. Stage 10 stayed uncommitted until Prompt 19 allowed one local commit ("Add project README and user documentation", `a2c9118`); Prompt 19 forbade a push by the assistant, and the student pushed it afterwards. Stage 11 and Stage 12 stayed uncommitted until Prompt 25 allowed three commits and a push (see Stage 12). Commit dates are the real times of the commits; none were backdated.
+- **Data safety:** no test was meant to use the student's real database (`~/.techmarket/techmarket.db`), but one did: in Stage 11, on 2026-12-26 at 17:36, a test script pressed buttons in the wrong window and saved one invented customer there. The student deleted it; see "Incident" in Stage 11. After that the assistant only read the bytes of the file: once to check that the customer was gone, and several times to compare its checksum before and after the uninstallation tests. Every other test and test run that needed a database used a temporary database file (JUnit temporary folders or scratch files outside the project).
 
 The brief splits the work into 8 phases. The student's prompts did not follow that order exactly, so this log is organised by prompt ("stages") and notes which brief phases each stage covers.
 
@@ -60,6 +60,16 @@ The brief splits the work into 8 phases. The student's prompts did not follow th
 | 2026-12-26 17:06 | Prompt 18: project documentation (English, text cut off at the end) |
 | 2026-12-26 | Stage 10 finished and added to this file; not committed (waiting for the student's review) |
 | 2026-12-26 17:19 | Prompt 19: one local commit for Stage 10, no push (English) |
+| 2026-12-26 17:19 | Commit `a2c9118` (Stage 10) |
+| 2026-12-26 | The student pushed `a2c9118` to `origin`; the assistant saw this at the start of Stage 11 |
+| 2026-12-26 17:22 | Prompt 20: Windows installer (English) |
+| 2026-12-26 17:36 | Incident: a test script saved an invented customer in the student's real database; tests stopped (see Stage 11) |
+| 2026-12-26 17:46 | Prompt 21: continue Stage 11 with stricter safety rules (English); the student had deleted the customer |
+| 2026-12-26 | Stage 11 finished and added to this file; not committed (waiting for the student's review) |
+| 2026-12-26 18:09 | Prompt 22: update the user guide for the installer (Russian) |
+| 2026-12-26 18:15 | Prompt 23: keep the source of the user guide in the repository (Russian) |
+| 2026-12-26 18:20 | Prompt 24: audit before the commits, no changes (Russian) |
+| 2026-12-26 18:28 | Prompt 25: correct this file, three commits, push (Russian) |
 
 ---
 
@@ -1485,9 +1495,92 @@ No source file, script, test, `pom.xml` or `.gitignore` was changed, and no depe
 
 ---
 
+## Stage 11 — Windows installer (brief section 13, part of brief Phase 8)
+
+**Prompt 20** (Claude Opus 5.6, 2026-12-26 17:22). Create a repeatable Windows installer (`.exe`) with its own Java runtime, a Start menu shortcut and, if possible, a desktop shortcut; keep the data outside the installation folder; use an existing icon but invent none; write a packaging script; test installation, start, shortcuts and uninstallation; never use the real database; update README and this log; no commit or push.
+
+**Prompt 21** (17:46). Continue after the incident described below, with stricter rules: work only with a process that the assistant started itself and identified by its PID, never find a window by its title only, check the path of the temporary database before every test. A short message at 17:52 (Russian) repeated these rules and said that TechMarket was closed.
+
+**What the assistant did**
+
+| File | Content |
+|---|---|
+| `scripts/package.ps1` (new) | Compiles with `build.ps1` and creates `dist\TechMarket-<version>.exe` with `jpackage`; stops with a message if a step fails |
+| `scripts/setup-wix.ps1` (new) | Downloads WiX Toolset 3.14.1, which `jpackage` needs, into `tools\wix314` and checks its SHA-256 checksum |
+| `.gitignore` | `dist/` and `tools/` added |
+| `README.md` | Installation with the installer, update, uninstallation, building the installer, limitations, troubleshooting |
+| `AI_LOG.md` | This section, the timeline, the header and the open items |
+
+No Java source, test, FXML, CSS or `pom.xml` was changed, and no dependency was added.
+
+**Decisions**
+- *`jpackage` with a `jlink` runtime.* The application and all its libraries are real Java modules, so the runtime holds only the modules that are needed. The SQLite libraries for Linux, macOS, FreeBSD and Android are left out. Installer 34.5 MB, installed 97 MB.
+- *Installation for the current Windows user,* in `%LOCALAPPDATA%\TechMarket`, without administrator rights.
+- *No choice of the installation folder.* The first build offered it. A test showed that uninstalling deletes the whole folder, including files that TechMarket did not put there. Someone who had chosen "Documents" would have lost everything in it. The option was removed.
+- *Packaging in a temporary folder with Latin letters,* because Java tools cannot handle the Cyrillic name of the project folder.
+- *Standard `jpackage` icon.* The project has no icon file. `-Icon` accepts one later.
+- The checksum of WiX was compared with the values published in two other projects (Scoop and Tauri), because its programs have no digital signature.
+
+**Incident: a test changed the student's real database**
+- *What happened:* the assistant tested the installed application with a script that pressed buttons through Windows UI Automation. The script looked for a window with the title "TechMarket". Its own test copy used a temporary database, but the student had most likely opened TechMarket from the new shortcut at the same time. At 17:36:54 the script filled in the customer form in the wrong window, and the customer "Demo Customer One" (invented data) was saved in the **real** database `~/.techmarket/techmarket.db`. The script also opened the form for a new category there but did not save one. This broke the student's rule never to use the real database.
+- *Warning signs that the assistant missed:* the first installer wizard moved on although the script had pressed nothing, and a list of the Orders page was open that the script had never opened. The assistant noticed both, but wrote to the student that this was safe because the window used only the test database. That was wrong; it had not checked which process the window belonged to.
+- *How it was found:* by the changed modification time of the real database. The temporary database contained no customer. The assistant stopped all tests and reported it.
+- *Clean-up:* the student deleted the customer by hand in the application. At 17:52, with the student's permission, the assistant checked this read-only: the bytes of the file were read into memory, and only the number of customers with that name was queried. It was 0, and the file did not change.
+- *New rules for such tests:* the script starts the process itself, keeps its PID and start time, and asks the running JVM (`jcmd`) for its database path before every button. It stops if the path is not the temporary one, if another TechMarket is running, or if the real database file has changed.
+
+**Verification** (all after Prompt 21, unless noted; temporary databases only)
+- *Tests:* full Maven suite in a clean copy: **372 tests, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS**, run twice after Prompt 21. The suite does not test the installer.
+- *Build:* `package.ps1` succeeded from the Cyrillic path and from an ASCII path, with an icon, another work folder and another output folder. It gave clear messages for missing WiX (before Prompt 21), a wrong JDK folder (before Prompt 21) and a missing icon file.
+- *Installation of 1.0.0* through the real wizard: one entry in the list of installed apps, version and folder correct. With the desktop shortcut switched off, only the Start menu shortcut was created. That the default settings create both had been seen before Prompt 21: in a silent installation, and in a wizard run in which most likely the student pressed the buttons.
+- *Update 1.0.0 → 1.0.1* through the real wizard (1.0.1 was a test build from a copy with another version number): one entry, version 1.0.1, both shortcuts still there. The customer (with phone and address), the order and the product in the temporary database were still shown correctly; the category was not looked at again.
+- *Start* from the program file and from the Start menu shortcut, with no Java on `PATH`. The process used the Java runtime inside the installation folder.
+- *Use of the installed application:* registration, sign-in, a category, a customer, a product and an order (stock 10 → 9); after the update, cancelling the order (stock back to 10). Dashboard and Reports showed the right figures. On the Settings page a backup was created through the real save dialog of Windows. In the temporary database and in the backup the customer's phone and address could not be found as plain text; the name could, as documented.
+- *Uninstallation* of 1.0.1 and of the final 1.0.0, silently through Windows Installer: program folder, shortcuts and list entry were gone. Desktop, Start menu, `%LOCALAPPDATA%` and `~/.techmarket` lost nothing else. The checksum of the real database was the same before and after; for this, the bytes of the file were read, but it was not opened as a database.
+- The file `dist\TechMarket-1.0.0.exe` is the one that was tested last. After the tests TechMarket is not installed on this computer.
+
+**AI errors and problems found**
+- The incident above.
+- A press on a button that opens a dialog blocked the test script; the test copy had to be restarted. Buttons are now pressed with a message to the window.
+- In the save dialog the path set by the script was ignored, and the *test* backup was saved in the folder that Windows had suggested (`Network Shortcuts` in the user profile). The assistant checked that the file held only test data and moved it to its temporary folder. TechMarket itself does not suggest a folder; a fixed start folder such as Documents would be a possible improvement.
+- A first silent installation hung because the test path contained a space.
+
+**Not verified**
+- A computer without Java, which the brief asks for. Java is installed here; it was only taken out of `PATH`.
+- Windows 10, and other computers in general.
+- The SmartScreen warning for the unsigned file, and uninstalling through the Windows Settings page.
+- Installing, updating or uninstalling while TechMarket is running.
+- A restore in the installed application. It is covered by the automated tests only.
+
+**Follow-up: user guide (Prompt 22, 2026-12-26 18:09, Russian).** The student asked for the PDF guide to be brought in line with the installer, without changes to the application, without UI automation, commit or push.
+- The guide was updated from its HTML source and printed again with Chrome; it still has 10 pages. Page 2 is new: installation, shortcuts, first start, update, uninstallation, and the two folders for program and data. Smaller changes on the cover and on pages 3, 9 and 10; the commands for starting from the source code were replaced by a reference to the README. Pages 4 to 8 and all pictures are unchanged. There is no picture of the installer, because none was taken.
+- The sentence in the README that called the guide out of date was removed.
+- Checked: all pages looked at as images, nothing cut off or overlapping, table of contents and page numbers right, no personal path in the text. The names of the wizard's buttons and check boxes come from the recorded installer test. The way through the Windows Settings page was not tried out.
+- The tests were not run again, because no source code had changed.
+
+**Commit:** with Stage 12, after Prompt 25 (see there).
+
+---
+
+## Stage 12 — Source of the user guide (part of brief Phase 8)
+
+**Prompt 23** (Claude Opus 5.6, 2026-12-26 18:15, Russian). The student asked for the source of the PDF guide to be kept in the repository, with a build script, without changes to the application, commit or push.
+- New folder `docs/guide-src/`: `user-guide.html`, the 12 pictures that the guide uses, `build-guide.ps1` and a short `README.md`. The project README has a new section "User guide".
+- The text and layout of the HTML file are those of the last printed version; only the picture folder was renamed and the built-in layout check rewritten. The assistant's old build script was not taken over, because it contained paths of a temporary folder; `build-guide.ps1` is new. It replaces the PDF only if no text is cut off, no picture is missing and the number of pages is right.
+- Checked: the PDF was rebuilt with the new script from the project folder with the Cyrillic name. It has 10 pages; compared with the version before, no pixel (at 110 dpi) and no text differs. In a copy outside the project the script stopped, as intended, for a missing picture and for text that did not fit, and it reported a missing Chrome.
+- Not checked: other computers, and other versions of Chrome. The application was not started and the tests were not run, because no source code had changed.
+
+**Audit before the commits (Prompt 24, 18:20, Russian).** The student asked for a check of all changes of Stage 11 and Stage 12 without changing anything.
+- A copy with only the files meant for the commits was made outside the project, with Windows line endings as after a checkout. There the libraries and WiX were downloaded, the installer was built (with `-Verbose` and `-WixDir`, which had not been tried before), and the guide was rebuilt without a visible difference. The full test suite passed: 372 tests, 0 failures, 0 errors, 0 skipped. The application was not started.
+- The audit found no blocking problem, but inaccurate statements of the assistant in this file: the read-only accesses to the real database were not all mentioned, an installation test was listed in the wrong order, and "all records" after the update claimed more than had been seen. They were corrected after Prompt 25, and this part was given its own stage number.
+
+**Commits and push (Prompt 25, 18:28, Russian).** The student allowed exactly three commits and a push to `origin main`, without force: `9f6090e` "Add Windows installer build scripts", `966d982` "Update user guide for the installer and add its source", and "Document installer and guide build", the commit that adds this sentence.
+
+---
+
 ## Open items (as of 2026-12-26)
 
-- Every menu item opens a real page now: Orders was built in Stage 7, Reports in Stage 8, and Settings with backup and restore in Stage 9. README.md and the user guide were written in Stage 10. The jpackage installer is not done yet, and the README needs a section about it afterwards.
+- Every menu item opens a real page now: Orders was built in Stage 7, Reports in Stage 8, and Settings with backup and restore in Stage 9. README.md and the user guide were written in Stage 10, the Windows installer in Stage 11.
+- **The installer still needs a test on a Windows computer without Java,** as the brief asks (see Stage 11, "Not verified").
 - **Reports lack two items of the brief:** best-selling categories and the inventory value. The "Top 5" tables also show only four rows without scrolling (see Stage 10).
 - **Backup and restore still need a manual check in the running app.** The list is in Stage 9 under "Not verified".
 - **The product form's stock check (Prompt 12)** protects only the stock; two copies of the app editing a product's name or price at the same time still keep the later save (see Stage 7, "Follow-up").
@@ -1499,5 +1592,5 @@ No source file, script, test, `pom.xml` or `.gitignore` was changed, and no depe
 - The `products` table has a `sku` column (UNIQUE) that the Products module does not use. Whether to keep or remove it is the student's decision.
 - Unanswered suggestions: rename the project folder to an ASCII name; add the Maven Wrapper; confirm the git name and email used for commits.
 - Another program, almost certainly VS Code's Java extension, compiles into `target/classes`, the folder that Maven uses, so `mvn test` may run classes compiled by the IDE. For a definitive result, run the tests with VS Code closed or in a clean copy of the sources.
-- The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 (`d047c1d`) and Stage 6 (`e30d6a0`) were pushed to GitHub on 2026-12-25 at 19:44 with the student's permission (Prompt 9). After that push, GitHub `main` pointed to `e30d6a0`, and `HEAD` matched `origin/main`. The commit `2c4584a`, this log after that push, was pushed on 2026-12-25 at 19:51 with the student's permission (Prompt 10); after it, `HEAD` and `origin/main` both pointed to `2c4584a`. Stage 7 and the Prompt 12 fix were committed locally as `5b274da` on 2026-12-26 at 02:16 (Prompt 13) and Stages 8 and 9 as `07be77f` at 17:02 (Prompt 17). The student pushed both; at the start of Stage 10 GitHub `main` pointed to `07be77f`, the same commit as `HEAD`. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
-- History so far: 20 commits on 3 calendar days (2026-12-24, 2026-12-25 and 2026-12-26), up to `07be77f`; all of them are on GitHub. The commit for Stage 10 is the 21st, made on 2026-12-26 too and not pushed. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.
+- The student added a GitHub remote, `origin`, and pushed `main` up to `d206bad`. Stage 5 (`d047c1d`) and Stage 6 (`e30d6a0`) were pushed to GitHub on 2026-12-25 at 19:44 with the student's permission (Prompt 9). After that push, GitHub `main` pointed to `e30d6a0`, and `HEAD` matched `origin/main`. The commit `2c4584a`, this log after that push, was pushed on 2026-12-25 at 19:51 with the student's permission (Prompt 10); after it, `HEAD` and `origin/main` both pointed to `2c4584a`. Stage 7 and the Prompt 12 fix were committed locally as `5b274da` on 2026-12-26 at 02:16 (Prompt 13) and Stages 8 and 9 as `07be77f` at 17:02 (Prompt 17). The student pushed both, and later `a2c9118` (Stage 10); at the start of Stage 11 GitHub `main` pointed to `a2c9118`, the same commit as `HEAD`. The untracked file `t --count HEAD`, which the assistant did not create, is left alone and is not part of any commit.
+- History so far: 24 commits on 3 calendar days (2026-12-24, 2026-12-25 and 2026-12-26), including the three commits for Stage 11 and Stage 12. The first 21, up to `a2c9118`, were on GitHub before Prompt 25; the last three are pushed right after the commit that adds this sentence, so this file cannot record the result of that push. The brief requires at least 30 commits on at least 10 different days, which depends on real work on later days. Commit dates have not been backdated and will not be.
